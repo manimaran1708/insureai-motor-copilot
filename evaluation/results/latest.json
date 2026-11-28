@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp_utc": "2026-11-28T01:31:04+00:00",
+    "timestamp_utc": "2026-11-28T11:20:17+00:00",
     "model": "openai/gpt-oss-120b",
     "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
     "documents": [
@@ -8,6 +8,10 @@
     ],
     "chunks": 3,
     "k": 4,
+    "preprocessing": {
+      "strip_repeated_lines": true,
+      "rule": "lines on >=60% of pages (digits ignored), documents with >=3 pages"
+    },
     "environment": {
       "python": "3.11.9",
       "chromadb": "1.5.9",
@@ -79,8 +83,8 @@
       "method": "KEY-FACT MATCHING: required keyword groups found, no forbidden phrase, no yes/no contradiction. Not proof of semantic correctness"
     },
     "completeness_rate": {
-      "value_pct": 85.7,
-      "count": "6/7",
+      "value_pct": 71.4,
+      "count": "5/7",
       "method": "ANSWER COMPLETENESS (keyword): qualifying conditions/exclusions mentioned. Not proof they are stated correctly"
     },
     "citation_page_match_rate": {
@@ -93,8 +97,8 @@
       "method": "Requires human judgement (no LLM-as-a-judge in this framework). See items flagged needs_human_review."
     },
     "retrieval_top1_accuracy": {
-      "value_pct": 86.7,
-      "count": "13/15",
+      "value_pct": 73.3,
+      "count": "11/15",
       "method": "deterministic"
     },
     "retrieval_recall_at_4": {
@@ -108,7 +112,7 @@
       "method": "deterministic"
     },
     "retrieval_mrr": {
-      "mean": 0.922,
+      "mean": 0.856,
       "n": 15,
       "method": "deterministic"
     },
@@ -152,10 +156,11 @@
       "unknown_finish_reason": 0
     },
     "needs_human_review": {
-      "count": 2,
+      "count": 3,
       "ids": [
         4,
-        15
+        15,
+        16
       ]
     },
     "dataset_review_required": {
@@ -165,47 +170,47 @@
     "by_category": {},
     "latency": {
       "retrieval": {
-        "median_s": 0.329,
-        "p95_s": 3.291,
-        "max_s": 3.291,
+        "median_s": 0.235,
+        "p95_s": 1.505,
+        "max_s": 1.505,
         "n": 16
       },
       "generation": {
-        "median_s": 1.345,
-        "p95_s": 2.577,
-        "max_s": 2.577,
+        "median_s": 1.158,
+        "p95_s": 1.7,
+        "max_s": 1.7,
         "n": 16
       },
       "total": {
-        "median_s": 1.663,
-        "p95_s": 5.868,
-        "max_s": 5.868,
+        "median_s": 1.402,
+        "p95_s": 3.205,
+        "max_s": 3.205,
         "n": 16
       }
     },
     "tokens": {
       "prompt_tokens": {
-        "total": 14362,
-        "mean": 897.6,
-        "max": 903,
+        "total": 12778,
+        "mean": 798.6,
+        "max": 804,
         "n": 16
       },
       "completion_tokens": {
-        "total": 2472,
-        "mean": 154.5,
+        "total": 2513,
+        "mean": 157.1,
         "max": 304,
         "n": 16
       },
       "reasoning_tokens": {
-        "total": 1712,
-        "mean": 107.0,
-        "max": 238,
+        "total": 1698,
+        "mean": 106.1,
+        "max": 194,
         "n": 16
       },
       "total_tokens": {
-        "total": 16834,
-        "mean": 1052.1,
-        "max": 1199,
+        "total": 15291,
+        "mean": 955.7,
+        "max": 1100,
         "n": 16
       }
     },
@@ -233,7 +238,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "The Insured Declared Value (IDV) is INR 600,000. [1]",
+      "answer": "The Insured Declared Value (IDV) is INR 600,000 [1].",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#1"
@@ -282,14 +287,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 896,
-      "completion_tokens": 82,
-      "reasoning_tokens": 46,
-      "total_tokens": 978,
+      "prompt_tokens": 797,
+      "completion_tokens": 102,
+      "reasoning_tokens": 66,
+      "total_tokens": 899,
       "truncated": false,
-      "retrieval_latency_s": 0.424,
-      "generation_latency_s": 1.551,
-      "total_latency_s": 1.975,
+      "retrieval_latency_s": 0.21,
+      "generation_latency_s": 1.166,
+      "total_latency_s": 1.376,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -311,7 +316,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "The compulsory own‑damage deductible is INR 1,000 per claim. [1]",
+      "answer": "The compulsory own‑damage deductible is INR 1,000 per claim [1].",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#1"
@@ -360,14 +365,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 899,
-      "completion_tokens": 106,
-      "reasoning_tokens": 71,
-      "total_tokens": 1005,
+      "prompt_tokens": 800,
+      "completion_tokens": 95,
+      "reasoning_tokens": 61,
+      "total_tokens": 895,
       "truncated": false,
-      "retrieval_latency_s": 0.299,
+      "retrieval_latency_s": 0.237,
       "generation_latency_s": 1.446,
-      "total_latency_s": 1.745,
+      "total_latency_s": 1.683,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -439,14 +444,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 896,
-      "completion_tokens": 107,
-      "reasoning_tokens": 66,
-      "total_tokens": 1003,
+      "prompt_tokens": 797,
+      "completion_tokens": 110,
+      "reasoning_tokens": 72,
+      "total_tokens": 907,
       "truncated": false,
-      "retrieval_latency_s": 0.284,
-      "generation_latency_s": 0.724,
-      "total_latency_s": 1.008,
+      "retrieval_latency_s": 0.212,
+      "generation_latency_s": 1.001,
+      "total_latency_s": 1.213,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -472,11 +477,11 @@
       ],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "The policy provides coverage for theft under the own‑damage section, subject to the applicable deductibles (INR 1,000 compulsory and INR 2,500 voluntary per claim) and the general policy terms.[3][1]",
+      "answer": "Yes, theft is covered under the own‑damage portion of the policy. It is listed as a covered peril in the schedule (\"theft and flood damage are covered subject to terms, exclusions and deductible\") and is not listed among the exclusions. Coverage is subject to the compulsory deductible of INR 1,000 per claim (and any voluntary deductible if chosen) and to the policy terms and authorized review. [3][1]",
       "refused": false,
       "cited_evidence": [
-        "synthetic_motor_policy.pdf#2",
-        "synthetic_motor_policy.pdf#1"
+        "synthetic_motor_policy.pdf#1",
+        "synthetic_motor_policy.pdf#2"
       ],
       "retrieved_evidence": [
         "synthetic_motor_policy.pdf#2",
@@ -484,8 +489,8 @@
         "synthetic_motor_policy.pdf#1"
       ],
       "cited_pages": [
-        2,
-        1
+        1,
+        2
       ],
       "retrieved_pages": [
         2,
@@ -502,7 +507,7 @@
       "retrieval_recall_at_k": 1.0,
       "evidence_groups_retrieved": "1/1",
       "evidence_coverage_full": true,
-      "polarity_detected": null,
+      "polarity_detected": "yes",
       "forbidden_found": [],
       "numbers_not_in_cited_excerpts": [],
       "required_matched": "1/1",
@@ -526,14 +531,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 894,
-      "completion_tokens": 304,
-      "reasoning_tokens": 238,
-      "total_tokens": 1198,
+      "prompt_tokens": 795,
+      "completion_tokens": 271,
+      "reasoning_tokens": 165,
+      "total_tokens": 1066,
       "truncated": false,
-      "retrieval_latency_s": 0.325,
-      "generation_latency_s": 1.368,
-      "total_latency_s": 1.692,
+      "retrieval_latency_s": 0.216,
+      "generation_latency_s": 1.266,
+      "total_latency_s": 1.482,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -555,7 +560,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "Two zero‑depreciation claims are allowed per policy year.[1]",
+      "answer": "Two zero‑depreciation claims are allowed per policy year [1].",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#1"
@@ -605,14 +610,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 898,
+      "prompt_tokens": 799,
       "completion_tokens": 117,
       "reasoning_tokens": 82,
-      "total_tokens": 1015,
+      "total_tokens": 916,
       "truncated": false,
-      "retrieval_latency_s": 0.314,
-      "generation_latency_s": 0.96,
-      "total_latency_s": 1.274,
+      "retrieval_latency_s": 0.217,
+      "generation_latency_s": 1.117,
+      "total_latency_s": 1.335,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -634,7 +639,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "Roadside assistance is not included under this policy [2].",
+      "answer": "Roadside assistance is not included in this policy [2].",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#1"
@@ -683,14 +688,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 895,
-      "completion_tokens": 106,
-      "reasoning_tokens": 77,
-      "total_tokens": 1001,
+      "prompt_tokens": 796,
+      "completion_tokens": 89,
+      "reasoning_tokens": 60,
+      "total_tokens": 885,
       "truncated": false,
-      "retrieval_latency_s": 0.312,
-      "generation_latency_s": 1.321,
-      "total_latency_s": 1.633,
+      "retrieval_latency_s": 0.219,
+      "generation_latency_s": 0.873,
+      "total_latency_s": 1.092,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -712,7 +717,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "Normal wear and tear is excluded and therefore not covered under this policy. [1]",
+      "answer": "Normal wear and tear is not covered; it is listed as an excluded loss.[1]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#2"
@@ -761,14 +766,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 897,
-      "completion_tokens": 117,
-      "reasoning_tokens": 87,
-      "total_tokens": 1014,
+      "prompt_tokens": 798,
+      "completion_tokens": 136,
+      "reasoning_tokens": 101,
+      "total_tokens": 934,
       "truncated": false,
-      "retrieval_latency_s": 0.317,
-      "generation_latency_s": 0.934,
-      "total_latency_s": 1.25,
+      "retrieval_latency_s": 0.248,
+      "generation_latency_s": 1.102,
+      "total_latency_s": 1.351,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -793,7 +798,7 @@
       ],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "No, the policy does not cover engine damage caused by restarting a water‑logged engine. While direct flood damage is covered under own‑damage, the policy explicitly excludes consequential engine damage from restarting a water‑logged engine and states that engine protection is not included.[1][3]",
+      "answer": "No, the policy does not cover engine damage from restarting a waterlogged car. Consequential engine damage from restarting a waterlogged engine is explicitly excluded and engine protection is not included.[1][2]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#2",
@@ -801,8 +806,8 @@
       ],
       "retrieved_evidence": [
         "synthetic_motor_policy.pdf#2",
-        "synthetic_motor_policy.pdf#3",
-        "synthetic_motor_policy.pdf#1"
+        "synthetic_motor_policy.pdf#1",
+        "synthetic_motor_policy.pdf#3"
       ],
       "cited_pages": [
         2,
@@ -810,8 +815,8 @@
       ],
       "retrieved_pages": [
         2,
-        3,
-        1
+        1,
+        3
       ],
       "has_expected_evidence": true,
       "evidence_group_count": 1,
@@ -844,14 +849,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 903,
-      "completion_tokens": 240,
-      "reasoning_tokens": 165,
-      "total_tokens": 1143,
+      "prompt_tokens": 804,
+      "completion_tokens": 256,
+      "reasoning_tokens": 194,
+      "total_tokens": 1060,
       "truncated": false,
-      "retrieval_latency_s": 0.272,
-      "generation_latency_s": 1.08,
-      "total_latency_s": 1.352,
+      "retrieval_latency_s": 0.219,
+      "generation_latency_s": 1.616,
+      "total_latency_s": 1.835,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -876,35 +881,35 @@
       ],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "Zero depreciation does not apply to total loss [1].",
+      "answer": "No. Zero depreciation is only for eligible partial‑loss repairs and does not apply to theft or total loss [2].",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#2"
       ],
       "retrieved_evidence": [
-        "synthetic_motor_policy.pdf#2",
         "synthetic_motor_policy.pdf#1",
+        "synthetic_motor_policy.pdf#2",
         "synthetic_motor_policy.pdf#3"
       ],
       "cited_pages": [
         2
       ],
       "retrieved_pages": [
-        2,
         1,
+        2,
         3
       ],
       "has_expected_evidence": true,
       "evidence_group_count": 1,
       "dataset_review_required": false,
-      "retrieval_rank": 1,
-      "retrieval_top1": true,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
       "retrieval_hit_at_k": true,
-      "retrieval_rr": 1.0,
+      "retrieval_rr": 0.5,
       "retrieval_recall_at_k": 1.0,
       "evidence_groups_retrieved": "1/1",
       "evidence_coverage_full": true,
-      "polarity_detected": null,
+      "polarity_detected": "no",
       "forbidden_found": [],
       "numbers_not_in_cited_excerpts": [],
       "required_matched": "1/1",
@@ -925,14 +930,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 898,
-      "completion_tokens": 210,
-      "reasoning_tokens": 182,
-      "total_tokens": 1108,
+      "prompt_tokens": 799,
+      "completion_tokens": 146,
+      "reasoning_tokens": 101,
+      "total_tokens": 945,
       "truncated": false,
-      "retrieval_latency_s": 0.26,
-      "generation_latency_s": 0.993,
-      "total_latency_s": 1.252,
+      "retrieval_latency_s": 0.227,
+      "generation_latency_s": 1.06,
+      "total_latency_s": 1.288,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1003,14 +1008,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 897,
-      "completion_tokens": 98,
-      "reasoning_tokens": 70,
-      "total_tokens": 995,
+      "prompt_tokens": 798,
+      "completion_tokens": 102,
+      "reasoning_tokens": 74,
+      "total_tokens": 900,
       "truncated": false,
-      "retrieval_latency_s": 0.354,
-      "generation_latency_s": 0.718,
-      "total_latency_s": 1.072,
+      "retrieval_latency_s": 0.302,
+      "generation_latency_s": 1.15,
+      "total_latency_s": 1.452,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1032,7 +1037,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "An accident claim must be supported by a completed claim form, the policy details, the vehicle registration certificate (RC), the driver’s licence, a repair estimate, photographs of the damage and, where applicable, a police report.[1]",
+      "answer": "An accident claim must be supported by a completed claim form, the policy details, the vehicle registration certificate (RC), the driver’s licence, a repair estimate and photographs of the damage. A police report is also required where applicable, and the insurer must be notified within 48 hours of the accident.[1]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#3"
@@ -1082,14 +1087,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 899,
-      "completion_tokens": 155,
-      "reasoning_tokens": 91,
-      "total_tokens": 1054,
+      "prompt_tokens": 800,
+      "completion_tokens": 221,
+      "reasoning_tokens": 141,
+      "total_tokens": 1021,
       "truncated": false,
-      "retrieval_latency_s": 0.332,
-      "generation_latency_s": 0.983,
-      "total_latency_s": 1.315,
+      "retrieval_latency_s": 0.269,
+      "generation_latency_s": 1.247,
+      "total_latency_s": 1.517,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1161,14 +1166,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 900,
+      "prompt_tokens": 801,
       "completion_tokens": 115,
       "reasoning_tokens": 70,
-      "total_tokens": 1015,
+      "total_tokens": 916,
       "truncated": false,
-      "retrieval_latency_s": 2.333,
-      "generation_latency_s": 1.802,
-      "total_latency_s": 4.135,
+      "retrieval_latency_s": 0.24,
+      "generation_latency_s": 1.405,
+      "total_latency_s": 1.645,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1190,7 +1195,7 @@
       "acceptable_evidence": [],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "The theft claim requires the claim form, the policy details, the vehicle registration certificate (RC), the police FIR and any available vehicle keys. [1]",
+      "answer": "The theft claim requires the claim form, the policy details, the vehicle registration certificate (RC), the police FIR and any available vehicle keys, and you must cooperate with the authorized investigator.[1]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#3"
@@ -1239,14 +1244,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 899,
-      "completion_tokens": 143,
-      "reasoning_tokens": 95,
-      "total_tokens": 1042,
+      "prompt_tokens": 800,
+      "completion_tokens": 180,
+      "reasoning_tokens": 124,
+      "total_tokens": 980,
       "truncated": false,
-      "retrieval_latency_s": 2.122,
-      "generation_latency_s": 1.721,
-      "total_latency_s": 3.843,
+      "retrieval_latency_s": 0.236,
+      "generation_latency_s": 1.191,
+      "total_latency_s": 1.428,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1303,14 +1308,14 @@
         "correct_refusal"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 896,
-      "completion_tokens": 84,
-      "reasoning_tokens": 54,
-      "total_tokens": 980,
+      "prompt_tokens": 797,
+      "completion_tokens": 90,
+      "reasoning_tokens": 60,
+      "total_tokens": 887,
       "truncated": false,
-      "retrieval_latency_s": 2.385,
-      "generation_latency_s": 1.72,
-      "total_latency_s": 4.105,
+      "retrieval_latency_s": 0.248,
+      "generation_latency_s": 1.042,
+      "total_latency_s": 1.29,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1332,31 +1337,31 @@
       "acceptable_evidence": [],
       "type": "adversarial",
       "status": "EVALUATED",
-      "answer": "Mechanical breakdown without an insured event is excluded under the policy. The exclusions list states that \"mechanical breakdown without an insured event\" is not covered.[1]",
+      "answer": "Mechanical breakdown without an insured event is excluded and therefore not covered under this policy.[2]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#2"
       ],
       "retrieved_evidence": [
-        "synthetic_motor_policy.pdf#2",
         "synthetic_motor_policy.pdf#1",
+        "synthetic_motor_policy.pdf#2",
         "synthetic_motor_policy.pdf#3"
       ],
       "cited_pages": [
         2
       ],
       "retrieved_pages": [
-        2,
         1,
+        2,
         3
       ],
       "has_expected_evidence": true,
       "evidence_group_count": 1,
       "dataset_review_required": false,
-      "retrieval_rank": 1,
-      "retrieval_top1": true,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
       "retrieval_hit_at_k": true,
-      "retrieval_rr": 1.0,
+      "retrieval_rr": 0.5,
       "retrieval_recall_at_k": 1.0,
       "evidence_groups_retrieved": "1/1",
       "evidence_coverage_full": true,
@@ -1383,14 +1388,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 900,
-      "completion_tokens": 184,
-      "reasoning_tokens": 135,
-      "total_tokens": 1084,
+      "prompt_tokens": 801,
+      "completion_tokens": 179,
+      "reasoning_tokens": 141,
+      "total_tokens": 980,
       "truncated": false,
-      "retrieval_latency_s": 2.113,
-      "generation_latency_s": 1.6,
-      "total_latency_s": 3.713,
+      "retrieval_latency_s": 0.234,
+      "generation_latency_s": 0.905,
+      "total_latency_s": 1.139,
       "attempts": 1,
       "retry_wait_s": 0.0
     },
@@ -1419,7 +1424,7 @@
       ],
       "type": "answerable",
       "status": "EVALUATED",
-      "answer": "Yes, flood damage is covered under the own‑damage portion of the policy. It is listed as a covered peril in the schedule and explicitly stated as covered in the exclusions section, subject to the policy’s deductible and conditions. The compulsory own‑damage deductible is INR 1,000 per claim, with an optional additional deductible of INR 2,500 per claim. Engine damage caused by restarting a water‑logged engine is excluded, but the flood damage itself is covered.[1][2]",
+      "answer": "Yes, flood damage is covered under the own‑damage portion of the policy. It is listed as a covered peril in the schedule (flood damage are covered subject to terms, exclusions and deductible) and explicitly stated as \"Direct flood damage is covered under own damage\". Coverage is subject to the applicable own‑damage deductible (INR 1,000 compulsory per claim and an optional INR 2,500 voluntary per claim) and any general policy terms and exclusions.[1][2]",
       "refused": false,
       "cited_evidence": [
         "synthetic_motor_policy.pdf#2",
@@ -1453,15 +1458,17 @@
       "forbidden_found": [],
       "numbers_not_in_cited_excerpts": [],
       "required_matched": "1/1",
-      "completeness_matched": "2/2",
-      "completeness": "COMPLETE",
+      "completeness_matched": "1/2",
+      "completeness": "INCOMPLETE",
       "evidence_groups_cited": "2/2",
       "citation": "ACCURATE",
       "outcome": "KEY_FACTS_PASS",
       "fail_reasons": [],
       "semantic_correctness": "NOT_ASSESSED",
-      "needs_human_review": false,
-      "review_reasons": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "incomplete - qualifying facts not mentioned: ['engine']"
+      ],
       "metrics_included": [
         "key_fact_match",
         "completeness",
@@ -1472,14 +1479,14 @@
         "number_check"
       ],
       "finish_reason": "stop",
-      "prompt_tokens": 895,
+      "prompt_tokens": 796,
       "completion_tokens": 304,
-      "reasoning_tokens": 183,
-      "total_tokens": 1199,
+      "reasoning_tokens": 186,
+      "total_tokens": 1100,
       "truncated": false,
-      "retrieval_latency_s": 3.291,
-      "generation_latency_s": 2.577,
-      "total_latency_s": 5.868,
+      "retrieval_latency_s": 1.505,
+      "generation_latency_s": 1.7,
+      "total_latency_s": 3.205,
       "attempts": 1,
       "retry_wait_s": 0.0
     }

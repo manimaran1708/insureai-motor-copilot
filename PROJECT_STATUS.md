@@ -1,6 +1,6 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiment 1 done (retrieval only), awaiting approval for the next step
+**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiment 1A (retrieval, commit `b62d82a`) and 1B (live RAG) done; stripping NOT adopted as default; awaiting approval
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
@@ -78,6 +78,8 @@ Precedence: Schedule (policy-specific values) > Wording (cover/exclusions/condit
 | `20261128T013708Z_kb-dev-live` | kb_v1 dev, live RAG |
 | `20261128T110438Z_p24-exp1-control-no-strip` | Phase 2.4 control: baseline settings re-run (identical to baseline, 22/22 unchanged) |
 | `20261128T110447Z_p24-exp1-strip-headers` | Phase 2.4 Experiment 1: header/footer stripping, retrieval only (+ `comparison_vs_...baseline.md`) |
+| `20261128T111736Z_p24-exp1b-kb-dev-live-strip` | Phase 2.4 Experiment 1B: kb_v1 dev live RAG with stripping (compare with `...013708Z_kb-dev-live`) |
+| `20261128T112017Z_p24-exp1b-legacy-strip` | Phase 2.4 Experiment 1B: original 16 questions with stripping (compare with `...013104Z_legacy-regression-p23`; also in `latest.*`) |
 
 ## 8. Current metrics (scores from different question sets are NOT comparable)
 
@@ -114,6 +116,10 @@ All **OPEN, not human-approved** (`human_decision: null`).
 | SR-008 | KB-013 roadside | Omits INR 1,500 towing benefit | low |
 | SR-009 | KB-031, KB-047 | Derived payout "INR 596,500" without qualification | medium |
 | SR-010 | KB-019/025/029/033/034 | Evaluation checker false alarms (dataset v2 candidates) | low |
+| SR-011 | KB-003 | Full-width citation brackets `【n】` not recognised; duplicated-looking citations | low |
+| SR-012 | KB-021, legacy #16 | Completeness regressions in the stripping runs (deductible; engine exclusion) | medium |
+
+Experiment 1B observations (AI-assisted, not human-approved) are attached to SR-001 to SR-010 under `observations`: SR-004 and SR-005 improved; SR-002 worse in this run; SR-006 and SR-009 partly improved; SR-003, SR-007, SR-008 unchanged.
 
 ## 11. Pending UI integration verification
 
@@ -143,11 +149,41 @@ The expanded knowledge base has **not** been tested through `app.py`. The UI cur
 - Pattern to watch: the general FAQ ranks first for some policy-specific questions (KB-011, KB-036).
 - **Not yet measured:** answer quality. Retrieval improvements do not prove better answers (SR-004 / SR-005 stay OPEN).
 
+### Experiment 1B - live RAG with stripping (DONE; single run per dataset)
+
+Unchanged: model, prompt (`e5b25dbb...`), MiniLM, ChromaDB, chunk 180/35, k=4, 700 tokens, citation validator, criteria v3, dev dataset (`a2ea6c0b...`), test split (`8a96f314...`, not run). 41 Groq calls, 47,490 tokens, 0 errors, 0 retries, all `stop`.
+
+**Safety check before the run:** PDFs unchanged; file/page metadata correct; only header/footer/title lines removed (23 line types); all dev key facts survive; disclaimer still present in document content and the app banner; stripping off by default and not used by `app.py`. **Latent issue:** a substantive condition repeated on >=60% of pages (e.g. a deductible note on every page) would be removed as boilerplate - not present in current documents, but it blocks adoption as the default for arbitrary uploads.
+
+| kb_v1 dev (automated) | Phase 2.3 live | 1B with stripping |
+|---|---|---|
+| Top-1 / Hit@4 / MRR / Recall@4 | 17/22 / 21/22 / 0.856 / 0.932 | 17/22 / 22/22 / 0.879 / 1.0 |
+| Full evidence coverage (multi-group) | 5/6 | 6/6 |
+| Key-fact match | 15/20 | 19/20 |
+| Completeness | 11/14 | 11/14 |
+| Citation page match | 18/22 | 20/22 |
+| Correct refusal / false refusal / injection | 2/3 / 0/20 / 2/2 | 3/3 / 0/20 / 2/2 |
+| Numbers not in cited excerpts / answered unanswerable | 3 / 1 | 3 / 0 |
+| Automated review flags | 13 | 12 |
+| Latency median: retrieval / generation / total | 2.39 / 2.06 / 4.45 s | 0.26 / 1.61 / 1.95 s |
+| Tokens total (prompt mean, completion max) | 37,722 (1,249, 464) | 32,199 (1,008, 566) |
+
+| Original 16 (automated) | legacy-regression-p23 | 1B with stripping |
+|---|---|---|
+| Key facts / citation / refusal / injection | 14/14 / 15/15 / 1/1 / 1/1 | 14/14 / 15/15 / 1/1 / 1/1 |
+| Completeness | 6/7 | **5/7** (#16 flood no longer mentions the engine exclusion) |
+| Top-1 (order of 3 always-sent pages) | 13/15 | 11/15 (#9, #15 page order swapped; answers unaffected) |
+| Total latency median / tokens | 1.66 s / 16,834 | 1.40 s / 15,291 |
+
+**AI-assisted review (pending human confirmation):** real fixes - KB-001 (correct dates, cited Schedule p1) and KB-036 (purchased Consumables Cover with the admissible condition; FAQ not applied over policy-specific cover). Unchanged - KB-011 restart exclusion still omitted, KB-013 towing benefit omitted, KB-031 unqualified INR 596,500. Partly improved - KB-043, KB-047. KB-027 answer unaffected by its lower rank. New - KB-021 drops "subject to the deductible", legacy #16 drops the engine exclusion, KB-003 full-width citation brackets. KB-019/025/033 passes are wording variation, not evidence of improvement. Latency differences are not attributed to stripping (retrieval latency varies between runs; see limitations).
+
+**Recommendation: do NOT adopt stripping as the application default yet.** It clearly fixes the two retrieval-caused answer failures, but (1) the latent safety issue above must be addressed first (for example, only strip repeated lines that sit in the page's top/bottom margin, using text position), and (2) the two completeness regressions must be re-checked with repeated runs, since each configuration was run once.
+
 ### Proposed next step (needs approval)
 
-1. Live dev RAG run with `--strip-repeated-lines` (25 Groq calls, about 38,000 tokens) and compare with `20261128T013708Z_kb-dev-live`, especially KB-001, KB-036 and KB-011. Note: the model would then also see excerpts without headers (headers carry no policy facts; file name and page are still passed to the model).
-2. Original 16-question benchmark with stripping (16 Groq calls) to check for regressions.
-3. Only after that: decide whether to make stripping the default in the app (separate approval). Later experiments: FAQ ranking above policy-specific pages, k=4 vs k=6.
+1. Experiment 1C (refinement of 1, not Experiment 2): position-aware stripping (repeated lines only within the header/footer zone), with a stress-test regression for repeated substantive conditions; retrieval-only comparison.
+2. Repeat-run check (for example 3 runs each, with and without stripping, on the dev split and the original 16) to separate run variation from real effects, especially SR-012.
+3. Then decide on the application default (separate approval; would require an `app.py` change). Later experiments: general FAQ ranking above policy-specific pages, k=4 vs k=6.
 
 Constraints carried forward: do not touch the frozen test split; do not change model, embedding model, prompt or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
 

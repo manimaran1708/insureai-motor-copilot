@@ -1,0 +1,34 @@
+{
+  "label": "p24-exp1b-legacy-strip",
+  "timestamp_utc": "2026-11-28T11:20:17+00:00",
+  "model": "openai/gpt-oss-120b",
+  "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+  "document": "synthetic_motor_policy.pdf",
+  "chunks": 3,
+  "k": 4,
+  "generation_settings": "src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)",
+  "dataset": {
+    "core": 15,
+    "supplementary": 1,
+    "files": [
+      "evaluation/questions.csv",
+      "evaluation/criteria.json"
+    ]
+  },
+  "fingerprints": {
+    "questions_csv_sha256": "d110de0c18eeb1c66f54fddfb332784efa947d73c09e0555110feb1130a237e1",
+    "criteria_json_sha256": "58c6e470d1091989f0a938ecc1315cace038aa7101e3688df46f56fbff92e7df",
+    "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+    "pdf_sha256": "d68b36dd933cf1a79fa5894e2e38fed478cdd834cde36ce143f0701575f8eaea"
+  },
+  "environment": {
+    "python": "3.11.9",
+    "chromadb": "1.5.9",
+    "groq": "1.7.0",
+    "PyMuPDF": "1.28.2",
+    "streamlit": "1.67.0"
+  },
+  "documents": [
+    "synthetic_motor_policy.pdf"
+  ]
+}

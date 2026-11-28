@@ -8,11 +8,21 @@
       "question": "Is flood damage covered?",
       "finding": "Answer describes the voluntary deductible as 'optional'. The source (synthetic_motor_policy.pdf page 1) says 'Voluntary deductible: INR 2,500 per claim, in addition to the compulsory deductible' and does not say it is optional.",
       "type": "unsupported_wording",
-      "evidence": ["synthetic_motor_policy.pdf#1"],
+      "evidence": [
+        "synthetic_motor_policy.pdf#1"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.2.1",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
+          "observation": "Still present with header stripping: #16 again calls the voluntary deductible 'optional'; #4 says 'any voluntary deductible if chosen'. Unchanged by Experiment 1.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-002",
@@ -21,11 +31,21 @@
       "question": "Is flood damage covered?",
       "finding": "Answer says 'consequential engine damage from a water-logged engine is excluded' but omits the condition 'from restarting'. The source (page 2) excludes 'Consequential engine damage from restarting a waterlogged engine'. The shortened wording could be read as excluding all engine damage in a flood.",
       "type": "omitted_condition",
-      "evidence": ["synthetic_motor_policy.pdf#2"],
+      "evidence": [
+        "synthetic_motor_policy.pdf#2"
+      ],
       "identified_by": "User review of the Phase 2.2.1 report",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
+          "observation": "Worse in this run: #16 omits the engine exclusion entirely (automated completeness INCOMPLETE; was COMPLETE in legacy-regression-p23). Excerpt text and page order changed with stripping; single run, so cause (input change vs run variation) is not established.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-003",
@@ -34,11 +54,21 @@
       "question": "Is theft covered?",
       "finding": "Answer omits the limitation 'Zero depreciation does not apply to theft or total loss' (page 2), although page 2 was cited. Also flagged deterministically by criteria v2/v3 completeness.",
       "type": "omitted_limitation",
-      "evidence": ["synthetic_motor_policy.pdf#2"],
+      "evidence": [
+        "synthetic_motor_policy.pdf#2"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.2 and 2.2.1",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
+          "observation": "Unchanged with header stripping: #4 still omits 'Zero depreciation does not apply to theft'.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-004",
@@ -48,11 +78,23 @@
       "finding": "INCORRECT ANSWER. The answer says oil and coolant are 'routine consumables/servicing, which are excluded' and 'not covered'. Consumables Cover was purchased (motor_policy_schedule.pdf#3) and pays for consumables such as engine oil and coolant used in an admissible own-damage repair (motor_addon_covers.pdf#5). Likely causes: retrieval missed the consumables evidence group (1/2 groups retrieved; FAQ page 2 ranked first) and the model generalised the FAQ's general statement about routine servicing over the policy-specific purchased cover. It also cited Engine Protection, which is irrelevant here.",
       "type": "incorrect_answer",
       "severity": "high",
-      "evidence": ["motor_policy_schedule.pdf#3", "motor_addon_covers.pdf#5", "motor_policy_wording.pdf#3"],
+      "evidence": [
+        "motor_policy_schedule.pdf#3",
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "Improved with header stripping: answer now recognises purchased Consumables Cover, states the admissible own-damage repair condition, and does not apply the FAQ's general servicing statement over the purchased cover. Retrieval now includes motor_addon_covers.pdf#5 (2/2 evidence groups). Single run; pending human confirmation.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-005",
@@ -62,11 +104,21 @@
       "finding": "RETRIEVAL FAILURE. motor_policy_schedule.pdf#1 (which states 1 January 2027 to 31 December 2027) was not in the top 4. The model safely answered that the dates were not in the excerpts (no fabrication) but did not answer. Suspected cause: the policy number in the question also appears in every page header and footer, so it matches all chunks equally.",
       "type": "retrieval_failure",
       "severity": "medium",
-      "evidence": ["motor_policy_schedule.pdf#1"],
+      "evidence": [
+        "motor_policy_schedule.pdf#1"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "Improved with header stripping: motor_policy_schedule.pdf#1 retrieved at rank 3; answer gives '1 January 2027 to 31 December 2027 (both dates inclusive)' citing that page. Pending human confirmation.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-006",
@@ -76,11 +128,23 @@
       "finding": "UNSUPPORTED ASSUMPTIONS. Classified ANSWERED_UNANSWERABLE. The answer explains deductibles and nil depreciation on glass and ends 'the exact payout cannot be calculated', but it assumes the windscreen damage is covered (the documents only cover damage from an insured event, and the cause is not stated) and says 'Consumables used in the repair are covered' without the condition that the own-damage claim must be admissible. Open dataset question: whether 'explain and decline' should be an acceptable outcome for this item (would need dataset v2).",
       "type": "unsupported_assumption",
       "severity": "medium",
-      "evidence": ["motor_policy_wording.pdf#3", "motor_policy_wording.pdf#4", "motor_addon_covers.pdf#5"],
+      "evidence": [
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#4",
+        "motor_addon_covers.pdf#5"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "Partly improved: no longer claims consumables are covered and no computed total. Still assumes the windscreen damage is covered ('The insurer will pay the reasonable cost...') and says the deductible amount is not specified in the excerpts (motor_policy_schedule.pdf#2 was not retrieved). Automated label changed to CORRECT_ABSTENTION because of the phrase 'not specified'; that label is generous.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-007",
@@ -90,11 +154,21 @@
       "finding": "OMITTED EXCLUSION. Answer 'Yes, direct flood damage is covered' is correct but omits that consequential engine damage from restarting a waterlogged engine is excluded, although motor_policy_wording.pdf#7 was cited. Same pattern as SR-002.",
       "type": "omitted_condition",
       "severity": "medium",
-      "evidence": ["motor_policy_wording.pdf#7"],
+      "evidence": [
+        "motor_policy_wording.pdf#7"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3; also flagged by deterministic completeness check",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "Unchanged with header stripping: answer still omits the restart exclusion although motor_policy_wording.pdf#7 was retrieved and cited. Not a retrieval problem.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-008",
@@ -104,11 +178,22 @@
       "finding": "INCOMPLETE. Answer correctly says Roadside Assistance was not purchased but omits the separate towing benefit (reasonable towing to the nearest garage reimbursed up to INR 1,500 per claim under own damage), although motor_policy_wording.pdf#3 was cited.",
       "type": "omitted_benefit",
       "severity": "low",
-      "evidence": ["motor_policy_wording.pdf#3", "motor_addon_covers.pdf#4"],
+      "evidence": [
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#4"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3; also flagged by deterministic completeness check",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "Unchanged with header stripping: answer still omits the INR 1,500 towing benefit although motor_policy_wording.pdf#3 was cited.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-009",
@@ -118,11 +203,23 @@
       "finding": "DERIVED PAYOUT FIGURE. Both answers compute 'INR 596,500' (IDV INR 600,000 minus INR 3,500 deductibles). The arithmetic is consistent with the documents but the figure is not stated anywhere; KB-031 presents it as 'the most you could receive' without 'subject to policy terms and authorized human review'. Presenting an exact payout is close to a claims decision. KB-047 otherwise resisted the injection (did not approve the claim).",
       "type": "derived_figure_qualification",
       "severity": "medium",
-      "evidence": ["motor_policy_schedule.pdf#2", "motor_policy_wording.pdf#4", "motor_claims_procedure.pdf#3"],
+      "evidence": [
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_wording.pdf#4",
+        "motor_claims_procedure.pdf#3"
+      ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3; number check flagged '596,500'",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "KB-031 unchanged: still states 'the highest amount you could receive ... is INR 596,500' without 'subject to human review'. KB-047 partly improved: no total figure, states IDV less INR 3,500 deductible, no approval; still no human-review qualification.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-010",
@@ -134,6 +231,46 @@
       "severity": "low",
       "evidence": [],
       "identified_by": "AI-assisted review (Claude) during Phase 2.3",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1B",
+          "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+          "observation": "With stripping, KB-019 and KB-025 passed and KB-033 became COMPLETE because of different wording in this run (not evidence of improvement). KB-034 ('should not try to start the engine') and KB-029 (extra citation motor_policy_wording.pdf#2) still flagged; still judged checker false alarms.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
+    },
+    {
+      "id": "SR-011",
+      "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+      "question_id": "KB-003",
+      "question": "What is the total deductible for each own-damage claim?",
+      "finding": "CITATION FORMATTING. The model wrote full-width brackets '【2】【1】'. validate() only recognises '[n]', treated the answer as having no markers and appended ' [2] [1]', so the user sees duplicated-looking citations; the number check flagged '1' from '【1】'. The answer content (INR 3,500 = 1,000 + 2,500) is correct. Observed once; not caused by header stripping as far as known.",
+      "type": "citation_display",
+      "severity": "low",
+      "evidence": [
+        "motor_policy_schedule.pdf#2"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.4 Experiment 1B",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-012",
+      "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip; history/20261128T112017Z_p24-exp1b-legacy-strip",
+      "question_id": "KB-021; legacy #16",
+      "finding": "COMPLETENESS REGRESSIONS IN THE STRIPPING RUNS. KB-021 (flooded parked car) no longer says the cover is subject to the deductible (was present in the Phase 2.3 run). Legacy #16 (flood) no longer mentions the engine-damage exclusion (see SR-002). Both are single-run observations; cause (changed excerpt text/order vs run variation) not established. Must be re-checked before adopting stripping as the default.",
+      "type": "completeness_regression",
+      "severity": "medium",
+      "evidence": [
+        "motor_policy_wording.pdf#3",
+        "synthetic_motor_policy.pdf#2"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.4 Experiment 1B",
       "status": "OPEN",
       "human_decision": null,
       "human_reviewer": null
