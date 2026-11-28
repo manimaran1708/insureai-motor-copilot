@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (final commit `fbd8b40`) · **Phase 2.5 Step 0 (matching baseline) DONE, uncommitted** · **Next:** Prompt Experiment P1 - proposed only, awaiting approval
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0 committed** (`7219329`) · **P1 REJECTED_AND_REVERTED** (prompt back to v2) · **Next:** P2 proposal only, awaiting approval
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
-1. **State:** Phase 2.4 concluded (`fbd8b40`). Phase 2.5 Step 0 matching baseline completed (41 calls, see section 17); its results are **not yet committed**. Nothing is running; no API calls are pending.
-2. **Next approved action:** none. Prompt Experiment P1 is **proposed only** (`evaluation/phase25/p1_proposal.md`); the prompt in `src/rag.py` is unchanged. P1 needs owner approval before implementation or any Groq call.
+1. **State:** P1 was evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), identical to commit `7219329`. All P1 records are kept as history (section 18). Nothing is running; no API calls are pending.
+2. **Next approved action:** none. A P2 (policy evidence precedence) **proposal** exists in `evaluation/phase25/p2_proposal.md`; it is not implemented and needs owner approval. Do not revise P1.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all 13 review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed. History folders: 32 (30 committed + 2 Phase 2.5 Step 0).
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed (the P1-only prompt test was removed with the revert). History folders: 39. Review findings: 14, all OPEN.
 
 ## 1. Objective
 
@@ -408,3 +408,38 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 **Comparability:** same prompt and model as Phase 2.4. kb_v1 dev differs from the 1B run (1A cleaning) and the original 16 matches `legacy-regression-p23` on every automated rate; single-run differences reflect model variation as well as configuration.
 
 **Prompt Experiment P1 (proposed only):** `evaluation/phase25/p1_proposal.md` - one sentence on grounding and unsupported coverage assumptions (proposed prompt SHA-256 `d42660cd...`), targets KB-043, with regression watch on covered situations. Estimated 59-62 calls, about 71,000-80,000 tokens. Not implemented; needs approval.
+
+## 18. Phase 2.5 Prompt Experiment P1 - grounding and unsupported coverage: REJECTED_AND_REVERTED
+
+**Decision (owner, 2026-11-28): REJECTED_AND_REVERTED.** Decision record with both full prompt texts, fingerprints, exact difference, archives and metrics: `evaluation/phase25/p1_decision.json`. The production prompt was restored to v2 by a targeted edit (no git reset); `src/rag.py` and `tests/test_core.py` are identical to `7219329`; the P1-only test was removed; 237 tests pass. All P1 records are preserved: protocol `evaluation/phase25/p1_protocol.json` (`712a8764...`), proposal `evaluation/phase25/p1_proposal.md`, 7 archives `history/targeted_20261128T1301..1305_p25-p1-*`, verdicts `evaluation/review/p1_verdicts.json`. **The AI-assisted verdicts have not received human semantic approval.**
+
+**Lessons learned**
+- P1 did **not** improve KB-043: it failed all three repetitions (0/3, same as the prompt v2 control 0/3). The model kept describing the windscreen as a covered partial-loss repair ("You will be paid..." / "Under the policy you are paid...") and never stated that cover depends on the cause of the damage.
+- Original question 16 showed a **consistent negative signal**: the engine/restart exclusion was stated in 3/3 prompt v2 runs and 0/3 P1 runs.
+- KB-011 omitted the restart exclusion in 0/3 P1 runs (2/3 before) and produced a **new incorrect statement** ("no specific flood exclusions are noted in the provided excerpts") although the exclusion page was cited - **SR-014 remains OPEN**.
+- The **exact cause of the regression is not established** (possible explanations, unverified: the new sentence made answers more cautious and generic, or interacted with the existing "state exclusions, conditions, limits or deductibles" sentence).
+- Three runs per configuration; **no statistical significance is claimed**.
+- **Prompt-only grounding improvements may be insufficient** for this failure: one sentence did not change how the model classifies a windscreen loss, and it shifted behaviour elsewhere.
+- Future options to consider (**not implemented**): application-level evidence validation (for example checking that a "covered" answer cites an insured-event or cover-granting passage) and structured coverage-status responses (for example a JSON field `coverage_status`: covered / not covered / depends / not stated, with the dependency named), so that coverage claims can be checked deterministically instead of only through wording.
+
+### P1 evaluation details (as run)
+
+- **Protocol (frozen 13:00:09 UTC before any change or call):** `evaluation/phase25/p1_protocol.json`, SHA-256 `712a8764...` - prompts, exact diff, historical controls (repeated: Experiment 1D same prompt v2 and configuration; single: Step 0 and earlier), schedule, acceptance and regression criteria, amendment-1 error classification, budget, stop conditions.
+- **Change:** one sentence inserted after "If evidence is insufficient, say so." - *"Do not assume that a loss, item or claim is covered or payable: say it is covered only when the excerpts establish cover for that situation, and if cover depends on facts that are not given (for example, the cause of the damage), state that dependency instead of assuming it."* Prompt `e5b25dbb...` -> `d42660cd...`; word diff shows an addition only. New test `test_prompt_p1_grounding_sentence_inserted_exactly_once_in_approved_position`; existing safety/JSON/citation prompt test unchanged and passing.
+- **Runs:** 7 targeted runs `history/targeted_20261128T1301xx..1305xx_p25-p1-*` (Variant D for KB, Variant A for original). 24 calls, 24 answers, 0 execution errors, 0 token-limit errors, 0 retries, all `stop`; 32,483 tokens; median total latency 2.69 s (max 5.43 s); 13:01:02-13:05:30 UTC.
+- **Verdicts (AI-assisted, not human-approved):** `evaluation/review/p1_verdicts.json`.
+
+| Question | P1 | Control (prompt v2) | Classification |
+|---|---|---|---|
+| **KB-043** primary (no assumed windscreen cover) | **0/3 FAIL** ("You will be paid..." / "Under the policy you are paid...") | 0/3 repeated (1D) + Step 0 FAIL | No observed difference - **primary objective not met** |
+| KB-021 affirmative / deductible | 3/3 / 0/3 | 1D: 3/3 / 1/3 | Affirmative maintained; deductible inconclusive |
+| KB-036 consumables (1D criterion) | 3/3 | 3/3 | No observed difference |
+| KB-011 affirmative / restart exclusion | 3/3 / 0/3 (+ r1 says "no specific flood exclusions are noted", SR-014) | 1D: 3/3 / 2/3 | Inconclusive, leaning regression; one new incorrect statement |
+| Original #16 affirmative / engine-restart exclusion | 3/3 / **0/3** | 1D A: 3/3 / **3/3** | **Consistent observed regression** in condition retention (preliminary) |
+| Original #4 affirmative / zero-depreciation limitation | 3/3 / 1/3 | single runs: 3/3 / 0/3 | Descriptive only |
+| Controls KB-001, KB-027, KB-041, KB-042, KB-046, KB-047 (single run) | all maintained | Step 0 | KB-047 now gives net INR 596,500 (P4 scope) |
+| New incorrect refusals / token-limit errors | 0 / 0 | - | - |
+| Mean completion tokens | 329.0 (n=24) | 313.9 (n=37 matching controls) | +4.8%, small samples |
+
+- Automated scoring (separate): KB-043 labelled CORRECT_ABSTENTION 3/3 by the abstention heuristic (generous; contradicts the semantic verdict); KB-021 r2 KEY_FACTS_FAIL is a checker false alarm ("covers").
+- Outcome: reverted as recommended and approved (see the decision at the top of this section). P1 is not being revised.

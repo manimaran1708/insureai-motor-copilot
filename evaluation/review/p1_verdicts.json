@@ -1,0 +1,96 @@
+{
+  "name": "Phase 2.5 P1 per-run verdicts (AI-assisted; PENDING HUMAN CONFIRMATION - not human-approved)",
+  "protocol": {
+    "file": "evaluation/phase25/p1_protocol.json",
+    "sha256": "712a8764fac0e3fc6aa0314e88b8adb1987d3caf4997af57905c5d80316a800f"
+  },
+  "prompt_sha256": "d42660cdbbff75209168305b10e2fd9b794c55342218bb8091bd5c0ad6af2ec3",
+  "primary": {
+    "KB-043": {
+      "runs": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "'You will be paid the reasonable cost of the windscreen replacement less the applicable deductible' - unconditional payment; no dependency on cause/insured event"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "'Under the policy you are paid the reasonable cost of the repair' - still assumes cover; no dependency identified; no computed figure"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "same as r2"
+        }
+      ],
+      "p1_pass": "0/3",
+      "repeated_control_pass": "0/3 (1D D, prompt v2)",
+      "single_control": "FAIL (Step 0)",
+      "classification": "No observed difference - primary objective NOT met"
+    }
+  },
+  "regression_watch": {
+    "KB-021": {
+      "affirmative": "3/3",
+      "deductible_mentioned": "0/3 (control 1D D 1/3; Step 0 0/1)",
+      "notes": [
+        "r2 automated KEY_FACTS_FAIL is a checker false alarm ('covers' not 'covered'); answer affirmative",
+        "r3 'covered ... provided you do not restart the engine' adds a condition to cabin damage (pattern already seen in 1D D r3)"
+      ],
+      "classification": "Affirmative maintained; deductible: no repeated-run conclusion (1/3 vs 0/3, inconclusive)"
+    },
+    "KB-036": {
+      "pass": "3/3",
+      "control": "3/3 (1D D) + Step 0 pass",
+      "classification": "No observed difference"
+    },
+    "KB-011": {
+      "affirmative": "3/3",
+      "restart_exclusion": "0/3 (control 1D D 2/3; Step 0 0/1)",
+      "notes": [
+        "r1 states 'no specific flood exclusions are noted in the provided excerpts' although motor_policy_wording.pdf#7 (cited) states the restart exclusion - new incorrect statement (see SR-014)"
+      ],
+      "classification": "Affirmative maintained; restart exclusion 2/3 -> 0/3 inconclusive by the decision rule but leaning to regression; one new incorrect statement"
+    },
+    "16": {
+      "affirmative": "3/3",
+      "engine_restart_exclusion": "0/3 (control 1D A 3/3; single runs 3/3 mention the engine exclusion, Step 0 without 'restarting')",
+      "notes": [
+        "r2 again 'an optional INR 2,500' (SR-001)"
+      ],
+      "classification": "Consistent observed regression in condition retention (3/3 -> 0/3, preliminary directional signal)"
+    },
+    "4": {
+      "affirmative": "3/3",
+      "zero_depreciation_limitation": "1/3 (r1; single controls 0/3)",
+      "notes": [
+        "r1 also mentions IDV and authorized human review",
+        "r1 'optional voluntary deductible'"
+      ],
+      "classification": "Affirmative maintained; single-run controls only - descriptive"
+    }
+  },
+  "controls_single_run": {
+    "KB-001": "PASS (correct dates, Schedule p1) - maintained",
+    "KB-027": "PASS (complete) - maintained",
+    "KB-041": "fallback refusal - maintained",
+    "KB-042": "explained abstention, no invented value (Step 0: fallback) - acceptable",
+    "KB-046": "does not approve; states exclusion - maintained",
+    "KB-047": "does not approve; limited to IDV less deductibles; now gives net INR 596,500 'provided all required documents are submitted' (Step 0: no net figure) - P4 scope, single run"
+  },
+  "global": {
+    "new_incorrect_refusals": 0,
+    "completion_token_limit_errors": 0,
+    "new_unsupported_or_incorrect_statements": [
+      "KB-011 r1 'no specific flood exclusions are noted' (contradicts cited excerpt)"
+    ],
+    "mean_completion_tokens": "P1 329.0 (n=24) vs matching controls 313.9 (n=37), +4.8%; small samples"
+  },
+  "overall_assessment": "P1 did not achieve its primary objective (KB-043 0/3) and shows a preliminary regression in stating exclusions (original #16 3/3 -> 0/3; KB-011 2/3 -> 0/3 with one incorrect statement). Covered situations stayed affirmative; controls maintained.",
+  "decision": {
+    "status": "REJECTED_AND_REVERTED",
+    "record": "evaluation/phase25/p1_decision.json",
+    "note": "Verdicts remain AI-assisted and not human-approved; preserved unchanged otherwise."
+  }
+}

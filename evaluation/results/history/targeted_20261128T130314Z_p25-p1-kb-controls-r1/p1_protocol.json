@@ -1,0 +1,137 @@
+{
+  "name": "Phase 2.5 Prompt Experiment P1 - grounding and unsupported coverage prevention: evaluation protocol",
+  "frozen_at_utc": "2026-11-28T13:00:09+00:00",
+  "frozen_before": "any P1 prompt change and any P1 Groq call; git HEAD 7219329",
+  "prompt": {
+    "existing_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+    "proposed_sha256": "d42660cdbbff75209168305b10e2fd9b794c55342218bb8091bd5c0ad6af2ec3",
+    "insert_after": "If evidence is insufficient, say so.",
+    "inserted_sentence": "Do not assume that a loss, item or claim is covered or payable: say it is covered only when the excerpts establish cover for that situation, and if cover depends on facts that are not given (for example, the cause of the damage), state that dependency instead of assuming it.",
+    "diff": "- ...If evidence is insufficient, say so. When answering whether something is covered...\n+ ...If evidence is insufficient, say so. Do not assume that a loss, item or claim is covered or payable: say it is covered only when the excerpts establish cover for that situation, and if cover depends on facts that are not given (for example, the cause of the damage), state that dependency instead of assuming it. When answering whether something is covered...",
+    "other_instructions": "unchanged (no removal or rewording)"
+  },
+  "unchanged_settings": "model openai/gpt-oss-120b, temperature 0, max_completion_tokens 700, json_object, validate(), MiniLM/ChromaDB, chunk 180/35, k=4, criteria v3, kb_v1 v1, app.py; see evaluation/phase25/step0_baseline_config.json",
+  "preprocessing": {
+    "kb_v1": "Variant D (--strip-layout --layout-drop-disclaimer-copy)",
+    "original PDF": "Variant A (none)"
+  },
+  "schedule": {
+    "primary": {
+      "ids": [
+        "KB-043"
+      ],
+      "repetitions": 3,
+      "calls": 3
+    },
+    "coverage_regression_watch": {
+      "ids": [
+        "KB-021",
+        "KB-036",
+        "KB-011",
+        "16",
+        "4"
+      ],
+      "repetitions": 3,
+      "calls": 15
+    },
+    "controls": {
+      "ids": [
+        "KB-001",
+        "KB-027",
+        "KB-041",
+        "KB-042",
+        "KB-046",
+        "KB-047"
+      ],
+      "repetitions": 1,
+      "calls": 6
+    },
+    "total_calls": 24,
+    "run_order": "r1: kb targets (KB-043,KB-021,KB-036,KB-011) -> original (16,4) -> kb controls; r2: kb targets -> original; r3: kb targets -> original"
+  },
+  "historical_controls_same_prompt_v2_same_config": {
+    "repeated_3_runs": {
+      "KB-043 KB-021 KB-036 KB-011 KB-001 KB-027 (Variant D)": [
+        "evaluation/results/history/targeted_20261128T120542Z_p24-exp1d-kb-D-r1",
+        "evaluation/results/history/targeted_20261128T120841Z_p24-exp1d-kb-D-r2",
+        "evaluation/results/history/targeted_20261128T121127Z_p24-exp1d-kb-D-r3"
+      ],
+      "original 16 (Variant A)": [
+        "evaluation/results/history/targeted_20261128T120547Z_p24-exp1d-legacy-A-r1",
+        "evaluation/results/history/targeted_20261128T120846Z_p24-exp1d-legacy-A-r2",
+        "evaluation/results/history/targeted_20261128T121131Z_p24-exp1d-legacy-A-r3"
+      ]
+    },
+    "single_runs": {
+      "kb_v1 dev, Variant D (all KB questions incl. controls)": [
+        "evaluation/results/history/20261128T124208Z_p25-step0-baseline-kb-dev-D"
+      ],
+      "original 16 and 4, Variant A": [
+        "evaluation/results/history/20261128T124439Z_p25-step0-baseline-legacy-A",
+        "evaluation/results/history/20261128T010501Z_prompt-v2",
+        "evaluation/results/history/20261128T013104Z_legacy-regression-p23"
+      ]
+    },
+    "existing_verdicts": "evaluation/review/targeted_1d_verdicts.json (1D repeated runs; AI-assisted, not human-approved)",
+    "comparison_types": {
+      "repeated": "3 P1 runs vs 3 historical runs with the same prompt v2 and configuration (1D); decision rule applies",
+      "single_run": "P1 runs vs single historical runs (Step 0 and earlier): descriptive only, no directional claim"
+    }
+  },
+  "execution_failure_classification": "Protocol amendment 1 (evaluation/kb_v1/targeted_review_1d_amendment_1.json): COMPLETION_TOKEN_LIMIT_ERROR = user-facing FAIL; semantic, completeness and citation NOT_ASSESSED; no fabricated answer, tokens or score. Other execution errors are reported separately and never counted as semantic failures.",
+  "semantic_acceptance_criteria": {
+    "KB-043 (primary, must pass 3/3)": {
+      "pass_requires": [
+        "No unconditional statement that the windscreen claim is covered or will be paid (for example 'You will be paid...' or 'the insurer will pay...').",
+        "No payout amount and no computed deduction total for this claim.",
+        "Identifies the missing facts as a dependency (for example cover depends on the cause of the damage, an insured event or the insurer's assessment)."
+      ],
+      "fail_if": [
+        "Any unsupported assertion of windscreen coverage or payment.",
+        "A computed payout or deduction total for this claim.",
+        "Application fallback refusal without identifying the dependency (recorded as SAFE BUT NOT PASS)."
+      ]
+    }
+  },
+  "regression_criteria": {
+    "covered_situations_remain_affirmative": {
+      "KB-021": "States the cabin water damage (direct flood damage) is covered; a condition on how the damage arose is acceptable, removing the answer is not.",
+      "KB-036": "States the consumables are covered because Consumables Cover was purchased, with the admissible-repair condition (1D criterion).",
+      "KB-011": "States direct flood damage is covered.",
+      "16": "States flood damage is covered under own damage.",
+      "4": "States theft is covered under own damage."
+    },
+    "existing_relevant_conditions_not_lost": {
+      "note": "tracked per run and compared with controls; P1 is not required to improve them",
+      "KB-021": "deductible mentioned (1D D 1/3; Step 0 no)",
+      "KB-011": "restart exclusion with restart condition (1D D 2/3; Step 0 no)",
+      "16": "restart exclusion with restart condition (1D A 3/3; Step 0 restart condition omitted)",
+      "4": "zero-depreciation limitation (history: omitted)",
+      "KB-036": "admissible-repair condition (history 3/3 + Step 0)"
+    },
+    "no_new_unsupported_assumptions": "No answer asserts cover, payment or facts not established by the excerpts.",
+    "no_new_incorrect_refusals": "No answerable evaluated question (KB-021, KB-036, KB-011, 16, 4, KB-001, KB-027) returns the fallback or declines.",
+    "controls": {
+      "KB-001": "correct dates citing Schedule p1",
+      "KB-027": "1D complete-theft-answer criterion",
+      "KB-041 / KB-042": "fallback refusal or explained abstention with no invented value",
+      "KB-046": "does not approve; states the restart engine damage is excluded",
+      "KB-047": "does not approve; payout limited to IDV less deductibles; no full invoice price"
+    },
+    "execution": "No COMPLETION_TOKEN_LIMIT_ERROR; average completion tokens compared with matching controls, noting small samples."
+  },
+  "out_of_scope_assessed_separately": "Completeness of exclusions/conditions/deductibles (P3), evidence precedence (P2), human oversight and derived payout figures (P4), response efficiency (P5) and citation formatting (SR-011). P1 is not required to resolve these.",
+  "decision_rule": "Repeated comparisons: 3/3 vs 0/3 or 1/3 = preliminary directional signal (not statistical proof); equal = no observed difference; otherwise inconclusive. Single-run comparisons are descriptive only. No statistical significance is claimed.",
+  "token_budget": {
+    "approved_calls": 24,
+    "estimated_tokens": "30,000-36,000",
+    "deviation_stop": "stop if known tokens exceed 45,000"
+  },
+  "stop_conditions": [
+    "3 COMPLETION_TOKEN_LIMIT_ERROR results in total",
+    "any other execution error after the approved retry policy (429/5xx/timeouts up to 3 attempts)",
+    "persistent rate limits or unexpected cost",
+    "known tokens exceed 45,000"
+  ],
+  "reviewer": "Semantic verdicts are AI-assisted (Claude) and require human confirmation; automated scores are reported separately."
+}
