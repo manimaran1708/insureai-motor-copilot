@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 Stage 1** (`e7447c9`) · **P2 REJECTED_AND_REVERTED** (`7185669`) · **Next:** owner decision on the observability and P3 proposals (not implemented, uncommitted)
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 REJECTED_AND_REVERTED** (`7185669`) · **Proposals** (`7aed9b1`) · **Evaluation observability implemented, uncommitted** · **Next:** owner review; optional single P2-D06 diagnostic call (not run)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. Proposals awaiting approval, NOT implemented and uncommitted: evaluation observability (`evaluation/phase25/observability_proposal.md`) and P3 answer completeness (`evaluation/phase25/p3_proposal.md`); see section 22. No further P2 experiments; do not start P3.
+2. **Next approved action:** none. Evaluation observability (`--capture-raw-responses`, section 23) is implemented and tested but **not committed**. Recommended next step (not executed, needs approval): one live P2-D06 call with capture on (about 550 tokens). P3 is not started (no implementation, no offline analysis).
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 264 passed. History folders: 45 (all committed). Review findings: 18 (SR-001 to SR-018), all OPEN.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 366 passed (264 + 102 in `tests/test_observability.py`). History folders: 45 (all committed). Review findings: 18 (SR-001 to SR-018), all OPEN.
 
 ## 1. Objective
 
@@ -535,4 +535,39 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
     gaps from generation omissions.
   - Then frozen "must mention" criteria with 3x repeats, and only one candidate change, which must not touch the
     coverage sentence that P1 and P2 disturbed.
+
+## 23. Evaluation observability (implemented 2026-11-28, uncommitted; no API calls)
+
+- **Files:**
+  - new `evaluation/observability.py`
+  - new `tests/test_observability.py` (102 tests)
+  - modified `evaluation/run_eval.py`: an optional `capture` hook in `run_question`/`run_diagnostic`, the flag, the refusal check, and `observability` in the manifest
+  - `src/rag.py` and `app.py` byte-identical to HEAD
+- **Flag:** `--capture-raw-responses` (off by default). It writes `raw_responses.jsonl` to the run's history folder only, never `latest.*`, by exclusive create (it never overwrites). With the flag off, nothing changes. With it on, the results and scores are identical (tested); only `meta`/manifest gain an `observability` summary.
+- **How the raw reply is captured:** `message.content` is read from the existing pass-through `UsageRecorder` after `rag.ask()` returns. `validate()` is not modified and stays authoritative.
+- **Classification:** `classify_validation()` mirrors `validate()`'s exact check order. It returns `ACCEPTED`, `ACCEPTED_CITATIONS_APPENDED`, or one of 12 rejection reasons:
+  - `NO_RESPONSE_CONTENT`, `INVALID_JSON`, `NOT_JSON_OBJECT`
+  - `MISSING_ANSWER_KEY`, `MISSING_SOURCES_KEY`
+  - `INVALID_ANSWER_TYPE`, `EMPTY_ANSWER`
+  - `INVALID_SOURCES_TYPE`, `EMPTY_SOURCES`
+  - `INVALID_SOURCE_ID`, `SOURCE_ID_OUT_OF_RANGE`
+  - `INLINE_SOURCES_MISMATCH`
+- **Disagreement check:** `diagnose()` also replays the real `validate()` and records `VALIDATION_CLASSIFIER_DISAGREEMENT` if the classifier, the replay and the actual final answer differ.
+- **Record outcomes:** each record has `validation_outcome` set to one of:
+  - `ACCEPTED`, `ACCEPTED_CITATIONS_APPENDED` or `REJECTED_FALLBACK` (the last with `validation_failure_reason`)
+  - `NO_MODEL_CALL`
+  - `NOT_APPLICABLE_EXECUTION_ERROR`
+  - `VALIDATION_CLASSIFIER_DISAGREEMENT`
+  - `NOT_RECORDED` (for a `CAPTURE_ERROR`)
+- **Execution errors:** recorded with their phase (retrieval or generation) and no validation label. Partial text is taken only from the provider's `error.failed_generation`, when present.
+- **Security:**
+  - redacts the real key plus Groq/OpenAI/Anthropic/AWS key shapes, bearer/authorization values and `api_key=` assignments in raw replies, final answers, partial text and error messages
+  - caps text at 8,000 characters (2,000 for errors), with `redacted`/`truncated` flags and the original length
+  - the stored hash is of the redacted text
+  - never stores reasoning text, request messages or headers
+  - the final write is refused if the key value survives
+- **Restriction:** allowed only for `legacy`, `kb --split dev` and `p2diag`. Refused (exit 5, before any work) for the test split, other datasets, `--retrieval-only`, `--rescore`, `--archive-existing` and `--compare-retrieval`. Held-out ID protection is unchanged.
+- **Parity:** 38 raw replies, 27 reused from `tests/test_validation.py` plus 11 extra edge cases; all labels are covered; 0 disagreements.
+- **Offline demo** (fake Groq client): valid answer, conflict explanation with empty sources (now visible as `EMPTY_SOURCES` with the original text), invalid citation, malformed JSON, and an execution error with the key redacted.
+- **Recommended next step (NOT run):** one P2-D06 call with prompt v2 and capture on, to answer SR-016. About 550 tokens (Stage 1 used 538 for this item), with a cap of 1,000. A frozen mini-protocol is needed first.
 

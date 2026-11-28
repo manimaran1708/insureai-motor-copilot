@@ -20,11 +20,21 @@
 - AI-assisted semantic verdicts are not human approval; say so in every report.
 - Preprocessing (`strip_repeated`, `strip_layout`) stays off by default and must not be enabled in `app.py` or for user uploads without approval. Evaluation configuration: five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original PDF = Variant A (no flag).
 - Keep prompt changes, token-budget changes and citation-validator changes as separate experiments.
+- Every live API call (even a single diagnostic) needs explicit approval with a stated call count and token budget.
+
+## Evaluation observability (`--capture-raw-responses`)
+
+- Optional and **off by default**. When on, sanitised raw model responses and citation-validation diagnostics go to `raw_responses.jsonl` in that run's history folder only (never `latest.*`, never overwritten). Code: `evaluation/observability.py`.
+- Diagnostic only: it never changes answers, scores or benchmark results. The production `src/rag.py` `validate()` remains authoritative; `classify_validation()` only explains it.
+- Synthetic evaluation datasets only: `legacy`, `kb --split dev`, `p2diag`. Never capture or run the held-out test split; never use capture for the app or user uploads.
+- Never store API keys, authorization headers, request messages or model reasoning content. Text is redacted (key + secret patterns) and size-capped; check the `redacted`/`truncated` flags.
+- If `validate()` (or the prompt's JSON contract) changes, re-verify diagnostic parity (`tests/test_observability.py`, 38 parity cases) and update the classifier before relying on capture again.
+- The Groq client in `src/rag.py` has its own `max_retries=1`; `--max-attempts 1` limits runner attempts but cannot rule out one internal SDK retry on connection/429/5xx errors.
 
 ## Commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                                              # expect 237 passed
+.\.venv\Scripts\python.exe -m pytest -q                                              # expect 366 passed
 # retrieval only (no Groq calls)
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset kb --split dev --retrieval-only --strip-layout --layout-drop-disclaimer-copy --label <name>
 .\.venv\Scripts\python.exe -m evaluation.run_eval --compare-retrieval <base>\retrieval.json <cand>\retrieval.json
@@ -33,4 +43,6 @@
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset legacy --label <name>                                                            # 16 calls
 # targeted (history only, never updates latest.*)
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset kb --split dev --ids KB-001,KB-036 --targeted-review-spec <frozen.json> --stop-after-token-limit-errors 3 --label <name>
+# diagnostics with raw response capture (approval + budget required; synthetic data only)
+.\.venv\Scripts\python.exe -m evaluation.run_eval --dataset p2diag --ids P2-D06 --strip-layout --layout-drop-disclaimer-copy --max-attempts 1 --capture-raw-responses --targeted-review-spec <frozen.json> --label <name>
 ```

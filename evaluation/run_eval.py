@@ -107,7 +107,7 @@ def _manifest(meta, label, extra=None):
     keep = ('timestamp_utc', 'model', 'embedding_model', 'document', 'chunks', 'k', 'generation_settings',
             'dataset', 'fingerprints', 'environment', 'source_run_timestamp_utc', 'rescore_note',
             'rescore_criteria_sha256', 'documents', 'dataset_name', 'split', 'run_type', 'selected_ids',
-            'preprocessing', 'targeted_review_spec', 'configuration_label')
+            'preprocessing', 'targeted_review_spec', 'configuration_label', 'observability')
     return {'label': label, **{k: meta[k] for k in keep if k in meta}, **(extra or {})}
 
 
@@ -271,14 +271,15 @@ def fixture_chunks(item):
     return [Chunk(e['text'], e['file'], int(e['page'])) for e in item['fixture_excerpts']]
 
 
-def run_diagnostic(item, index_search, ask_fn, key, model, recorder=None, max_attempts=3, backoff=10.0, sleep=time.sleep):
+def run_diagnostic(item, index_search, ask_fn, key, model, recorder=None, max_attempts=3, backoff=10.0, sleep=time.sleep,
+                   capture=None):
     """Run one P2 diagnostic with the production rag.ask/validate. end_to_end -> real retrieval;
     fixture/fixture_control -> retrieval bypassed, fixed excerpts passed directly; no retrieval metrics."""
     fixture = item['kind'] != 'end_to_end'
     if not fixture and index_search is None:
         raise EvalDataError(f"{item['id']} is an end_to_end diagnostic and needs a retrieval index")
     search_fn = (lambda q: fixture_chunks(item)) if fixture else index_search
-    r = run_question(item, search_fn, ask_fn, key, model, recorder, max_attempts, backoff, sleep)
+    r = run_question(item, search_fn, ask_fn, key, model, recorder, max_attempts, backoff, sleep, capture)
     r['execution_mode'] = 'fixture' if fixture else 'end_to_end'
     r['retrieval_executed'] = not fixture
     r['evidence_text_sha256'] = r.get('retrieved_excerpts_sha256')
@@ -605,10 +606,24 @@ def scrub(text, secret):
     return text.replace(secret, '***') if secret else text
 
 
+def _observe(capture, item, method, *args):
+    """Opt-in observability hook. Read-only: it never changes the returned result, and a capture bug is
+    recorded as CAPTURE_ERROR instead of interrupting the evaluation."""
+    if capture is None:
+        return
+    try:
+        getattr(capture, method)(item, *args)
+    except Exception as e:  # noqa: BLE001 - capture must never break or alter a run
+        capture.add_capture_failure(item, e)
+
+
 def run_question(item, search_fn, ask_fn, key, model, recorder=None,
-                 max_attempts=3, backoff=10.0, sleep=time.sleep):
+                 max_attempts=3, backoff=10.0, sleep=time.sleep, capture=None):
     """Retrieve, generate (with bounded retries) and score one question.
-    status: EVALUATED (answer scored) | API_ERROR (generation call failed) | PIPELINE_ERROR (retrieval failed)."""
+    status: EVALUATED (answer scored) | API_ERROR (generation call failed) | PIPELINE_ERROR (retrieval failed).
+    capture (optional, --capture-raw-responses): evaluation.observability.RawCapture; never affects the result."""
+    if capture is not None and recorder is None:
+        raise ValueError('raw response capture needs the UsageRecorder (the raw response is read from it)')
     record = {k: item.get(k) for k in ('id', 'source', 'split', 'category', 'question', 'expected_answer',
                                        'expected_pages', 'evidence_groups', 'acceptable_evidence')}
     record['type'] = item_type(item)
@@ -621,6 +636,7 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
         record['retrieved_excerpts_sha256'] = hashlib.sha256(
             '\n\x1e'.join(f'{c.file}#{c.page}\n{c.text}' for c in retrieved).encode('utf-8')).hexdigest()
     except Exception as e:
+        _observe(capture, item, 'add_error', 'PIPELINE_ERROR', e, None, 0, 'retrieval')
         return {**record, 'status': 'PIPELINE_ERROR', 'error_type': type(e).__name__,
                 'error': scrub(str(e), key)[:500], 'attempts': 0}
 
@@ -638,6 +654,7 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
         except Exception as e:
             if not (is_retryable(e) and attempts < max_attempts):
                 status = 'COMPLETION_TOKEN_LIMIT_ERROR' if is_completion_token_limit(e) else 'API_ERROR'
+                _observe(capture, item, 'add_error', status, e, record['retrieved_excerpts_sha256'], attempts, 'generation')
                 return {**record, 'status': status, 'error_type': type(e).__name__,
                         'http_status': getattr(e, 'status_code', None), 'error': scrub(str(e), key)[:500],
                         'attempts': attempts, 'retry_wait_s': round(waited, 1),
@@ -648,6 +665,8 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
             waited += delay
             sleep(delay)
 
+    _observe(capture, item, 'add_success', retrieved, recorder.last if recorder is not None else None,
+             answer, sources, record['retrieved_excerpts_sha256'], attempts)
     usage = extract_usage(recorder.last if recorder is not None else None)
     scored = score(item, answer, [(evidence_id(c.file, c.page), c.text) for _, c in sources],
                    [evidence_id(c.file, c.page) for c in retrieved])
@@ -1198,7 +1217,22 @@ def main(argv=None):
                         help='DIAGNOSTIC ONLY (with --strip-layout): do not keep the first disclaimer copy')
     parser.add_argument('--compare-retrieval', nargs=2, metavar=('BASELINE_JSON', 'CANDIDATE_JSON'),
                         help='compare two retrieval.json files (no API calls) and exit')
+    parser.add_argument('--capture-raw-responses', action='store_true',
+                        help='OBSERVABILITY (off by default): write sanitised raw model responses and citation-validation '
+                             'diagnostics to raw_responses.jsonl in the history folder. Synthetic data only: legacy, '
+                             'kb --split dev, p2diag. Results and scores are unchanged.')
     args = parser.parse_args(argv)
+
+    if args.capture_raw_responses:
+        from evaluation.observability import CaptureNotAllowed, check_capture_allowed
+        other = [name for name, on in (('--compare-retrieval', args.compare_retrieval),
+                                       ('--archive-existing', args.archive_existing), ('--rescore', args.rescore)) if on]
+        try:
+            check_capture_allowed(args.dataset, args.split if args.dataset == 'kb' else None,
+                                  retrieval_only=args.retrieval_only, other_modes=other)
+        except CaptureNotAllowed as e:
+            print(f'Refusing --capture-raw-responses: {e}')
+            return 5
 
     if args.compare_retrieval:
         base, cand = (Path(p) for p in args.compare_retrieval)
@@ -1304,8 +1338,13 @@ def main(argv=None):
         return 2
     from src.rag import ask
 
+    capture = None
+    if args.capture_raw_responses:
+        from evaluation.observability import RawCapture
+        run_id = history_dir_name(datetime.now(timezone.utc).isoformat(timespec='seconds'), args.label)
+        capture = RawCapture(run_id, args.dataset, args.split if args.dataset == 'kb' else None, secret=key)
     print(f'Model: {model} | documents: {len(documents)} | chunks: {len(chunks)} | questions: {len(items)} | '
-          f'delay: {args.delay}s')
+          f'delay: {args.delay}s' + (' | raw response capture: ON' if capture else ''))
     results, stopped_early = [], None
     try:
         with UsageRecorder().patch() as recorder:
@@ -1314,10 +1353,10 @@ def main(argv=None):
                     time.sleep(args.delay)
                 if args.dataset == 'p2diag':
                     r = run_diagnostic(item, lambda q: index.search(q, K), ask, key, model, recorder,
-                                       args.max_attempts, args.backoff)
+                                       args.max_attempts, args.backoff, capture=capture)
                 else:
                     r = run_question(item, lambda q: index.search(q, K), ask, key, model, recorder,
-                                     args.max_attempts, args.backoff)
+                                     args.max_attempts, args.backoff, capture=capture)
                 results.append(r)
                 if r['status'] == 'EVALUATED':
                     print(f"#{r['id']:>2} {r['outcome']:<22} citation={r['citation']:<11} "
@@ -1341,6 +1380,8 @@ def main(argv=None):
             'stopped_early': stopped_early,
             'generation_settings': 'src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)',
             'runner': {'delay_s': args.delay, 'max_attempts': args.max_attempts, 'backoff_s': args.backoff}}
+    if capture is not None:                       # meta only gains this key when capture is enabled
+        meta['observability'] = capture.summary()
     snapshots = {'kb': (KB_DATASET,), 'p2diag': (P2_DIAGNOSTICS,)}.get(args.dataset, (CRITERIA,))
     # latest.* stays the convenience copy of the single-document benchmark; kb runs go to history only
     if args.targeted_review_spec:
@@ -1348,6 +1389,8 @@ def main(argv=None):
     full_legacy = args.dataset == 'legacy' and run_type == 'full'
     dest = write_reports(results, metrics, meta, Path(args.out), args.label,
                          update_latest=full_legacy, snapshots=snapshots)
+    if capture is not None:                       # history folder only (never latest.*), exclusive create
+        print(f'Raw response diagnostics written to {capture.write(dest)}')
     print(f"\nReports written to {dest}" + (f" and {Path(args.out)} (latest.*)" if full_legacy else ''))
     return 0
 
