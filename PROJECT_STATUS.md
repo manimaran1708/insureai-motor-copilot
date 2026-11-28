@@ -4,6 +4,64 @@
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
+## RESUME TOMORROW (end of day 2026-11-28)
+
+**Latest code checkpoint:** `a1b99ac` "Phase 2.5: P3 Step 1 offline qualifier detection (iteration 1)", followed by one documentation-only commit containing this section. HEAD is in `git log -1`. **Tests:** `.\.venv\Scripts\python.exe -m pytest -q` -> **387 passed**. **History:** 46 folders. **Findings:** 18 (SR-001..SR-018), all OPEN. **Prompt:** v2 `e5b25dbb...` (unchanged). **App / `src/`:** unchanged. No remote; nothing pushed.
+
+**Completed today (all committed):**
+1. **P2 Stage 1/2:** the precedence prompt candidate was evaluated and REJECTED_AND_REVERTED (`e7447c9`, `7185669`).
+2. **Evaluation observability:** opt-in `--capture-raw-responses`, synthetic data only, `validate()` authoritative, 38 parity cases. Committed in `c3f4364`, with the CLAUDE.md rules.
+3. **SR-016 live diagnostic** (1 call, 535 tokens): classification **A**. An informative conflict answer was rejected because its sources list was empty (`0c41f68`).
+4. **P3 Step 0 offline analysis:** 55 records, 0 retrieval gaps, 41 generation omissions. The missing fact was always supplied and usually cited (`0c41f68`).
+5. **P3 Step 1 iteration 1:** offline shadow-mode qualifier detection (`a1b99ac`). Accepted as an **evaluation-only experiment**; **not approved for production**.
+
+**P3 iteration 1 results** (cited scope, single run, AI-assisted labels, not human-approved):
+- **Recall:** 40/41 = 97.6%; high-risk exclusions 26/27.
+- **Precision:** strict **24.9%**, lenient 30.9% -> **precision criterion (>= 80%) FAILED**. F1 0.40.
+- **Wrong flags:** 6/14 complete records were flagged on their target fact.
+- **Volume:** 4.0 flags per record; negative controls 3.4 per record.
+- **Runtime:** about 5 ms per record.
+- Details: `evaluation/phase25/p3_step1_shadow_report.md`; data: `p3_step1_shadow_results.json`.
+
+**Known bugs and limitations:**
+- **Bugs:**
+  - same-section relevance on pages without detectable headings (Schedule, FAQ, Accessories) pulls in unrelated qualifiers
+  - page headers are glued to the first sentence
+  - the presence check is too strict (paraphrased "terms, conditions and deductibles"; a "theft" answer flagged for omitting "or total loss")
+  - "001" in the policy number is treated as an amount
+  - "loss" is stemmed to "los"
+- **Limitations:**
+  - the one miss came from an excerpt that was supplied but not cited
+  - selected, non-blind sample; the concept lexicon was informed by it
+  - mixed prompts and preprocessing variants; one approximate (page-level ambiguous) record; approximate cited-ID mapping for repeated pages
+
+**Pending metric reconciliation:**
+- The cited-scope breakdown is reconciled in the report header: 41 TP + 6 wrong target + 14 relevant + 6 already stated + 43 ambiguous + 111 irrelevant = 221.
+- Still open: in the cited-plus-uncited scope, 203 extra flags (160 on targets, 43 on controls) were not reviewed individually, so that scope's precision is only a lower bound.
+- The AMBIGUOUS labels (43 on targets, 33 on controls) need a human decision, which could move lenient precision.
+
+**Proposed iteration 2 improvements (NOT approved):**
+1. Use same-section relevance only under a detected heading.
+2. Strip header and footer lines.
+3. Ignore digits inside identifiers and fix the stemming.
+4. Decide presence by category marker, amounts and condition terms; use term coverage only for confidence.
+5. Rank flags and cap low-confidence ones.
+
+Iteration 2 scores on the same 55 records are **not independent**.
+
+**Independent confirmation requirement:** before any further claim, freeze a **new dev-only** record set (no held-out data) and its labels **before** running iteration 2 on it. Report it separately from the 55-record development scores.
+
+**Pending decision: SR-016 response-status design** (`evaluation/phase25/sr016_response_status_proposal.md`): ANSWERED / INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE / REQUIRES_HUMAN_REVIEW / VALIDATION_ERROR. It touches both the prompt/JSON contract and the validator, so the owner must choose a staged plan. The empty-sources rule is unchanged until then.
+
+**Remaining application roadmap (each step needs approval):**
+1. P3 iteration 2, then an independent dev-only confirmation.
+2. A decision on the SR-016 status design, then a staged prompt-contract and validator experiment.
+3. Only if confirmed: a decision on whether a qualifier "Also note (quoted)" display belongs in the app.
+4. Phase 3 polish: app UX, README/portfolio write-up, and the deprecated `fitz` import warning.
+5. A final held-out test-split evaluation, only in an explicitly approved test phase.
+
+**Exact next recommended action:** owner decision on whether to approve **P3 iteration 2** (offline, zero API calls, labelled non-independent), together with the design of a **new frozen dev-only confirmation set**. No other work is pending or running.
+
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
