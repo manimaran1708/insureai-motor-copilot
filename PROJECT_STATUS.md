@@ -1,13 +1,13 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 Stage 1** (`e7447c9`) · **P2 REJECTED_AND_REVERTED** (Stage 2 commit) · **Next:** observability and P3 proposals (not implemented)
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 Stage 1** (`e7447c9`) · **P2 REJECTED_AND_REVERTED** (`7185669`) · **Next:** owner decision on the observability and P3 proposals (not implemented, uncommitted)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. P2 is closed. The owner asked for proposals (not implementation) for evaluation observability and P3 answer completeness. No further P2 experiments; do not start P3.
+2. **Next approved action:** none. Proposals awaiting approval, NOT implemented and uncommitted: evaluation observability (`evaluation/phase25/observability_proposal.md`) and P3 answer completeness (`evaluation/phase25/p3_proposal.md`); see section 22. No further P2 experiments; do not start P3.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all review findings stay OPEN until a human decides.
 5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 264 passed. History folders: 45 (all committed). Review findings: 18 (SR-001 to SR-018), all OPEN.
@@ -517,3 +517,22 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **Decision (frozen rule):** "revert if B fails any item that A passed, loses exclusions/conditions...". Both #16 and P2-D05C meet it, and the primary target was not fixed. **Recommendation: C. REVERT** to v2, archive the Stage 2 records, and do not adopt P2. These are single runs, with no statistical claim.
 - **Owner decision (2026-11-28): REJECTED_AND_REVERTED.** The inserted text was removed from `src/rag.py` by a targeted edit (no git reset); the prompt fingerprint is again `e5b25dbb...` and the file is byte-identical to HEAD. `tests/test_prompt_p2.py` was removed; 264 tests pass. Decision record: `evaluation/phase25/p2_decision.json` (both prompts and fingerprints, the protocols, Stage 1 and 2 results, the primary objective failure, regressions and lessons). All 45 history folders and 18 OPEN findings are preserved. AI-assisted verdicts are not human-approved.
 - **Lesson:** both P1 and P2 removed the original #16 engine exclusion. Adding general instructions near the coverage sentence may crowd out specific exclusions (a hypothesis from single runs).
+
+## 22. Next-step proposals (2026-11-28, NOT implemented, uncommitted)
+
+- **Evaluation observability** (`evaluation/phase25/observability_proposal.md`). Evaluation code only.
+  - An opt-in flag `--capture-raw-responses` saves the raw model content before `validate()` to a separate
+    `raw_responses.jsonl` in the history folder. Key scrubbed, size capped, hashed, no reasoning text, no request messages.
+  - Adds the validated answer, the accepted source IDs and `fallback_applied`.
+  - A read-only `classify_validation()` names why the fallback was used. An agreement test checks it against
+    `validate()`, and any disagreement at run time is recorded.
+  - Execution errors stay separate (`error_phase`; token-limit `failed_generation` captured).
+  - Restricted to `legacy`, `kb --split dev` and `p2diag`.
+  - No change to `src/rag.py` or `app.py`. About 15 tests, no API calls.
+  - Optional, needing separate approval: one P2-D06 diagnostic call to resolve SR-016.
+- **P3 answer completeness** (`evaluation/phase25/p3_proposal.md`), building on SR-002, 003, 007, 008 and 012.
+  - Step 0: offline analysis, no API calls. Was the omitted fact in the retrieved excerpts? This separates retrieval
+    gaps from generation omissions.
+  - Then frozen "must mention" criteria with 3x repeats, and only one candidate change, which must not touch the
+    coverage sentence that P1 and P2 disturbed.
+
