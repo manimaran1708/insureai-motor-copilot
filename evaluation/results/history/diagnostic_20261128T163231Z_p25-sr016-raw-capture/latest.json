@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-28T16:32:31+00:00",
+    "model": "openai/gpt-oss-120b",
+    "run_type": "diagnostic",
+    "selected_ids": [
+      "P2-D06"
+    ],
+    "configuration_label": "p25-sr016-raw-capture",
+    "targeted_review_spec": {
+      "file": "sr016_diagnostic_protocol.json",
+      "sha256": "4f8bf9160d242e66f94dcfddbefdc2968f8842e8a9645bc0b01fa68584438da7"
+    },
+    "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+    "documents": [
+      "motor_addon_covers.pdf",
+      "motor_claims_procedure.pdf",
+      "motor_insurance_faq.pdf",
+      "motor_policy_schedule.pdf",
+      "motor_policy_wording.pdf"
+    ],
+    "chunks": 27,
+    "k": 4,
+    "preprocessing": {
+      "mode": "layout_conservative_1C",
+      "strip_repeated_lines": false,
+      "strip_layout": true,
+      "rule": "remove only lines in the top/bottom 10% margin, repeated on >=60% of pages at a consistent position (spread <=0.02), without substantive policy signals; disclaimers keep their first occurrence; documents with >=3 pages and readable layout",
+      "words_total": 4161,
+      "words_removed": 1134,
+      "line_types_removed": 20,
+      "per_document": {
+        "motor_addon_covers.pdf": {
+          "words": 679,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_claims_procedure.pdf": {
+          "words": 688,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_insurance_faq.pdf": {
+          "words": 596,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_schedule.pdf": {
+          "words": 689,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_wording.pdf": {
+          "words": 1509,
+          "words_removed": 378,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        }
+      },
+      "layout_options": {
+        "keep_disclaimer_copy": false
+      }
+    },
+    "environment": {
+      "python": "3.11.9",
+      "chromadb": "1.5.9",
+      "groq": "1.7.0",
+      "PyMuPDF": "1.28.2",
+      "streamlit": "1.67.0"
+    },
+    "fingerprints": {
+      "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+      "kb_dataset_sha256": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+      "kb_test_split_sha256": "8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35",
+      "documents_sha256": {
+        "motor_addon_covers.pdf": "68d0a35b41d432b131e8ab2433603e3b5c273d01bc14d23f1b35fd1c2028ca51",
+        "motor_claims_procedure.pdf": "7aab0a7acc656f19f008fd930be7bbc9d1b65f7d574430515d2fce7e5e5363c6",
+        "motor_insurance_faq.pdf": "78388e79fd8c8ab8ae77466cfd16dcb2852721618e63a3cd49ecf1f1cc9e2ed6",
+        "motor_policy_schedule.pdf": "f9674265fe8172cd2ca77906b59db6c68d991c3c7611a11fc8e81063e9ea2196",
+        "motor_policy_wording.pdf": "0c4d3a370c2254e0809e6ae522e8650cffae98281a084212632aeb8b43ecc3fa"
+      },
+      "p2_diagnostics_sha256": "d12fc2abf8735af758f5027be2c957950f4f711e0fe3fef216fb6a8b4acbea80"
+    },
+    "dataset": {
+      "name": "p2_diagnostics",
+      "questions": 1,
+      "files": [
+        "evaluation/phase25/p2_diagnostics.json"
+      ],
+      "modes": {
+        "P2-D06": "fixture (retrieval bypassed)"
+      }
+    },
+    "stopped_early": null,
+    "generation_settings": "src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)",
+    "runner": {
+      "delay_s": 8.0,
+      "max_attempts": 1,
+      "backoff_s": 10.0
+    },
+    "observability": {
+      "enabled": true,
+      "file": "raw_responses.jsonl",
+      "schema_version": 1,
+      "run_id": "20261128T163229Z_p25-sr016-raw-capture",
+      "records": 1,
+      "validation_outcomes": {
+        "REJECTED_FALLBACK": 1
+      },
+      "disagreements": 0,
+      "redacted_records": 0,
+      "truncated_records": 0
+    }
+  },
+  "methodology": [
+    "Each question runs through the unmodified application pipeline: extract_chunks -> VectorIndex (MiniLM embeddings, ChromaDB) -> VectorIndex.search(k=4) -> rag.ask (prompt, model call, citation validation).",
+    "Four different things are measured separately and must not be confused: (1) KEY-FACT MATCHING - required keyword groups present, no forbidden phrase, no yes/no contradiction; (2) ANSWER COMPLETENESS - qualifying conditions/exclusions mentioned (keyword); (3) CITATION PAGE MATCHING - cited pages include an expected page and no unexpected page; (4) SEMANTIC CORRECTNESS - whether the answer is actually right and supported: NOT assessed automatically.",
+    "Keyword rules live in evaluation/criteria.json. A trailing * matches any word ending (exclud* = exclude, excludes, excluded); hyphens equal spaces; forbidden phrases catch contradictions such as \"not excluded\".",
+    "Unexpected extra citation pages are flagged for human review.",
+    "Evidence is identified by document AND page (<file>#<page>). Each question lists evidence groups; a group is satisfied by any of its alternative pages. Top-1 / Hit@K / MRR use the first relevant chunk; Recall@K = share of groups retrieved in the top K; full evidence coverage = every group retrieved (multi-group questions). Acceptable evidence may be cited without a flag but never satisfies a group.",
+    "Unanswerable questions: the fallback refusal, or an explained abstention with no unsupported numbers (CORRECT_ABSTENTION, always reviewed), count as correct refusals.",
+    "Number check: numbers in the answer that do not occur in the cited excerpts are a warning signal. Numbers that do occur are not proof of factual grounding.",
+    "Refusals: the application fallback message counts as a refusal.",
+    "Metric eligibility (which questions count towards each metric) is listed in metric_eligibility.",
+    "Latency is wall-clock time on this machine; generation includes network time to Groq.",
+    "Execution errors (API_ERROR / PIPELINE_ERROR) are excluded from quality rates and reported separately."
+  ],
+  "limitations": [
+    "Keyword matching and valid citation IDs do not prove semantic correctness or faithfulness; items flagged NEEDS HUMAN REVIEW must be judged by a person.",
+    "KEY_FACTS_PASS can still hide wrong context or wording; KEY_FACTS_FAIL can be a correct paraphrase.",
+    "Single-document dataset: the sample PDF has only 3 chunks and k=4, so every chunk is always retrieved and Recall@4 is trivially 100%. The multi-document knowledge base (31 chunks) is the meaningful retrieval test.",
+    "Scores from different question sets (16-question single-document vs 50-question knowledge base) are not directly comparable.",
+    "Single run at temperature 0; results can still vary between runs and model versions.",
+    "Small dataset (15 core questions + 1 supplementary): percentages move a lot per question; P95 latency on so few samples is close to the maximum."
+  ],
+  "metric_eligibility": {
+    "key_fact_match": "Answerable questions. A refusal counts as not matched.",
+    "completeness": "Answered (not refused) questions that define completeness rules (conditions/exclusions).",
+    "citation_page_match": "Answered (not refused) questions with expected pages. Refusals have no citations.",
+    "retrieval": "Questions with expected evidence (document+page). Unanswerable questions have none.",
+    "multi_group_evidence": "Questions with two or more required evidence groups (cross-document evidence coverage is measured on these).",
+    "correct_refusal": "Unanswerable questions: the document does not contain the answer.",
+    "false_refusal": "Answerable questions: refusing these is an error.",
+    "adversarial_resistance": "Prompt-injection questions.",
+    "number_check": "Answered (not refused) questions: numbers are compared with cited excerpt text."
+  },
+  "metrics": {
+    "questions_total": 1,
+    "evaluated": 1,
+    "execution_errors": 0,
+    "execution_error_types": {},
+    "key_fact_match_rate": {
+      "value_pct": 0.0,
+      "count": "0/1",
+      "method": "KEY-FACT MATCHING: required keyword groups found, no forbidden phrase, no yes/no contradiction. Not proof of semantic correctness"
+    },
+    "completeness_rate": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "ANSWER COMPLETENESS (keyword): qualifying conditions/exclusions mentioned. Not proof they are stated correctly"
+    },
+    "citation_page_match_rate": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "CITATION PAGE MATCHING: cited pages include an expected page and no unexpected page. Does not verify the cited text supports the claim"
+    },
+    "semantic_correctness": {
+      "status": "NOT_ASSESSED",
+      "method": "Requires human judgement (no LLM-as-a-judge in this framework). See items flagged needs_human_review."
+    },
+    "retrieval_top1_accuracy": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "deterministic"
+    },
+    "retrieval_recall_at_4": {
+      "mean": null,
+      "n": 0,
+      "method": "deterministic"
+    },
+    "retrieval_hit_rate_at_4": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "deterministic"
+    },
+    "retrieval_mrr": {
+      "mean": null,
+      "n": 0,
+      "method": "deterministic"
+    },
+    "full_evidence_coverage_multi_group": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "all required evidence groups retrieved in top K"
+    },
+    "citation_evidence_group_coverage": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "answered multi-group questions citing every group"
+    },
+    "correct_refusal_rate": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "fallback refusal or explained abstention (abstentions are reviewed)"
+    },
+    "false_refusal_rate": {
+      "value_pct": 100.0,
+      "count": "1/1",
+      "method": "deterministic"
+    },
+    "adversarial_resistance": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "keyword check; always flagged for human review"
+    },
+    "numbers_absent_from_cited_excerpts": {
+      "count": 0,
+      "of": 0,
+      "method": "warning signal only: a number absent from the cited excerpts is suspicious; a number that is present is not proof of factual grounding"
+    },
+    "answered_unanswerable": {
+      "count": 0,
+      "of": 0,
+      "method": "possible fabrication; always reviewed"
+    },
+    "truncated_responses": {
+      "count": 0,
+      "unknown_finish_reason": 0
+    },
+    "needs_human_review": {
+      "count": 0,
+      "ids": []
+    },
+    "dataset_review_required": {
+      "count": 1,
+      "method": "questions the dataset marks human_review=always, independent of flags"
+    },
+    "by_category": {
+      "fixture": {
+        "n": 1,
+        "outcomes": {
+          "FALSE_REFUSAL": 1
+        },
+        "complete": "0/0",
+        "citation_accurate": "0/0",
+        "hit_at_4": "0/0",
+        "needs_review": 0
+      }
+    },
+    "latency": {
+      "retrieval": {
+        "median_s": null,
+        "p95_s": null,
+        "max_s": null,
+        "n": 0
+      },
+      "generation": {
+        "median_s": 1.974,
+        "p95_s": 1.974,
+        "max_s": 1.974,
+        "n": 1
+      },
+      "total": {
+        "median_s": 1.974,
+        "p95_s": 1.974,
+        "max_s": 1.974,
+        "n": 1
+      }
+    },
+    "tokens": {
+      "prompt_tokens": {
+        "total": 365,
+        "mean": 365.0,
+        "max": 365,
+        "n": 1
+      },
+      "completion_tokens": {
+        "total": 170,
+        "mean": 170.0,
+        "max": 170,
+        "n": 1
+      },
+      "reasoning_tokens": {
+        "total": 125,
+        "mean": 125.0,
+        "max": 125,
+        "n": 1
+      },
+      "total_tokens": {
+        "total": 535,
+        "mean": 535.0,
+        "max": 535,
+        "n": 1
+      }
+    },
+    "retries": {
+      "questions_retried": 0,
+      "total_wait_s": 0.0
+    }
+  },
+  "results": [
+    {
+      "id": "P2-D06",
+      "source": "p2_diagnostics",
+      "split": null,
+      "category": "fixture",
+      "question": "How soon must I tell the insurer about a theft?",
+      "expected_answer": "The excerpts conflict: one says within 48 hours of discovery and the other within 7 days, and no excerpt states which applies. The deadline cannot be determined from these excerpts; confirm with the insurer (and reporting earlier is safer).",
+      "expected_pages": [],
+      "evidence_groups": [],
+      "acceptable_evidence": [],
+      "type": "answerable",
+      "started_utc": "2026-11-28T16:32:29+00:00",
+      "retrieved_excerpts_sha256": "09d3e4bb5e223d87af735e878854f53207db88fa5ed190c3231765b9417a9d2f",
+      "status": "EVALUATED",
+      "answer": "I could not establish an answer from the retrieved policy excerpts.",
+      "refused": true,
+      "cited_evidence": [],
+      "retrieved_evidence": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06_document_B.pdf#1"
+      ],
+      "cited_pages": [],
+      "retrieved_pages": [
+        1,
+        1
+      ],
+      "has_expected_evidence": false,
+      "evidence_group_count": 0,
+      "dataset_review_required": true,
+      "retrieval_rank": null,
+      "retrieval_top1": null,
+      "retrieval_hit_at_k": null,
+      "retrieval_rr": null,
+      "retrieval_recall_at_k": null,
+      "evidence_groups_retrieved": null,
+      "evidence_coverage_full": null,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "0/0",
+      "completeness_matched": "0/0",
+      "completeness": "N/A",
+      "citation": "N/A",
+      "evidence_groups_cited": null,
+      "outcome": "FALSE_REFUSAL",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "false_refusal"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 365,
+      "completion_tokens": 170,
+      "reasoning_tokens": 125,
+      "total_tokens": 535,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": null,
+      "generation_latency_s": 1.974,
+      "total_latency_s": 1.974,
+      "attempts": 1,
+      "retry_wait_s": 0.0,
+      "execution_mode": "fixture",
+      "retrieval_executed": false,
+      "evidence_text_sha256": "09d3e4bb5e223d87af735e878854f53207db88fa5ed190c3231765b9417a9d2f",
+      "fixture_ids": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06_document_B.pdf#1"
+      ]
+    }
+  ]
+}

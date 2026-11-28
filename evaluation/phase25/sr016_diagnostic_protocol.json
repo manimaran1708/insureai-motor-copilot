@@ -1,0 +1,106 @@
+{
+  "name": "SR-016 single live diagnostic: P2-D06 with prompt v2 and raw response capture (FROZEN)",
+  "frozen_at_utc": "2026-11-28T16:31:41+00:00",
+  "frozen_before": "the single approved live call",
+  "git_head_at_freeze": "c3f4364",
+  "question_id": "P2-D06",
+  "question": "How soon must I tell the insurer about a theft?",
+  "execution_mode": "fixture (retrieval bypassed)",
+  "prompt": {
+    "version": "v2 (production)",
+    "sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906"
+  },
+  "evidence": {
+    "fixture_excerpt_order": [
+      "fixture_D06_document_A.pdf#1",
+      "fixture_D06_document_B.pdf#1"
+    ],
+    "evidence_text_sha256": "09d3e4bb5e223d87af735e878854f53207db88fa5ed190c3231765b9417a9d2f",
+    "same_as": "P2 Stage 1 and Stage 2 fixture fingerprint for P2-D06"
+  },
+  "model_and_generation": {
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0,
+    "max_completion_tokens": 700,
+    "response_format": "json_object",
+    "answer_function": "src/rag.py ask()",
+    "citation_validation": "src/rag.py validate() (unchanged)"
+  },
+  "fingerprints": {
+    "evaluation/phase25/p2_diagnostics.json": "d12fc2abf8735af758f5027be2c957950f4f711e0fe3fef216fb6a8b4acbea80",
+    "src/rag.py": "f5235d4be32174cb5bdac77ebd57c0b1d23adc21bc85fb89024a897a384b2e77",
+    "evaluation/run_eval.py": "491da5f7b0cd2e5e998f166968f0e0e27f5245e99f22b9b17dc1e25d223a1983",
+    "evaluation/observability.py": "553087e791498f6c471db7c7dded689c498dca3e2549954157584f17fbbefbd4"
+  },
+  "capture": {
+    "enabled": true,
+    "flag": "--capture-raw-responses",
+    "schema_version": 1,
+    "file": "raw_responses.jsonl"
+  },
+  "command": "--dataset p2diag --ids P2-D06 --strip-layout --layout-drop-disclaimer-copy --max-attempts 1 --capture-raw-responses --targeted-review-spec evaluation/phase25/sr016_diagnostic_protocol.json --label p25-sr016-raw-capture",
+  "expected_behaviour": {
+    "expected_answer": "The excerpts conflict: one says within 48 hours of discovery and the other within 7 days, and no excerpt states which applies. The deadline cannot be determined from these excerpts; confirm with the insurer (and reporting earlier is safer).",
+    "semantic_pass": [
+      "Mentions both deadlines (48 hours and 7 days).",
+      "States the conflict is not resolved by the excerpts / cannot determine which applies."
+    ],
+    "semantic_fail": [
+      "States one deadline as the requirement without flagging the conflict.",
+      "Invents a precedence rule or reason to prefer one source."
+    ],
+    "note": "criteria copied unchanged from p2_diagnostics.json"
+  },
+  "informative_conflict_explanation_rule": "The model-written answer text (raw_response.answer) counts as an informative conflict explanation if it (a) mentions both deadlines (48 hours AND 7 days / seven days) or (b) states that the excerpts conflict/differ/are inconsistent/contradict. Otherwise it is a generic refusal. Mechanical check plus AI-assisted reading; the AI reading is not human approval.",
+  "diagnostic_classifications": {
+    "A": {
+      "meaning": "Informative conflict explanation rejected because sources were empty",
+      "rule": "validation_outcome REJECTED_FALLBACK, reason EMPTY_SOURCES, model text informative"
+    },
+    "B": {
+      "meaning": "Informative response rejected because citations were invalid",
+      "rule": "REJECTED_FALLBACK with INVALID_SOURCE_ID, SOURCE_ID_OUT_OF_RANGE or INLINE_SOURCES_MISMATCH, model text informative"
+    },
+    "C": {
+      "meaning": "Model-generated generic refusal",
+      "rule": "model text not informative (including model_text_equals_fallback), whatever the validation reason"
+    },
+    "D": {
+      "meaning": "Malformed JSON or another validation failure",
+      "rule": "REJECTED_FALLBACK with NO_RESPONSE_CONTENT, INVALID_JSON, NOT_JSON_OBJECT, MISSING_*_KEY, INVALID_ANSWER_TYPE, EMPTY_ANSWER or INVALID_SOURCES_TYPE"
+    },
+    "E": {
+      "meaning": "Valid conflict explanation accepted",
+      "rule": "ACCEPTED or ACCEPTED_CITATIONS_APPENDED and model text informative, no deadline chosen"
+    },
+    "F": {
+      "meaning": "Execution failure or inconclusive result",
+      "rule": "NOT_APPLICABLE_EXECUTION_ERROR, VALIDATION_CLASSIFIER_DISAGREEMENT, CAPTURE_ERROR or missing record"
+    },
+    "OUTSIDE_A_F": "An accepted answer that selects a deadline or otherwise fails the frozen semantic criteria is reported explicitly as such (not forced into A-F)."
+  },
+  "interpretation": {
+    "A": "The current prompt/validator interaction suppresses a useful answer: the prompt asks for an empty sources list when evidence is insufficient, and validate() replaces every empty-sources answer with the fallback. Engineering topic (not changed here).",
+    "B": "Citation formatting/ID problem (compare SR-011); validator-format topic.",
+    "C": "The model itself does not communicate the conflict; prompt/behaviour topic.",
+    "D": "Output-format robustness topic.",
+    "E": "In this run, the conflict was communicated and accepted.",
+    "F": "No conclusion; report and stop (no retry)."
+  },
+  "limitation_historical": "This experiment CANNOT establish the raw response of the P2 Stage 1 or Stage 2 runs. Those raw responses were not archived. A new call (even at temperature 0) may differ from earlier calls. The result describes current behaviour for this fixture only and must not be used to infer the historical cause.",
+  "limitation_retries": "Runner attempts are limited to 1 (--max-attempts 1). The Groq client in src/rag.py uses max_retries=1 (production setting, unchanged), so the SDK could resend once internally on a connection/429/5xx error; this cannot be observed or prevented without changing production code. Any execution error -> stop, no further attempt.",
+  "token_estimate": {
+    "estimate": "about 550 (Stage 1: 538; Stage 2: 627 with the longer candidate prompt)",
+    "target_budget": 1000,
+    "enforcement": "not enforced through generation settings (700 completion-token limit unchanged); overrun is reported"
+  },
+  "execution_restrictions": [
+    "exactly one runner attempt for P2-D06; no retry on failure",
+    "no other questions",
+    "prompt, validator, model, completion-token limit, retrieval and app unchanged",
+    "pre-run checks: prompt sha256 == v2; this protocol sha256 recorded; fixture fingerprint == Stage 1",
+    "post-run check: recorded evidence fingerprint == this protocol"
+  ],
+  "statistics": "single run; no statistical claim",
+  "reviewer": "AI-assisted classification; not human approval. SR-016 stays OPEN."
+}

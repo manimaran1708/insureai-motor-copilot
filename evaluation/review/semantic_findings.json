@@ -616,6 +616,12 @@
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B): same fallback. Investigation without API calls: raw model output is not archived (only the post-validate() answer); every validate() rejection path returns the same FALLBACK text, so the cause (generic refusal vs informative answer with empty sources vs other rejection) cannot be established. Visible output was about 52 tokens (A) and 54 tokens (B) after reasoning tokens, more than the fallback sentence alone needs - suggestive only, not evidence.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 SR-016 live diagnostic (single call, prompt v2, capture on)",
+          "run": "history/diagnostic_20261128T163231Z_p25-sr016-raw-capture",
+          "observation": "Raw model text: \"The provided excerpts give conflicting time frames (48 hours vs 7 days), so the required notification period cannot be determined from the available information.\" with sources []. validate() replaced it with FALLBACK (EMPTY_SOURCES); classifier agreed; model did not write the fallback itself. Classification A (informative conflict explanation rejected because sources were empty). Cannot establish the Stage 1/Stage 2 historical raw responses.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },

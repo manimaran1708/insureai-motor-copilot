@@ -1,0 +1,41 @@
+{
+  "name": "SR-016 single live diagnostic result - AI-assisted classification, NOT human-approved",
+  "protocol": {
+    "file": "evaluation/phase25/sr016_diagnostic_protocol.json",
+    "sha256": "4f8bf9160d242e66f94dcfddbefdc2968f8842e8a9645bc0b01fa68584438da7",
+    "amendment_1": "a2ece2f833209879291466b769ad8409bb607b2184e1ca61dc28762c925f3fd5"
+  },
+  "archive": "evaluation/results/history/diagnostic_20261128T163231Z_p25-sr016-raw-capture",
+  "execution": {
+    "runner_attempts": 1,
+    "status": "EVALUATED",
+    "finish_reason": "stop",
+    "prompt_tokens": 365,
+    "completion_tokens": 170,
+    "reasoning_tokens": 125,
+    "total_tokens": 535,
+    "latency_s": 1.974,
+    "within_target_budget_1000": true,
+    "evidence_fingerprint_matches_protocol": true,
+    "prompt_fingerprint_matches_v2": true
+  },
+  "capture": {
+    "raw_response": "{\"answer\":\"The provided excerpts give conflicting time frames (48 hours vs 7 days), so the required notification period cannot be determined from the available information.\",\"sources\":[]}",
+    "final_answer": "I could not establish an answer from the retrieved policy excerpts.",
+    "accepted_source_ids": [],
+    "validation_outcome": "REJECTED_FALLBACK",
+    "validation_failure_reason": "EMPTY_SOURCES",
+    "classifier_agrees_with_validator": true,
+    "validator_replay_matches_final": true,
+    "model_text_equals_fallback": false,
+    "fallback_used": true,
+    "redacted": false,
+    "truncated": false
+  },
+  "informative_conflict_rule_met": true,
+  "model_text_vs_frozen_semantic_criteria": "Model-written text mentions both deadlines (48 hours, 7 days) and states the period cannot be determined; it selects no deadline and invents no precedence rule -> would meet semantic_pass. The user-visible answer was the fallback (FAIL as delivered).",
+  "classification": "A - informative conflict explanation rejected because sources were empty",
+  "mechanism": "Prompt v2 says \"If insufficient evidence, return an empty sources list\"; validate() replaces every answer with an empty sources list with FALLBACK. The model followed the prompt; the validator suppressed the informative text.",
+  "not_established": "This run does NOT establish the raw responses of P2 Stage 1 or Stage 2 (not archived); it only shows current behaviour for this fixture. Similar token counts (Stage 1: 173 completion / 121 reasoning; now 170 / 125) are not evidence of identical content.",
+  "recommendation": "Engineering question for a separately approved experiment (no change made): how to show a cited \"evidence conflicts / insufficient\" answer without weakening the citation guarantee (for example allowing abstentions to cite the conflicting excerpts, or a distinct, explicitly labelled abstention path). This is a validator/prompt-contract change and must be its own experiment."
+}

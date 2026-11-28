@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 REJECTED_AND_REVERTED** (`7185669`) · **Proposals** (`7aed9b1`) · **Evaluation observability implemented, uncommitted** · **Next:** owner review; optional single P2-D06 diagnostic call (not run)
+**Checkpoint:** 2026-11-28 · **P1/P2 REJECTED_AND_REVERTED** (`72f6d14`, `7185669`) · **Observability** (`c3f4364`) · **SR-016 live diagnostic + P3 Step 0 offline analysis DONE, uncommitted** · **Next:** owner decision on the P3 qualifier-check shadow analysis
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. Evaluation observability (`--capture-raw-responses`, section 23) is implemented and tested but **not committed**. Recommended next step (not executed, needs approval): one live P2-D06 call with capture on (about 550 tokens). P3 is not started (no implementation, no offline analysis).
+2. **Next approved action:** none. Uncommitted: the SR-016 diagnostic (1 call, history 46) and P3 Step 0 offline analysis (section 24). Recommended next (needs approval): an offline shadow-mode "cited-evidence qualifier check" on the 55 reconstructed records (no API calls). No P3 implementation; prompt v2 and validate() unchanged.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 366 passed (264 + 102 in `tests/test_observability.py`). History folders: 45 (all committed). Review findings: 18 (SR-001 to SR-018), all OPEN.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 366 passed. History folders: 46 (45 committed + 1 SR-016 diagnostic). Review findings: 18 (SR-001 to SR-018), all OPEN.
 
 ## 1. Objective
 
@@ -570,4 +570,20 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **Parity:** 38 raw replies, 27 reused from `tests/test_validation.py` plus 11 extra edge cases; all labels are covered; 0 disagreements.
 - **Offline demo** (fake Groq client): valid answer, conflict explanation with empty sources (now visible as `EMPTY_SOURCES` with the original text), invalid citation, malformed JSON, and an execution error with the key redacted.
 - **Recommended next step (NOT run):** one P2-D06 call with prompt v2 and capture on, to answer SR-016. About 550 tokens (Stage 1 used 538 for this item), with a cap of 1,000. A frozen mini-protocol is needed first.
+
+## 24. SR-016 live diagnostic and P3 Step 0 offline analysis (2026-11-28, uncommitted)
+
+- **Commits:** observability `c3f4364`, which includes the CLAUDE.md update (366 tests, capture rules, validate() authoritative, parity re-verification, the max_retries note).
+- **SR-016 protocol:** `evaluation/phase25/sr016_diagnostic_protocol.json` (SHA-256 `4f8bf916...`, frozen before the call), plus `sr016_protocol_amendment_1.json`. The amendment corrects a quoted historical figure only: the Stage 2 P2-D06 tokens were 682, not 627.
+- **Live call:** exactly 1 runner attempt, prompt v2 `e5b25dbb...`, fixture `09d3e4bb...` (verified before and after).
+  - Result: **535 tokens** (365 prompt + 170 completion, of which 125 reasoning), 1.97 s, `stop`, no error, no redaction, no truncation.
+  - Archive: `history/diagnostic_20261128T163231Z_p25-sr016-raw-capture` (includes `raw_responses.jsonl`).
+- **Raw reply:** "The provided excerpts give conflicting time frames (48 hours vs 7 days), so the required notification period cannot be determined from the available information." with `sources: []`.
+  - `validate()` replaced it with the fallback: `REJECTED_FALLBACK` / `EMPTY_SOURCES`.
+  - The classifier agrees, and the model did not write the fallback itself.
+  - The model text meets the frozen P2-D06 semantic_pass criteria.
+- **Classification A:** an informative conflict explanation was rejected because its source list was empty. The prompt says "If insufficient evidence, return an empty sources list", and `validate()` turns every empty-sources answer into the fallback. This **does not** establish the Stage 1/2 historical raw replies. Result in `evaluation/review/sr016_diagnostic_result.json`; observation added to SR-016 (still OPEN).
+- **P3 Step 0:** `evaluation/phase25/p3_step0_offline_analysis.md` plus `.json`. Covers 55 archived records for #16, #4, KB-011, KB-013, KB-021 (dev) and P2-D01. Exact excerpt text was recovered by matching fingerprints against offline re-chunking.
+  - **0 retrieval gaps, 41 generation omissions, 14 present, 0 validation issues.** The missing fact was always supplied and almost always cited.
+  - **Recommendation (not implemented):** a deterministic cited-evidence qualifier check. It quotes verbatim qualifier sentences from the cited excerpts that are missing from the answer. Step 1 would measure it offline in shadow mode on the 55 records, with no API calls and no app change.
 

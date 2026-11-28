@@ -1,0 +1,15 @@
+{
+  "amendment": 1,
+  "amends": {
+    "file": "evaluation/phase25/sr016_diagnostic_protocol.json",
+    "sha256": "4f8bf9160d242e66f94dcfddbefdc2968f8842e8a9645bc0b01fa68584438da7"
+  },
+  "created_utc": "2026-11-28T16:32:09+00:00",
+  "created_before": "the live call",
+  "correction": {
+    "field": "token_estimate.estimate",
+    "recorded": "Stage 2: 627",
+    "actual_archived_value": "Stage 2 P2-D06 total_tokens = 682 (history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics)"
+  },
+  "effect": "Factual reference only. Estimate (about 550 with prompt v2; Stage 1 v2 = 538), target budget 1,000, classifications, interpretations and restrictions are unchanged."
+}
