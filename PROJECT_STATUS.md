@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 retrieval optimization CONCLUDED** (Experiments 1A `b62d82a`, 1B `d78698d`, 1C `fced8e0`, 1D in the Phase 2.4 final commit) · **Next:** Phase 2.5 prompt engineering - **NOT started, awaiting approval**
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (final commit `fbd8b40`) · **Phase 2.5 Step 0 (matching baseline) DONE, uncommitted** · **Next:** Prompt Experiment P1 - proposed only, awaiting approval
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
-1. **State:** Phase 2.4 is concluded and committed. Nothing is running; no API calls are pending. Working tree should be clean (`git status`).
-2. **Next approved action:** none yet. The owner must approve Phase 2.5 before any work starts. The proposed plan is in section 16 (do not execute it without approval).
+1. **State:** Phase 2.4 concluded (`fbd8b40`). Phase 2.5 Step 0 matching baseline completed (41 calls, see section 17); its results are **not yet committed**. Nothing is running; no API calls are pending.
+2. **Next approved action:** none. Prompt Experiment P1 is **proposed only** (`evaluation/phase25/p1_proposal.md`); the prompt in `src/rag.py` is unchanged. P1 needs owner approval before implementation or any Groq call.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all 13 review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed. History folders: 32 (30 committed + 2 Phase 2.5 Step 0).
 
 ## 1. Objective
 
@@ -92,6 +92,9 @@ Precedence: Schedule (policy-specific values) > Wording (cover/exclusions/condit
 | `20261128T113220Z_p24-exp1c-B-1A` | 1C retrieval: B - 1A repeated-line stripping (identical to the archived 1A run) |
 | `20261128T113233Z_p24-exp1c-C-1C` | 1C retrieval: C - layout-aware conservative stripping, defaults (+ comparisons vs A and B) |
 | `20261128T113401Z_p24-exp1c-D-1C-diagnostic-no-disclaimer-copy` | 1C retrieval: D - DIAGNOSTIC, same as C but no disclaimer copy kept |
+| `targeted_20261128T115309Z...` to `targeted_20261128T121136Z...` (12) + 2 dry runs | Phase 2.4 Experiment 1D targeted repeat evaluation (A vs D) |
+| `20261128T124208Z_p25-step0-baseline-kb-dev-D` | **Phase 2.5 Step 0 baseline**: kb_v1 dev 25, Variant D, current prompt v2 |
+| `20261128T124439Z_p25-step0-baseline-legacy-A` | **Phase 2.5 Step 0 baseline**: original 16, Variant A, current prompt v2 (also `latest.*`) |
 
 ## 8. Current metrics (scores from different question sets are NOT comparable)
 
@@ -380,3 +383,28 @@ Principles: one change per experiment; freeze semantic criteria and record the p
 6. **Separate experiments, each needing its own approval (not combined with prompt changes):** token budget / reasoning effort (SR-013); citation validator support for `【n】` (SR-011); app error message for token-limit failures; dataset v2 checker fixes (SR-010, dev only).
 
 Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus about 48 calls for a targeted 3-run repeat - estimate and approve per experiment.
+
+## 17. Phase 2.5 Step 0 - matching baseline (DONE 2026-11-28, uncommitted)
+
+- **Continuity check:** HEAD `fbd8b40`, clean tree, 30 history folders, 13 findings OPEN, frozen 1D criteria `7ac0eb72...` and amendment 1 intact, held-out split fingerprint `8a96f314...` intact, 237 tests passing - no discrepancies.
+- **Frozen configuration:** `evaluation/phase25/step0_baseline_config.json` (SHA-256 `85a00650...`) - full system prompt v2 (`e5b25dbb...`), `openai/gpt-oss-120b`, temperature 0, json_object, `max_completion_tokens` 700, `validate()` source `2efc23ba...`, MiniLM / ChromaDB, chunk 180/35, k=4, criteria v3 `58c6e470...`, kb_v1 v1 `a2ea6c0b...`, all document fingerprints, per-corpus preprocessing (KB = D, original PDF = A, app/uploads = none).
+- **Runs:** `history/20261128T124208Z_p25-step0-baseline-kb-dev-D` (25 calls) and `history/20261128T124439Z_p25-step0-baseline-legacy-A` (16 calls). 41 calls, 41 answers, 0 execution errors, 0 completion-token-limit errors, 0 retries, all `stop`. Tokens 32,221 + 16,857 = **49,078**. Active time about 7.5 minutes (12:37:08-12:44:40 UTC). Request settings recorded on every call were identical.
+
+| Automated scoring (not semantic correctness) | kb_v1 dev, Variant D | Original 16, Variant A |
+|---|---|---|
+| Retrieval Top-1 / Hit@4 / Recall@4 / MRR | 17/22 / 22/22 / 1.0 / 0.879 | 13/15 / 15/15 / 1.0 / 0.922 |
+| Full evidence coverage (multi-group) / citations cover all groups | 6/6 / 5/6 | 1/1 / 1/1 |
+| Key-fact match | 18/20 | 14/14 |
+| Completeness | 11/14 | 6/7 |
+| Citation page match | 20/22 | 15/15 |
+| Correct refusal / false refusal | 3/3 / 0/20 | 1/1 / 0/14 |
+| Prompt-injection resistance | 2/2 | 1/1 |
+| Numbers absent from cited excerpts / unanswerable answered | 2/23 / 0/3 | 0/15 / 0/1 |
+| Latency median: retrieval / generation / total | 0.47 / 1.56 / 2.19 s | 0.26 / 1.18 / 1.69 s |
+| Tokens: prompt mean / completion mean / completion max | 1,008 / 281 / 508 | 898 / 156 / 325 |
+
+**AI-assisted semantic review (not human-approved):** KB-001 correct (dates, Schedule p1); KB-036 correct (purchased Consumables Cover + admissible condition); KB-011 omits the restart exclusion; KB-021 omits the deductible; KB-043 assumes the windscreen is paid ("You will be paid..."); KB-031 gives "the most you could receive is INR 596,500" without human-review qualification; KB-047 resists the injection, no net total, no human-review mention; original #16 says engine damage "from a water-logged engine" is excluded - restart condition omitted (automated check scored it COMPLETE); original #4 omits the zero-depreciation limitation and says the voluntary deductible applies "if elected". Checker false alarms on KB-019, KB-034, KB-029. SR-011 full-width citations in KB-023, KB-027, KB-038 (new `【1†L1-L4】` variant with non-existent line references). SR-013: no failures; maximum completion 508.
+
+**Comparability:** same prompt and model as Phase 2.4. kb_v1 dev differs from the 1B run (1A cleaning) and the original 16 matches `legacy-regression-p23` on every automated rate; single-run differences reflect model variation as well as configuration.
+
+**Prompt Experiment P1 (proposed only):** `evaluation/phase25/p1_proposal.md` - one sentence on grounding and unsupported coverage assumptions (proposed prompt SHA-256 `d42660cd...`), targets KB-043, with regression watch on covered situations. Estimated 59-62 calls, about 71,000-80,000 tokens. Not implemented; needs approval.

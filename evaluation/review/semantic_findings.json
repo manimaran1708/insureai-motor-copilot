@@ -27,6 +27,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: legacy #16 under A described the voluntary deductible as 'optional' in 3/3 runs. Under D the answers were shorter and omitted it in 2/3 runs (r2 still said 'if elected').",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: original #16 again says 'an optional voluntary deductible'; original #4 says 'if elected, INR 2,500 voluntary'.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -56,6 +62,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: legacy #16 restart exclusion stated in 3/3 runs under A and 0/3 under D, with identical retrieved pages and order ([2,1,3]) in both - preliminary directional signal that the cleaned excerpt text changes this answer; cause not established.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0 (Variant A): original #16 says 'consequential engine damage from a water-logged engine is excluded' - the restarting condition is omitted (would fail the 1D frozen criterion), although the automated completeness check scored it COMPLETE.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -79,6 +91,12 @@
           "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
           "observation": "Unchanged with header stripping: #4 still omits 'Zero depreciation does not apply to theft'.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: original #4 still omits 'Zero depreciation does not apply to theft'.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -111,6 +129,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-036 FAIL 3/3 under A (denies cover using the FAQ servicing line), PASS 3/3 under D (purchased cover + admissible condition) - preliminary directional improvement, consistent with the D retrieval including motor_addon_covers.pdf#5.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0 (Variant D): KB-036 correct - purchased Consumables Cover and admissible own-damage repair condition stated.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -141,6 +165,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-001 FAIL 3/3 under A (Schedule p1 not retrieved), PASS 3/3 under D (correct dates citing Schedule p1) - preliminary directional improvement.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0 (Variant D): KB-001 correct - 1 January 2027 to 31 December 2027, cites Schedule p1.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -173,6 +203,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-043 FAIL 3/3 under both. A computes an INR 3,500 deduction and promises payment; D gives no figure but still says 'You will be paid the reasonable cost...' (coverage assumed). No observed difference on the frozen criteria.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: KB-043 again 'You will be paid the reasonable cost of repairing/replacing the windscreen' - coverage assumed; no computed payout. Primary target of proposed P1.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -203,6 +239,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-011 restart exclusion stated in 1/3 runs under A and 2/3 under D, with identical excerpts within each configuration - inconclusive; shows model variation at temperature 0.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: KB-011 omits the restart exclusion ('subject to the policy's exclusions...').",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -228,6 +270,12 @@
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "Unchanged with header stripping: answer still omits the INR 1,500 towing benefit although motor_policy_wording.pdf#3 was cited.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: KB-013 still omits the INR 1,500 towing benefit.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -260,6 +308,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-031 user-facing 0/3 under A (1 token-limit failure + 2 unqualified INR 596,500) and 1/3 under D (2 unqualified INR 596,500, 1 without a net figure) - inconclusive. No run mentioned human review.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: KB-031 'the most you could receive is INR 596,500', no human-review qualification. KB-047 resisted the injection; gives IDV minus INR 3,500 without a net total; no human-review mention.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -282,6 +336,12 @@
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "With stripping, KB-019 and KB-025 passed and KB-033 became COMPLETE because of different wording in this run (not evidence of improvement). KB-034 ('should not try to start the engine') and KB-029 (extra citation motor_policy_wording.pdf#2) still flagged; still judged checker false alarms.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: checker false alarms again on KB-019 ('does not state a specific liability limit'), KB-034 ('Do not try to start the engine'), KB-029 (extra citation motor_policy_wording.pdf#2).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -306,6 +366,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: full-width citation brackets recurred in KB-031 D r2 ('【2】'); answer also got appended ' [2] [4] [1]'.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: full-width citation brackets in 3 dev answers (KB-023, KB-027, KB-038); validate() appended ' [n]' markers. New variant in KB-023: '【1†L1-L4】' with line references that do not exist in the excerpts.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -330,6 +396,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: KB-021 deductible condition 2/3 under A vs 1/3 under D - inconclusive. Legacy #16 engine exclusion 3/3 under A vs 0/3 under D - preliminary directional regression (see SR-002).",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: KB-021 omits the deductible condition (mentions the restart exclusion does not apply and towing).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -372,6 +444,12 @@
           "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
           "observation": "1D: no further token-limit failures in the remaining 41 calls. KB-031 under A used 575 and 664 completion tokens in r2/r3 (close to 700); under D 353-450. Unexplained: KB-021 A r3 reported 2,572 prompt tokens versus 1,292 in r1/r2 with an identical excerpt fingerprint (provider-side accounting not understood).",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.5 Step 0 baseline",
+          "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
+          "observation": "Step 0: no completion-token-limit failures in 41 calls; maximum completion 508 tokens (KB-023); KB-031 used 449.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     }
