@@ -262,6 +262,33 @@ def test_aggregate_retrieval_by_category():
     assert m['overall']['mrr'] == 1.0
 
 
+# ---------------------------------------------------------------- Phase 2.4 retrieval comparison
+def _retrieval_file(path, rows, split='dev', preprocessing=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    meta = {'split': split, 'chunks': 31, 'preprocessing': preprocessing}
+    path.write_text(json.dumps({'meta': meta, 'metrics': ev.aggregate_retrieval(rows), 'results': rows}), encoding='utf-8')
+    return path
+
+def test_compare_retrieval_reports_better_worse_and_same(tmp_path):
+    a, b = KB_ITEMS['KB-001'], KB_ITEMS['KB-003']
+    base = [ev.run_retrieval(a, lambda q: [Chunk('x', WRD, 1)]),                     # KB-001 miss
+            ev.run_retrieval(b, lambda q: [Chunk('x', SCH, 2)])]                     # KB-003 rank 1
+    cand = [ev.run_retrieval(a, lambda q: [Chunk('x', SCH, 1)]),                     # KB-001 now rank 1
+            ev.run_retrieval(b, lambda q: [Chunk('x', WRD, 9), Chunk('y', SCH, 2)])]  # KB-003 now rank 2
+    report = ev.compare_retrieval(_retrieval_file(tmp_path / 'b' / 'retrieval.json', base),
+                                  _retrieval_file(tmp_path / 'c' / 'retrieval.json', cand, preprocessing={'strip': True}))
+    assert '| KB-001 | factual | None -> 1 | 0/1 -> 1/1 | better |' in report
+    assert '| KB-003 | factual | 1 -> 2 | 1/1 -> 1/1 | worse |' in report
+    assert 'Summary: 1 better, 1 worse, 0 unchanged' in report
+
+def test_compare_retrieval_refuses_different_question_sets(tmp_path):
+    one = [ev.run_retrieval(KB_ITEMS['KB-001'], lambda q: [Chunk('x', SCH, 1)])]
+    two = [ev.run_retrieval(KB_ITEMS['KB-003'], lambda q: [Chunk('x', SCH, 2)])]
+    with pytest.raises(ev.EvalDataError, match='not comparable'):
+        ev.compare_retrieval(_retrieval_file(tmp_path / 'b' / 'retrieval.json', one),
+                             _retrieval_file(tmp_path / 'c' / 'retrieval.json', two))
+
+
 def test_retrieval_rank_and_recall():
     r = scored('What is the IDV?', 'INR 600,000 [1].', [1], retrieved=(2, 1, 3))
     assert r['retrieval_rank'] == 2 and r['retrieval_top1'] is False and r['retrieval_recall_at_k'] == 1.0

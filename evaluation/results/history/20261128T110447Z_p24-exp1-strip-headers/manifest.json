@@ -1,0 +1,43 @@
+{
+  "label": "p24-exp1-strip-headers",
+  "timestamp_utc": "2026-11-28T11:04:47+00:00",
+  "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+  "chunks": 27,
+  "k": 4,
+  "dataset": {
+    "name": "kb_v1",
+    "version": 1,
+    "split": "dev",
+    "questions": 25,
+    "files": [
+      "evaluation/kb_v1/questions.json"
+    ]
+  },
+  "fingerprints": {
+    "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+    "kb_dataset_sha256": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+    "kb_test_split_sha256": "8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35",
+    "documents_sha256": {
+      "motor_addon_covers.pdf": "68d0a35b41d432b131e8ab2433603e3b5c273d01bc14d23f1b35fd1c2028ca51",
+      "motor_claims_procedure.pdf": "7aab0a7acc656f19f008fd930be7bbc9d1b65f7d574430515d2fce7e5e5363c6",
+      "motor_insurance_faq.pdf": "78388e79fd8c8ab8ae77466cfd16dcb2852721618e63a3cd49ecf1f1cc9e2ed6",
+      "motor_policy_schedule.pdf": "f9674265fe8172cd2ca77906b59db6c68d991c3c7611a11fc8e81063e9ea2196",
+      "motor_policy_wording.pdf": "0c4d3a370c2254e0809e6ae522e8650cffae98281a084212632aeb8b43ecc3fa"
+    }
+  },
+  "environment": {
+    "python": "3.11.9",
+    "chromadb": "1.5.9",
+    "groq": "1.7.0",
+    "PyMuPDF": "1.28.2",
+    "streamlit": "1.67.0"
+  },
+  "documents": [
+    "motor_addon_covers.pdf",
+    "motor_claims_procedure.pdf",
+    "motor_insurance_faq.pdf",
+    "motor_policy_schedule.pdf",
+    "motor_policy_wording.pdf"
+  ],
+  "split": "dev"
+}

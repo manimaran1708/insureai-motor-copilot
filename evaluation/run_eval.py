@@ -583,6 +583,54 @@ def aggregate_retrieval(results):
                         'p95_s': percentile(latencies, 95), 'max_s': max(latencies) if latencies else None}}
 
 
+def compare_retrieval(baseline_json, candidate_json):
+    """Markdown comparison of two retrieval-only runs on the SAME question set (refuses otherwise)."""
+    base = json.loads(Path(baseline_json).read_text(encoding='utf-8'))
+    cand = json.loads(Path(candidate_json).read_text(encoding='utf-8'))
+    b_rows, c_rows = {r['id']: r for r in base['results']}, {r['id']: r for r in cand['results']}
+    if set(b_rows) != set(c_rows) or base['meta'].get('split') != cand['meta'].get('split'):
+        raise EvalDataError('Runs use different question sets or splits; scores are not comparable.')
+
+    def fmt(m):
+        return f"{m['value_pct']}% ({m['count']})" if m['value_pct'] is not None else f"n/a ({m['count']})"
+
+    def row(name, b, c, show=fmt):
+        return f'| {name} | {show(b)} | {show(c)} |'
+
+    bo, co = base['metrics']['overall'], cand['metrics']['overall']
+    lines = ['# Retrieval comparison', '',
+             f"- Baseline: `{Path(baseline_json).parent.name}` (chunks {base['meta']['chunks']}, "
+             f"preprocessing {base['meta'].get('preprocessing') or 'none (pre-Phase 2.4)'})",
+             f"- Candidate: `{Path(candidate_json).parent.name}` (chunks {cand['meta']['chunks']}, "
+             f"preprocessing {cand['meta'].get('preprocessing')})",
+             f"- Same split ({cand['meta'].get('split')}) and same {len(c_rows)} questions; no Groq calls.", '',
+             '| Metric | Baseline | Candidate |', '|---|---|---|',
+             row('Top-1 hit rate', bo['top1_hit_rate'], co['top1_hit_rate']),
+             row(f'Hit@{K}', bo[f'hit_rate_at_{K}'], co[f'hit_rate_at_{K}']),
+             row('MRR', bo['mrr'], co['mrr'], str), row(f'Recall@{K}', bo[f'recall_at_{K}'], co[f'recall_at_{K}'], str),
+             row('Full evidence coverage (multi-group)', bo['full_evidence_coverage_multi_group'],
+                 co['full_evidence_coverage_multi_group']),
+             row('Retrieval latency median (s)', base['metrics']['latency']['median_s'],
+                 cand['metrics']['latency']['median_s'], str), '',
+             '| ID | Category | Rank (base -> cand) | Groups (base -> cand) | Change |', '|---|---|---|---|---|']
+    order = {'better': 0, 'worse': 1, 'same': 2}
+    changes = []
+    for qid in sorted(c_rows):
+        b, c = b_rows[qid], c_rows[qid]
+        if not c['evidence_groups']:
+            continue
+        b_key = (b['retrieval_recall_at_k'], b['retrieval_rr'])
+        c_key = (c['retrieval_recall_at_k'], c['retrieval_rr'])
+        change = 'better' if c_key > b_key else 'worse' if c_key < b_key else 'same'
+        changes.append((order[change], qid, f"| {qid} | {c['category']} | {b['retrieval_rank']} -> {c['retrieval_rank']} | "
+                                            f"{b['evidence_groups_retrieved']} -> {c['evidence_groups_retrieved']} | {change} |"))
+    lines += [text for _, _, text in sorted(changes)]
+    counts = {k: sum(1 for o, _, _ in changes if o == v) for k, v in order.items()}
+    lines += ['', f"Summary: {counts['better']} better, {counts['worse']} worse, {counts['same']} unchanged "
+              f"(compared on Recall@{K}, then reciprocal rank)."]
+    return '\n'.join(lines) + '\n'
+
+
 def write_retrieval_report(results, metrics, meta, out_dir, label):
     """History-only retrieval benchmark report (retrieval.json, retrieval.md, manifest, dataset snapshot)."""
     dest = _new_history_dir(out_dir, meta['timestamp_utc'], label)
@@ -592,7 +640,8 @@ def write_retrieval_report(results, metrics, meta, out_dir, label):
         return f"{m['value_pct']}% ({m['count']})" if m['value_pct'] is not None else f"n/a ({m['count']})"
     rows = [('overall', metrics['overall'])] + list(metrics['by_category'].items())
     lines = ['# Retrieval benchmark', '', f"- **Run (UTC):** {meta['timestamp_utc']} | split: {meta.get('split')} | "
-             f"documents: {len(meta['documents'])} | chunks: {meta['chunks']} | k={K} | no Groq calls", '',
+             f"documents: {len(meta['documents'])} | chunks: {meta['chunks']} | k={K} | no Groq calls",
+             f"- **Preprocessing:** {meta.get('preprocessing')}", '',
              f'| Scope | n | Top-1 | Hit@{K} | MRR | Recall@{K} | Full coverage (multi-group) |', '|---|---|---|---|---|---|---|']
     lines += [f"| {name} | {m['questions_with_evidence']} | {fmt(m['top1_hit_rate'])} | {fmt(m[f'hit_rate_at_{K}'])} | "
               f"{m['mrr']} | {m[f'recall_at_{K}']} | {fmt(m['full_evidence_coverage_multi_group'])} |" for name, m in rows]
@@ -966,7 +1015,20 @@ def main(argv=None):
     parser.add_argument('--allow-test-split', action='store_true',
                         help='required to run the frozen held-out test split (only in an approved test phase)')
     parser.add_argument('--retrieval-only', action='store_true', help='retrieval metrics only, no Groq calls')
+    parser.add_argument('--strip-repeated-lines', action='store_true',
+                        help='Phase 2.4 experiment: remove repeated header/footer lines before chunking')
+    parser.add_argument('--compare-retrieval', nargs=2, metavar=('BASELINE_JSON', 'CANDIDATE_JSON'),
+                        help='compare two retrieval.json files (no API calls) and exit')
     args = parser.parse_args(argv)
+
+    if args.compare_retrieval:
+        base, cand = (Path(p) for p in args.compare_retrieval)
+        report = compare_retrieval(base, cand)
+        out = cand.parent / f'comparison_vs_{base.parent.name}.md'
+        out.write_text(report, encoding='utf-8')
+        print(report)
+        print(f'Comparison written to {out}')
+        return 0
 
     if args.archive_existing:
         print('Archived to', archive_existing(Path(args.out), args.label if args.label != 'run' else 'baseline'))
@@ -996,10 +1058,14 @@ def main(argv=None):
     from src.documents import extract_chunks
     from src.retrieval import VectorIndex
 
-    chunks = [c for d in documents for c in extract_chunks(d.name, d.read_bytes())]   # unchanged chunking
+    chunks = [c for d in documents                                  # chunk size/overlap unchanged (180/35)
+              for c in extract_chunks(d.name, d.read_bytes(), strip_repeated=args.strip_repeated_lines)]
     index = VectorIndex(chunks, DefaultEmbeddingFunction())
     base_meta = {'embedding_model': 'all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)',
                  'documents': [d.name for d in documents], 'chunks': len(chunks), 'k': K,
+                 'preprocessing': {'strip_repeated_lines': args.strip_repeated_lines,
+                                   'rule': 'lines on >=60% of pages (digits ignored), documents with >=3 pages'
+                                   if args.strip_repeated_lines else None},
                  'environment': {'python': sys.version.split()[0],
                                  **{p: package_version(p) for p in ('chromadb', 'groq', 'PyMuPDF', 'streamlit')}}}
     if args.dataset == 'kb':

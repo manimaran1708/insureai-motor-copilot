@@ -1,6 +1,6 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (with documented limitations) · **Next:** Phase 2.4 - retrieval optimization (not started)
+**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiment 1 done (retrieval only), awaiting approval for the next step
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
@@ -41,7 +41,7 @@ evaluation/run_eval.py reuses the same pipeline (no copies) and adds scoring, hi
 
 ## 4. Tests
 
-**167 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 61, test_knowledge_base 11, test_kb_dataset 54. No test calls Groq.
+**190 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 63, test_knowledge_base 11, test_kb_dataset 54, test_preprocessing 21. No test calls Groq. (Phase 2.3 checkpoint: 167.)
 
 ## 5. Knowledge bases
 
@@ -76,6 +76,8 @@ Precedence: Schedule (policy-specific values) > Wording (cover/exclusions/condit
 | `20261128T012806Z_kb-dev-retrieval-baseline` | **Retrieval baseline for Phase 2.4** (dev, no Groq calls) |
 | `20261128T013104Z_legacy-regression-p23` | Original 16 questions, current prompt (also in `evaluation/results/latest.*`) |
 | `20261128T013708Z_kb-dev-live` | kb_v1 dev, live RAG |
+| `20261128T110438Z_p24-exp1-control-no-strip` | Phase 2.4 control: baseline settings re-run (identical to baseline, 22/22 unchanged) |
+| `20261128T110447Z_p24-exp1-strip-headers` | Phase 2.4 Experiment 1: header/footer stripping, retrieval only (+ `comparison_vs_...baseline.md`) |
 
 ## 8. Current metrics (scores from different question sets are NOT comparable)
 
@@ -117,20 +119,42 @@ All **OPEN, not human-approved** (`human_decision: null`).
 
 The expanded knowledge base has **not** been tested through `app.py`. The UI currently indexes only `data/*.pdf` (the original policy); the 5 knowledge-base PDFs sit in a subfolder and are not loaded automatically. Uploading them manually (5 PDFs = the UI limit) is untested. To verify in a later approved step: launch with `--server.address localhost`, upload the 5 PDFs, ask a few dev questions, confirm document-name citations render.
 
-## 12. Next development task - Phase 2.4 retrieval optimization (NOT started)
+## 12. Phase 2.4 retrieval optimization
 
-**Experiment 1 (first): remove repeated header/footer text before embedding.**
-1. Archive current state (history already holds the baseline `20261128T012806Z_kb-dev-retrieval-baseline`).
-2. Strip the per-page header (`SYNTHETIC DOCUMENT - Sample Insurer (Fictional) - ...`), title line and footer (`<title> | Policy MTR-DEMO-001 (fictional) | Page X of Y`, `SYNTHETIC - fictional data - not insurance advice`) from text used for embedding, keeping document/page metadata unchanged. Keep the change minimal, backward compatible and covered by regression tests (original 3-page PDF must still extract correctly).
-3. Re-run `--dataset kb --split dev --retrieval-only` and compare Top-1, Hit@4, MRR, Recall@4, full evidence coverage against the baseline, especially KB-001 and KB-036.
-4. Only then consider: same-page duplicate chunks in top K, k=4 vs k=6 within the 700-token limit, and live dev RAG re-run.
+### Experiment 1 - remove repeated header/footer lines before embedding (DONE, retrieval only)
 
-Constraints carried forward: do not touch the frozen test split; do not change model, embedding model or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
+- **Change:** `extract_chunks(..., strip_repeated=False)` in `src/documents.py` (opt-in, **off by default**: the app and all earlier results are unchanged; proven by a regression test against the original algorithm for all 6 PDFs). Rule: remove lines that appear on >=60% of a document's pages, ignoring digits; documents with <3 pages are never stripped. Chunk size/overlap unchanged (180/35). Runner flag `--strip-repeated-lines`; comparison tool `--compare-retrieval BASE CAND`.
+- **Measured boilerplate:** 24-31% of words in each knowledge-base document (16% in the original PDF); only header/footer/title lines were detected.
+- **Control run** (baseline settings again): identical to the baseline (22/22 unchanged) - retrieval is deterministic.
+
+| Retrieval (kb_v1 dev, 22 questions with evidence, k=4) | Baseline | Experiment 1 |
+|---|---|---|
+| Chunks indexed | 31 | 27 (pages now fit in one chunk) |
+| Top-1 hit rate | 77.3% (17/22) | 77.3% (17/22) |
+| Hit@4 | 95.5% (21/22) | **100% (22/22)** |
+| MRR | 0.856 | **0.879** |
+| Recall@4 | 0.932 | **1.0** |
+| Full evidence coverage (multi-group) | 83.3% (5/6) | **100% (6/6)** |
+| Same-page duplicate slots in top 4 (25 questions) | 4 | **0** |
+| Retrieval latency median | 0.24 s | 0.19 s |
+
+- Better (4): **KB-001** policy period (Schedule p1 not retrieved -> rank 3), **KB-036** consumables (Add-on Covers p5 now retrieved; 1/2 -> 2/2 groups), KB-031 (rank 3 -> 1), KB-047 (rank 2 -> 1).
+- Worse (2, still retrieved in top 4): KB-011 (rank 1 -> 2; the general FAQ p2 now ranks first), KB-027 (rank 1 -> 2; accident-documents page first).
+- Pattern to watch: the general FAQ ranks first for some policy-specific questions (KB-011, KB-036).
+- **Not yet measured:** answer quality. Retrieval improvements do not prove better answers (SR-004 / SR-005 stay OPEN).
+
+### Proposed next step (needs approval)
+
+1. Live dev RAG run with `--strip-repeated-lines` (25 Groq calls, about 38,000 tokens) and compare with `20261128T013708Z_kb-dev-live`, especially KB-001, KB-036 and KB-011. Note: the model would then also see excerpts without headers (headers carry no policy facts; file name and page are still passed to the model).
+2. Original 16-question benchmark with stripping (16 Groq calls) to check for regressions.
+3. Only after that: decide whether to make stripping the default in the app (separate approval). Later experiments: FAQ ranking above policy-specific pages, k=4 vs k=6.
+
+Constraints carried forward: do not touch the frozen test split; do not change model, embedding model, prompt or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
 
 ## 13. How to resume
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                                   # expect 167 passed
+.\.venv\Scripts\python.exe -m pytest -q                                   # expect 190 passed
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset kb --split dev --retrieval-only --label <name>
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset legacy --label <name>   # 16 Groq calls
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
@@ -146,9 +170,14 @@ An actual Groq API key had been added to `.env.example` by accident; the owner r
 | `.env.example` `GROQ_API_KEY` is empty and does not contain the actual key | Pass |
 | `.env` excluded by `.gitignore` (rule `.gitignore:1:.env`) | Pass |
 | Scan of all 98 project files (except `.env` and `.venv/`) for the actual key value and for any `gsk_...` key pattern | Pass - none found (includes evaluation history, reports, caches) |
-| Key ever committed or pushed | No - the project is not a Git repository |
+| Key ever committed or pushed | No - verified again before the first commit (staged copies scanned) |
 
 - `.env.example` is a template that **is** committed: keep its values empty.
 - Optional: the key was only ever stored in local files and never committed, so rotation is not strictly required. Rotate it at console.groq.com if `.env.example` was ever copied, synced or shared.
-- Before the first commit: re-run the secret scan and check `git status` shows no `.env` or `.venv/`.
 - `.gitignore` excludes `.env`, `.venv/`, `__pycache__/`, `.pytest_cache/`, `.streamlit/secrets.toml`.
+
+## 15. Git
+
+- Local repository on branch `main`. First commit `b88207c` "Checkpoint: Phase 2.3 multi-document knowledge base and evaluation baseline" (76 files). No remote; nothing pushed.
+- `.gitattributes` marks `*.pdf binary` so Git never converts PDF bytes (protects the original synthetic PDF on Windows).
+- Do not commit, push or create a remote repository without approval.
