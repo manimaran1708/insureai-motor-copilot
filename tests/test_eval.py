@@ -374,6 +374,76 @@ def test_aggregate_counts_token_limit_errors_as_execution_errors():
     assert m['evaluated'] == 1 and m['execution_errors'] == 1
     assert m['execution_error_types'] == {'COMPLETION_TOKEN_LIMIT_ERROR': 1}
 
+# ---------------------------------------------------------------- Phase 2.5 P2 diagnostics loader and fixture mode
+def test_p2_diagnostics_loader_maps_kinds_and_criteria():
+    items = {i['id']: i for i in ev.load_p2_diagnostics()}
+    assert sorted(items) == ['P2-D01', 'P2-D02', 'P2-D03', 'P2-D04', 'P2-D05', 'P2-D05C', 'P2-D06', 'P2-D06C']
+    assert items['P2-D01']['kind'] == 'end_to_end' and items['P2-D01']['evidence_groups']
+    assert items['P2-D05']['kind'] == 'fixture' and items['P2-D05']['evidence_groups'] == []
+    assert items['P2-D04']['criteria']['polarity'] == 'no' and items['P2-D04']['source'] == 'p2_diagnostics'
+
+def test_p2_diagnostics_loader_rejects_malformed_items(tmp_path):
+    bad = {'items': [{'id': 'P2-X', 'kind': 'fixture', 'question': 'q', 'expected_answer': 'a'}]}   # no fixture_excerpts
+    (tmp_path / 'd.json').write_text(json.dumps(bad), encoding='utf-8')
+    with pytest.raises(ev.EvalDataError, match='fixture_excerpts'):
+        ev.load_p2_diagnostics(tmp_path / 'd.json')
+    (tmp_path / 'e.json').write_text(json.dumps({'items': [{'id': 'P2-Y', 'kind': 'other', 'question': 'q', 'expected_answer': 'a'}]}), encoding='utf-8')
+    with pytest.raises(ev.EvalDataError, match='kind'):
+        ev.load_p2_diagnostics(tmp_path / 'e.json')
+
+def test_p2_diagnostics_ids_unknown_or_duplicate_rejected():
+    items = ev.load_p2_diagnostics()
+    ids = [i['id'] for i in items]
+    with pytest.raises(ev.EvalDataError, match='Unknown'):
+        ev.select_items(items, 'P2-D01,P2-D99', ids)
+    with pytest.raises(ev.EvalDataError, match='Duplicate'):
+        ev.select_items(items, 'P2-D05,P2-D05', ids)
+    with pytest.raises(ev.EvalDataError, match='Unknown'):
+        ev.select_items(items, 'KB-001', ids)                     # kb_v1 IDs cannot be run through this dataset
+
+def test_fixture_chunks_preserve_order_ids_and_text():
+    item = {i['id']: i for i in ev.load_p2_diagnostics()}['P2-D06C']
+    chunks = ev.fixture_chunks(item)
+    assert [(c.file, c.page) for c in chunks] == [(e['file'], e['page']) for e in item['fixture_excerpts']]
+    assert [c.text for c in chunks] == [e['text'] for e in item['fixture_excerpts']]
+
+def test_fixture_mode_bypasses_retrieval_and_reports_no_retrieval_metrics():
+    item = {i['id']: i for i in ev.load_p2_diagnostics()}['P2-D05']
+    seen = {}
+    def ask(question, chunks, key, model):
+        seen['chunks'] = chunks
+        return 'The excerpts do not show whether it was purchased [1].', [(1, chunks[0])]
+    r = ev.run_diagnostic(item, index_search=None, ask_fn=ask, key='gsk_fake_test_key_0002', model='m')
+    assert r['execution_mode'] == 'fixture' and r['retrieval_executed'] is False
+    assert r['retrieval_latency_s'] is None and r['retrieval_rank'] is None and r['retrieval_top1'] is None
+    assert [c.file for c in seen['chunks']] == [e['file'] for e in item['fixture_excerpts']]
+    assert r['cited_evidence'] == ['fixture_D05_addon_description.pdf#1'] and r['citation'] == 'N/A'
+    assert len(r['evidence_text_sha256']) == 64 and r['evidence_text_sha256'] == r['retrieved_excerpts_sha256']
+    assert 'retrieval' not in r['metrics_included']
+
+def test_end_to_end_diagnostic_uses_retrieval():
+    item = {i['id']: i for i in ev.load_p2_diagnostics()}['P2-D04']
+    calls = []
+    def search(q):
+        calls.append(q)
+        return [Chunk('Consumables Cover is payable only when the related own-damage claim is admissible. It does not apply to routine servicing.', 'motor_addon_covers.pdf', 5)]
+    r = ev.run_diagnostic(item, index_search=search, ask_fn=lambda q, c, k, m: ('No: routine servicing is not covered; only an admissible own-damage repair [1].', [(1, c[0])]), key='k', model='m')
+    assert calls and r['execution_mode'] == 'end_to_end' and r['retrieval_executed'] is True
+    assert r['retrieval_rank'] == 1 and r['citation'] == 'ACCURATE'
+
+def test_end_to_end_diagnostic_without_index_is_refused():
+    item = {i['id']: i for i in ev.load_p2_diagnostics()}['P2-D01']
+    with pytest.raises(ev.EvalDataError, match='index'):
+        ev.run_diagnostic(item, index_search=None, ask_fn=good_ask, key='k', model='m')
+
+def test_diagnostic_runs_never_overwrite_main_reports(tmp_path):
+    item = {i['id']: i for i in ev.load_p2_diagnostics()}['P2-D06']
+    r = ev.run_diagnostic(item, index_search=None, ask_fn=lambda q, c, k, m: ('Conflict [1][2].', [(1, c[0]), (2, c[1])]), key='k', model='m')
+    meta = {**META, 'run_type': 'diagnostic', 'selected_ids': ['P2-D06'], 'dataset': {'name': 'p2_diagnostics'}}
+    dest = ev.write_reports([r], ev.aggregate([r]), meta, tmp_path, 'unit')
+    assert dest.name.startswith('diagnostic_') and not (tmp_path / 'latest.json').exists()
+
+
 def test_runner_refuses_held_out_id_before_indexing():
     test_id = next(q['id'] for q in json.loads(ev.KB_DATASET.read_text(encoding='utf-8'))['questions']
                    if q['split'] == 'test')

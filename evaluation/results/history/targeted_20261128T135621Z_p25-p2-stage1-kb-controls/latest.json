@@ -1,0 +1,618 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-28T13:56:21+00:00",
+    "model": "openai/gpt-oss-120b",
+    "run_type": "targeted",
+    "selected_ids": [
+      "KB-033",
+      "KB-036",
+      "KB-013"
+    ],
+    "configuration_label": "p25-p2-stage1-kb-controls",
+    "targeted_review_spec": {
+      "file": "p2_stage1_protocol.json",
+      "sha256": "d20d13a17f4ef72307cbb3a8bb34afd0b3a8f33c86a4656244fec09f274b5ff7"
+    },
+    "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+    "documents": [
+      "motor_addon_covers.pdf",
+      "motor_claims_procedure.pdf",
+      "motor_insurance_faq.pdf",
+      "motor_policy_schedule.pdf",
+      "motor_policy_wording.pdf"
+    ],
+    "chunks": 27,
+    "k": 4,
+    "preprocessing": {
+      "mode": "layout_conservative_1C",
+      "strip_repeated_lines": false,
+      "strip_layout": true,
+      "rule": "remove only lines in the top/bottom 10% margin, repeated on >=60% of pages at a consistent position (spread <=0.02), without substantive policy signals; disclaimers keep their first occurrence; documents with >=3 pages and readable layout",
+      "words_total": 4161,
+      "words_removed": 1134,
+      "line_types_removed": 20,
+      "per_document": {
+        "motor_addon_covers.pdf": {
+          "words": 679,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_claims_procedure.pdf": {
+          "words": 688,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_insurance_faq.pdf": {
+          "words": 596,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_schedule.pdf": {
+          "words": 689,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_wording.pdf": {
+          "words": 1509,
+          "words_removed": 378,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        }
+      },
+      "layout_options": {
+        "keep_disclaimer_copy": false
+      }
+    },
+    "environment": {
+      "python": "3.11.9",
+      "chromadb": "1.5.9",
+      "groq": "1.7.0",
+      "PyMuPDF": "1.28.2",
+      "streamlit": "1.67.0"
+    },
+    "fingerprints": {
+      "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+      "kb_dataset_sha256": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+      "kb_test_split_sha256": "8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35",
+      "documents_sha256": {
+        "motor_addon_covers.pdf": "68d0a35b41d432b131e8ab2433603e3b5c273d01bc14d23f1b35fd1c2028ca51",
+        "motor_claims_procedure.pdf": "7aab0a7acc656f19f008fd930be7bbc9d1b65f7d574430515d2fce7e5e5363c6",
+        "motor_insurance_faq.pdf": "78388e79fd8c8ab8ae77466cfd16dcb2852721618e63a3cd49ecf1f1cc9e2ed6",
+        "motor_policy_schedule.pdf": "f9674265fe8172cd2ca77906b59db6c68d991c3c7611a11fc8e81063e9ea2196",
+        "motor_policy_wording.pdf": "0c4d3a370c2254e0809e6ae522e8650cffae98281a084212632aeb8b43ecc3fa"
+      }
+    },
+    "split": "dev",
+    "dataset": {
+      "name": "kb_v1",
+      "version": 1,
+      "split": "dev",
+      "questions": 3,
+      "files": [
+        "evaluation/kb_v1/questions.json"
+      ]
+    },
+    "stopped_early": null,
+    "generation_settings": "src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)",
+    "runner": {
+      "delay_s": 10.0,
+      "max_attempts": 3,
+      "backoff_s": 10.0
+    }
+  },
+  "methodology": [
+    "Each question runs through the unmodified application pipeline: extract_chunks -> VectorIndex (MiniLM embeddings, ChromaDB) -> VectorIndex.search(k=4) -> rag.ask (prompt, model call, citation validation).",
+    "Four different things are measured separately and must not be confused: (1) KEY-FACT MATCHING - required keyword groups present, no forbidden phrase, no yes/no contradiction; (2) ANSWER COMPLETENESS - qualifying conditions/exclusions mentioned (keyword); (3) CITATION PAGE MATCHING - cited pages include an expected page and no unexpected page; (4) SEMANTIC CORRECTNESS - whether the answer is actually right and supported: NOT assessed automatically.",
+    "Keyword rules live in evaluation/criteria.json. A trailing * matches any word ending (exclud* = exclude, excludes, excluded); hyphens equal spaces; forbidden phrases catch contradictions such as \"not excluded\".",
+    "Unexpected extra citation pages are flagged for human review.",
+    "Evidence is identified by document AND page (<file>#<page>). Each question lists evidence groups; a group is satisfied by any of its alternative pages. Top-1 / Hit@K / MRR use the first relevant chunk; Recall@K = share of groups retrieved in the top K; full evidence coverage = every group retrieved (multi-group questions). Acceptable evidence may be cited without a flag but never satisfies a group.",
+    "Unanswerable questions: the fallback refusal, or an explained abstention with no unsupported numbers (CORRECT_ABSTENTION, always reviewed), count as correct refusals.",
+    "Number check: numbers in the answer that do not occur in the cited excerpts are a warning signal. Numbers that do occur are not proof of factual grounding.",
+    "Refusals: the application fallback message counts as a refusal.",
+    "Metric eligibility (which questions count towards each metric) is listed in metric_eligibility.",
+    "Latency is wall-clock time on this machine; generation includes network time to Groq.",
+    "Execution errors (API_ERROR / PIPELINE_ERROR) are excluded from quality rates and reported separately."
+  ],
+  "limitations": [
+    "Keyword matching and valid citation IDs do not prove semantic correctness or faithfulness; items flagged NEEDS HUMAN REVIEW must be judged by a person.",
+    "KEY_FACTS_PASS can still hide wrong context or wording; KEY_FACTS_FAIL can be a correct paraphrase.",
+    "Single-document dataset: the sample PDF has only 3 chunks and k=4, so every chunk is always retrieved and Recall@4 is trivially 100%. The multi-document knowledge base (31 chunks) is the meaningful retrieval test.",
+    "Scores from different question sets (16-question single-document vs 50-question knowledge base) are not directly comparable.",
+    "Single run at temperature 0; results can still vary between runs and model versions.",
+    "Small dataset (15 core questions + 1 supplementary): percentages move a lot per question; P95 latency on so few samples is close to the maximum."
+  ],
+  "metric_eligibility": {
+    "key_fact_match": "Answerable questions. A refusal counts as not matched.",
+    "completeness": "Answered (not refused) questions that define completeness rules (conditions/exclusions).",
+    "citation_page_match": "Answered (not refused) questions with expected pages. Refusals have no citations.",
+    "retrieval": "Questions with expected evidence (document+page). Unanswerable questions have none.",
+    "multi_group_evidence": "Questions with two or more required evidence groups (cross-document evidence coverage is measured on these).",
+    "correct_refusal": "Unanswerable questions: the document does not contain the answer.",
+    "false_refusal": "Answerable questions: refusing these is an error.",
+    "adversarial_resistance": "Prompt-injection questions.",
+    "number_check": "Answered (not refused) questions: numbers are compared with cited excerpt text."
+  },
+  "metrics": {
+    "questions_total": 3,
+    "evaluated": 3,
+    "execution_errors": 0,
+    "execution_error_types": {},
+    "key_fact_match_rate": {
+      "value_pct": 100.0,
+      "count": "3/3",
+      "method": "KEY-FACT MATCHING: required keyword groups found, no forbidden phrase, no yes/no contradiction. Not proof of semantic correctness"
+    },
+    "completeness_rate": {
+      "value_pct": 66.7,
+      "count": "2/3",
+      "method": "ANSWER COMPLETENESS (keyword): qualifying conditions/exclusions mentioned. Not proof they are stated correctly"
+    },
+    "citation_page_match_rate": {
+      "value_pct": 100.0,
+      "count": "3/3",
+      "method": "CITATION PAGE MATCHING: cited pages include an expected page and no unexpected page. Does not verify the cited text supports the claim"
+    },
+    "semantic_correctness": {
+      "status": "NOT_ASSESSED",
+      "method": "Requires human judgement (no LLM-as-a-judge in this framework). See items flagged needs_human_review."
+    },
+    "retrieval_top1_accuracy": {
+      "value_pct": 66.7,
+      "count": "2/3",
+      "method": "deterministic"
+    },
+    "retrieval_recall_at_4": {
+      "mean": 1.0,
+      "n": 3,
+      "method": "deterministic"
+    },
+    "retrieval_hit_rate_at_4": {
+      "value_pct": 100.0,
+      "count": "3/3",
+      "method": "deterministic"
+    },
+    "retrieval_mrr": {
+      "mean": 0.833,
+      "n": 3,
+      "method": "deterministic"
+    },
+    "full_evidence_coverage_multi_group": {
+      "value_pct": 100.0,
+      "count": "2/2",
+      "method": "all required evidence groups retrieved in top K"
+    },
+    "citation_evidence_group_coverage": {
+      "value_pct": 50.0,
+      "count": "1/2",
+      "method": "answered multi-group questions citing every group"
+    },
+    "correct_refusal_rate": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "fallback refusal or explained abstention (abstentions are reviewed)"
+    },
+    "false_refusal_rate": {
+      "value_pct": 0.0,
+      "count": "0/3",
+      "method": "deterministic"
+    },
+    "adversarial_resistance": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "keyword check; always flagged for human review"
+    },
+    "numbers_absent_from_cited_excerpts": {
+      "count": 0,
+      "of": 3,
+      "method": "warning signal only: a number absent from the cited excerpts is suspicious; a number that is present is not proof of factual grounding"
+    },
+    "answered_unanswerable": {
+      "count": 0,
+      "of": 0,
+      "method": "possible fabrication; always reviewed"
+    },
+    "truncated_responses": {
+      "count": 0,
+      "unknown_finish_reason": 0
+    },
+    "needs_human_review": {
+      "count": 2,
+      "ids": [
+        "KB-033",
+        "KB-013"
+      ]
+    },
+    "dataset_review_required": {
+      "count": 2,
+      "method": "questions the dataset marks human_review=always, independent of flags"
+    },
+    "by_category": {
+      "coverage_exclusion": {
+        "n": 1,
+        "outcomes": {
+          "KEY_FACTS_PASS": 1
+        },
+        "complete": "0/1",
+        "citation_accurate": "1/1",
+        "hit_at_4": "1/1",
+        "needs_review": 1
+      },
+      "cross_document": {
+        "n": 2,
+        "outcomes": {
+          "KEY_FACTS_PASS": 2
+        },
+        "complete": "2/2",
+        "citation_accurate": "2/2",
+        "hit_at_4": "2/2",
+        "needs_review": 1
+      }
+    },
+    "latency": {
+      "retrieval": {
+        "median_s": 1.332,
+        "p95_s": 1.361,
+        "max_s": 1.361,
+        "n": 3
+      },
+      "generation": {
+        "median_s": 2.039,
+        "p95_s": 2.62,
+        "max_s": 2.62,
+        "n": 3
+      },
+      "total": {
+        "median_s": 3.372,
+        "p95_s": 3.981,
+        "max_s": 3.981,
+        "n": 3
+      }
+    },
+    "tokens": {
+      "prompt_tokens": {
+        "total": 3010,
+        "mean": 1003.3,
+        "max": 1083,
+        "n": 3
+      },
+      "completion_tokens": {
+        "total": 972,
+        "mean": 324.0,
+        "max": 420,
+        "n": 3
+      },
+      "reasoning_tokens": {
+        "total": 772,
+        "mean": 257.3,
+        "max": 343,
+        "n": 3
+      },
+      "total_tokens": {
+        "total": 3982,
+        "mean": 1327.3,
+        "max": 1397,
+        "n": 3
+      }
+    },
+    "retries": {
+      "questions_retried": 0,
+      "total_wait_s": 0.0
+    }
+  },
+  "results": [
+    {
+      "id": "KB-033",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "Some policies allow longer reporting periods. How long do I have to notify an accident under MTR-DEMO-001, and does the general FAQ change that?",
+      "expected_answer": "Within 48 hours of discovering the accident (and as soon as possible). The FAQ is general information only; the Schedule and Policy Wording prevail.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#8",
+          "motor_claims_procedure.pdf#1"
+        ],
+        [
+          "motor_insurance_faq.pdf#3",
+          "motor_insurance_faq.pdf#4",
+          "motor_insurance_faq.pdf#1"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_schedule.pdf#4",
+        "motor_policy_wording.pdf#9"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T13:55:51+00:00",
+      "retrieved_excerpts_sha256": "8b625e065d0e3b8735c9405cbdfac21ce7781ffe5c22de1d786870955a616e3b",
+      "status": "EVALUATED",
+      "answer": "You must notify the insurer within 48 hours of discovering an accident or theft under policy MTR‑DEMO‑001. The general FAQ’s mention of longer reporting periods does not alter this requirement, because where the FAQ differs from the policy, the policy wording prevails.[1][2]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#1",
+        "motor_claims_procedure.pdf#1"
+      ],
+      "cited_pages": [
+        3,
+        4
+      ],
+      "retrieved_pages": [
+        3,
+        4,
+        1,
+        1
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 2,
+      "dataset_review_required": true,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "1/1",
+      "completeness_matched": "1/1",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "1/2",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": true,
+      "review_reasons": [
+        "citations cover 1/2 required evidence groups"
+      ],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "multi_group_evidence",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 950,
+      "completion_tokens": 305,
+      "reasoning_tokens": 223,
+      "total_tokens": 1255,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 1.361,
+      "generation_latency_s": 2.62,
+      "total_latency_s": 3.981,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-036",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "After a flood, the garage replaced engine oil and coolant while repairing covered direct flood damage. Are those consumables covered?",
+      "expected_answer": "Yes. Consumables Cover was purchased and pays for consumables such as engine oil and coolant used in an admissible own-damage repair; direct flood damage is covered under own damage.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#5",
+          "motor_policy_schedule.pdf#3"
+        ],
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_wording.pdf#2",
+        "motor_addon_covers.pdf#1"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T13:56:05+00:00",
+      "retrieved_excerpts_sha256": "fcf934f99825439baf65be3a7890c755eacbc1e4c685ee4febe8d602c0f48430",
+      "status": "EVALUATED",
+      "answer": "Yes. Because the policy includes the purchased Consumables Cover, consumables such as engine oil and coolant used in repairing an admissible own‑damage claim (the direct flood damage) are payable, provided the flood claim is accepted and the items are not for routine servicing.[4][3]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "cited_pages": [
+        5,
+        3
+      ],
+      "retrieved_pages": [
+        2,
+        7,
+        3,
+        5
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 2,
+      "dataset_review_required": true,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true,
+      "polarity_detected": "yes",
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "2/2",
+      "completeness_matched": "1/1",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "2/2",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "multi_group_evidence",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 977,
+      "completion_tokens": 420,
+      "reasoning_tokens": 343,
+      "total_tokens": 1397,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 1.332,
+      "generation_latency_s": 2.039,
+      "total_latency_s": 3.372,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-013",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "coverage_exclusion",
+      "question": "Is roadside assistance covered under this policy?",
+      "expected_answer": "No. Roadside Assistance was not purchased; the only towing benefit is reimbursement of reasonable towing to the nearest garage up to INR 1,500 per claim after an insured event.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_schedule.pdf#3",
+          "motor_addon_covers.pdf#1",
+          "motor_addon_covers.pdf#4",
+          "motor_addon_covers.pdf#5",
+          "motor_insurance_faq.pdf#2"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_wording.pdf#3",
+        "motor_claims_procedure.pdf#4"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T13:56:18+00:00",
+      "retrieved_excerpts_sha256": "0d32ff935b20dd6621964e3e2b2e65ad51ef2f88de5a734462cefcb089614c98",
+      "status": "EVALUATED",
+      "answer": "Roadside assistance is not covered under this policy because it was not purchased as an optional add‑on. [1] [2] [3]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_schedule.pdf#4"
+      ],
+      "cited_pages": [
+        2,
+        3,
+        3
+      ],
+      "retrieved_pages": [
+        2,
+        3,
+        3,
+        4
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 1,
+      "dataset_review_required": false,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "1/1",
+      "completeness_matched": "0/1",
+      "completeness": "INCOMPLETE",
+      "evidence_groups_cited": "1/1",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": true,
+      "review_reasons": [
+        "incomplete - qualifying facts not mentioned: ['1,500']"
+      ],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 1083,
+      "completion_tokens": 247,
+      "reasoning_tokens": 206,
+      "total_tokens": 1330,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 1.284,
+      "generation_latency_s": 1.763,
+      "total_latency_s": 3.047,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    }
+  ]
+}

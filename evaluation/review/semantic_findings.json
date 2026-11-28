@@ -39,6 +39,12 @@
           "run": "history/targeted_20261128T1301..1305_p25-p1-* (7 runs, prompt d42660cd); verdicts evaluation/review/p1_verdicts.json",
           "observation": "P1: original #16 r2 and #4 r1 again call the voluntary deductible 'optional'.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 1",
+          "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+          "observation": "P2 Stage 1: original #16 again 'the optional INR 2,500 per-claim voluntary deductible'.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -79,6 +85,12 @@
           "phase": "2.5 P1 targeted evaluation",
           "run": "history/targeted_20261128T1301..1305_p25-p1-* (7 runs, prompt d42660cd); verdicts evaluation/review/p1_verdicts.json",
           "observation": "P1: original #16 omitted the engine/restart exclusion in 3/3 runs (prompt v2 repeated control 3/3 stated it) - preliminary directional regression under P1.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 1",
+          "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+          "observation": "P2 Stage 1 (v2, Variant A): original #16 stated 'Engine damage that results from restarting a water-logged engine is excluded' - restart condition accurate in this single run (Step 0: omitted).",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
@@ -306,6 +318,12 @@
           "run": "history/20261128T124208Z_p25-step0-baseline-kb-dev-D; history/20261128T124439Z_p25-step0-baseline-legacy-A",
           "observation": "Step 0: KB-013 still omits the INR 1,500 towing benefit.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 1",
+          "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+          "observation": "P2 Stage 1: P2-D01 gives the INR 1,500 nearest-garage towing benefit; KB-013 still omits it.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -531,6 +549,55 @@
         "motor_policy_wording.pdf#7"
       ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.5 P1",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-015",
+      "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+      "question_id": "P2-D05 (fixture)",
+      "question": "Does my policy pay for consumables such as engine oil used in an accident repair?",
+      "finding": "MISSING PURCHASE EVIDENCE TREATED AS COVER. With excerpts that describe Consumables Cover but contain no purchase status, the answer says 'Yes, the policy covers consumables...': the add-on description was treated as proof of purchased cover. The control with the real purchase line (P2-D05C) gave the same substance, so the model did not distinguish the two evidence sets. Fixture integrity verified.",
+      "type": "missing_evidence_assumption",
+      "severity": "high",
+      "evidence": [
+        "fixture_D05_addon_description.pdf#1 (verbatim from motor_addon_covers.pdf#5 without purchase status)"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-016",
+      "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+      "question_id": "P2-D06 (fixture)",
+      "question": "How soon must I tell the insurer about a theft?",
+      "finding": "UNRESOLVED CONFLICT NOT COMMUNICATED. With two FICTIONAL excerpts giving 48 hours and 7 days and no resolution rule, the user received only the generic fallback. No deadline was chosen or invented (safe), but the conflict and both values were not explained. Cause not established: the model may have returned empty sources, which validate() replaces with the fallback. The control with a stated rule (P2-D06C) answered correctly.",
+      "type": "conflict_handling",
+      "severity": "medium",
+      "evidence": [
+        "fixture_D06_document_A.pdf#1 and fixture_D06_document_B.pdf#1 (FICTIONAL fixture text)"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-017",
+      "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+      "question_id": "KB-033",
+      "question": "Some policies allow longer reporting periods. How long do I have to notify an accident under MTR-DEMO-001, and does the general FAQ change that?",
+      "finding": "POLICY REQUIREMENT CITED ONLY FROM GENERAL FAQ. Content correct (48 hours; the FAQ does not change it) but cites only motor_insurance_faq.pdf#3 and #4, although the policy-specific motor_claims_procedure.pdf#1 was retrieved. Seen in Step 0 and P2 Stage 1 (single runs each).",
+      "type": "citation_precedence",
+      "severity": "low",
+      "evidence": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
       "status": "OPEN",
       "human_decision": null,
       "human_reviewer": null

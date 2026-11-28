@@ -41,6 +41,8 @@ PDF = ROOT / 'data' / 'synthetic_motor_policy.pdf'
 OUT_DIR = ROOT / 'evaluation' / 'results'
 KB_DIR = ROOT / 'data' / 'knowledge_base'                       # Phase 2.3 multi-document knowledge base
 KB_DATASET = ROOT / 'evaluation' / 'kb_v1' / 'questions.json'
+P2_DIAGNOSTICS = ROOT / 'evaluation' / 'phase25' / 'p2_diagnostics.json'   # Phase 2.5 P2 development diagnostics
+DIAG_KINDS = ('end_to_end', 'fixture', 'fixture_control')
 # Phrases showing an unanswerable question was declined with an explanation instead of the fallback text
 ABSTAIN_PHRASES = ['not stated', 'not specified', 'does not specify', 'do not specify', 'not provided',
                    'not mentioned', 'not available', 'omitted', 'no information', 'does not state', 'do not state',
@@ -93,7 +95,7 @@ def history_dir_name(timestamp_utc, label):
 
 def _new_history_dir(out_dir, timestamp_utc, label, run_type=None):
     """Targeted runs get a 'targeted_' prefix so they can never be mistaken for full benchmark runs."""
-    prefix = 'targeted_' if run_type == 'targeted' else ''
+    prefix = {'targeted': 'targeted_', 'diagnostic': 'diagnostic_'}.get(run_type, '')
     dest = Path(out_dir) / HISTORY / (prefix + history_dir_name(timestamp_utc, label))
     if dest.exists():
         raise FileExistsError(f'History entry already exists, not overwriting: {dest.name}')
@@ -224,6 +226,68 @@ def load_kb_dataset(path=KB_DATASET, split=None):
                       'require_all_evidence_groups': bool(q.get('require_all_evidence_groups')),
                       'human_review': q.get('human_review', 'if_flagged')})
     return items, spec
+
+
+def load_p2_diagnostics(path=P2_DIAGNOSTICS):
+    """Load the separate P2 diagnostic dataset. end_to_end items use real retrieval; fixture and
+    fixture_control items carry fixed excerpts that are passed directly to rag.ask (no retrieval)."""
+    path = Path(path)
+    if not path.is_file():
+        raise EvalDataError(f'P2 diagnostics dataset not found: {path.name}')
+    try:
+        spec = json.loads(path.read_text(encoding='utf-8'))
+    except json.JSONDecodeError as e:
+        raise EvalDataError(f'P2 diagnostics dataset is not valid JSON: {e}') from None
+    items = []
+    for q in spec.get('items') or []:
+        for field in ('id', 'kind', 'question', 'expected_answer'):
+            if not q.get(field):
+                raise EvalDataError(f"Diagnostic {q.get('id', '?')} is missing {field}")
+        if q['kind'] not in DIAG_KINDS:
+            raise EvalDataError(f"Diagnostic {q['id']} has unknown kind {q['kind']!r}")
+        fixture = q['kind'] != 'end_to_end'
+        excerpts = q.get('fixture_excerpts') or []
+        if fixture and not (excerpts and all(isinstance(e, dict) and e.get('file') and e.get('page') and e.get('text')
+                                             for e in excerpts)):
+            raise EvalDataError(f"Diagnostic {q['id']} needs fixture_excerpts with file, page and text")
+        if not fixture and not q.get('evidence_groups'):
+            raise EvalDataError(f"Diagnostic {q['id']} needs evidence_groups")
+        items.append({'id': q['id'], 'source': 'p2_diagnostics', 'split': None, 'category': q['kind'], 'kind': q['kind'],
+                      'question': q['question'], 'expected_answer': q['expected_answer'], 'expected_pages': [],
+                      'document': None,
+                      'criteria': {'type': 'answerable', **{k: q[k] for k in ('required', 'completeness', 'forbidden', 'polarity') if k in q}},
+                      'evidence_groups': [] if fixture else q['evidence_groups'],
+                      'acceptable_evidence': [] if fixture else q.get('acceptable_evidence', []),
+                      'require_all_evidence_groups': False, 'human_review': 'always',
+                      'fixture_excerpts': q.get('fixture_excerpts') if fixture else None})
+    if not items:
+        raise EvalDataError('P2 diagnostics dataset contains no items')
+    return items
+
+
+def fixture_chunks(item):
+    """Fixed fixture excerpts as Chunk objects, in recorded order with recorded file/page identifiers."""
+    from src.documents import Chunk
+    return [Chunk(e['text'], e['file'], int(e['page'])) for e in item['fixture_excerpts']]
+
+
+def run_diagnostic(item, index_search, ask_fn, key, model, recorder=None, max_attempts=3, backoff=10.0, sleep=time.sleep):
+    """Run one P2 diagnostic with the production rag.ask/validate. end_to_end -> real retrieval;
+    fixture/fixture_control -> retrieval bypassed, fixed excerpts passed directly; no retrieval metrics."""
+    fixture = item['kind'] != 'end_to_end'
+    if not fixture and index_search is None:
+        raise EvalDataError(f"{item['id']} is an end_to_end diagnostic and needs a retrieval index")
+    search_fn = (lambda q: fixture_chunks(item)) if fixture else index_search
+    r = run_question(item, search_fn, ask_fn, key, model, recorder, max_attempts, backoff, sleep)
+    r['execution_mode'] = 'fixture' if fixture else 'end_to_end'
+    r['retrieval_executed'] = not fixture
+    r['evidence_text_sha256'] = r.get('retrieved_excerpts_sha256')
+    if fixture:
+        r['retrieval_latency_s'] = None
+        if r.get('total_latency_s') is not None:
+            r['total_latency_s'] = r.get('generation_latency_s')
+        r['fixture_ids'] = [f"{e['file']}#{e['page']}" for e in item['fixture_excerpts']]
+    return r
 
 
 def select_items(items, ids, all_ids, test_ids=()):
@@ -939,7 +1003,7 @@ def write_reports(results, metrics, meta, out_dir=OUT_DIR, label='run', update_l
     """Always write a timestamped history entry (reports + dataset/criteria snapshot + manifest);
     also refresh out_dir/latest.* unless update_latest is False. Returns the history directory.
     Targeted (--ids) runs never update latest.* and are prefixed 'targeted_' in history."""
-    if meta.get('run_type') == 'targeted':
+    if meta.get('run_type') in ('targeted', 'diagnostic'):
         update_latest = False
     dest = _new_history_dir(out_dir, meta['timestamp_utc'], label, meta.get('run_type'))
     write_report_files(results, metrics, meta, dest)
@@ -1118,8 +1182,9 @@ def main(argv=None):
                         help='archive the current latest.* reports into history/ and exit (no API calls)')
     parser.add_argument('--rescore', metavar='LATEST_JSON',
                         help='re-score an archived run with the current criteria (no API calls) and exit')
-    parser.add_argument('--dataset', choices=('legacy', 'kb'), default='legacy',
-                        help='legacy = 16 questions on synthetic_motor_policy.pdf; kb = multi-document knowledge base')
+    parser.add_argument('--dataset', choices=('legacy', 'kb', 'p2diag'), default='legacy',
+                        help='legacy = 16 questions on synthetic_motor_policy.pdf; kb = multi-document knowledge base; '
+                             'p2diag = Phase 2.5 P2 development diagnostics (end_to_end + fixture items)')
     parser.add_argument('--split', choices=('dev', 'test'), default='dev', help='kb dataset split')
     parser.add_argument('--allow-test-split', action='store_true',
                         help='required to run the frozen held-out test split (only in an approved test phase)')
@@ -1163,6 +1228,10 @@ def main(argv=None):
         documents = sorted(KB_DIR.glob('*.pdf'))
         if not documents:
             raise EvalDataError(f'No PDFs found in {KB_DIR}')
+    elif args.dataset == 'p2diag':
+        if args.retrieval_only:
+            parser.error('--retrieval-only is not supported for p2diag (fixture items have no retrieval)')
+        items, spec, documents = load_p2_diagnostics(P2_DIAGNOSTICS), None, sorted(KB_DIR.glob('*.pdf'))
     else:
         items, spec, documents = load_dataset(), None, [PDF]
     if args.ids and args.limit:
@@ -1173,7 +1242,8 @@ def main(argv=None):
         items = select_items(items, args.ids, all_ids, test_ids)
     if args.limit:
         items = items[:args.limit]
-    run_type = 'targeted' if args.ids else 'partial' if args.limit else 'full'
+    run_type = ('diagnostic' if args.dataset == 'p2diag' else
+                'targeted' if args.ids else 'partial' if args.limit else 'full')
 
     from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
     from src.documents import extract_chunks
@@ -1186,7 +1256,7 @@ def main(argv=None):
     chunks = [c for d in documents                                  # chunk size/overlap unchanged (180/35)
               for c in extract_chunks(d.name, d.read_bytes(), **clean, layout_options=layout_options)]
     index = VectorIndex(chunks, DefaultEmbeddingFunction())
-    base_meta = {'run_type': run_type, 'selected_ids': [i['id'] for i in items] if run_type == 'targeted' else None,
+    base_meta = {'run_type': run_type, 'selected_ids': [i['id'] for i in items] if run_type in ('targeted', 'diagnostic') else None,
                  'configuration_label': args.label,
                  'targeted_review_spec': ({'file': Path(args.targeted_review_spec).name,
                                            'sha256': sha256_file(args.targeted_review_spec)}
@@ -1201,6 +1271,12 @@ def main(argv=None):
         base_meta.update(fingerprints=kb_fingerprints(documents), split=args.split,
                          dataset={'name': spec.get('dataset'), 'version': spec.get('version'), 'split': args.split,
                                   'questions': len(items), 'files': ['evaluation/kb_v1/questions.json']})
+    elif args.dataset == 'p2diag':
+        base_meta.update(fingerprints={**kb_fingerprints(documents), 'p2_diagnostics_sha256': sha256_file(P2_DIAGNOSTICS)},
+                         dataset={'name': 'p2_diagnostics', 'questions': len(items),
+                                  'files': ['evaluation/phase25/p2_diagnostics.json'],
+                                  'modes': {i['id']: ('fixture (retrieval bypassed)' if i['kind'] != 'end_to_end'
+                                                      else 'end_to_end (retrieval)') for i in items}})
     else:
         base_meta.update(fingerprints=fingerprints(), document=PDF.name,
                          dataset={'core': sum(i['source'] == 'core' for i in items),
@@ -1236,8 +1312,12 @@ def main(argv=None):
             for n, item in enumerate(items):
                 if n and args.delay:
                     time.sleep(args.delay)
-                r = run_question(item, lambda q: index.search(q, K), ask, key, model, recorder,
-                                 args.max_attempts, args.backoff)
+                if args.dataset == 'p2diag':
+                    r = run_diagnostic(item, lambda q: index.search(q, K), ask, key, model, recorder,
+                                       args.max_attempts, args.backoff)
+                else:
+                    r = run_question(item, lambda q: index.search(q, K), ask, key, model, recorder,
+                                     args.max_attempts, args.backoff)
                 results.append(r)
                 if r['status'] == 'EVALUATED':
                     print(f"#{r['id']:>2} {r['outcome']:<22} citation={r['citation']:<11} "
@@ -1261,7 +1341,7 @@ def main(argv=None):
             'stopped_early': stopped_early,
             'generation_settings': 'src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)',
             'runner': {'delay_s': args.delay, 'max_attempts': args.max_attempts, 'backoff_s': args.backoff}}
-    snapshots = (KB_DATASET,) if args.dataset == 'kb' else (CRITERIA,)
+    snapshots = {'kb': (KB_DATASET,), 'p2diag': (P2_DIAGNOSTICS,)}.get(args.dataset, (CRITERIA,))
     # latest.* stays the convenience copy of the single-document benchmark; kb runs go to history only
     if args.targeted_review_spec:
         snapshots = (*snapshots, Path(args.targeted_review_spec))

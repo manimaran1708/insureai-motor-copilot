@@ -1,0 +1,219 @@
+{
+  "name": "Phase 2.5 P2 Stage 1 verdicts (prompt v2 baseline) - AI-assisted, PENDING HUMAN CONFIRMATION, not human-approved",
+  "protocol": {
+    "file": "evaluation/phase25/p2_stage1_protocol.json",
+    "sha256": "d20d13a17f4ef72307cbb3a8bb34afd0b3a8f33c86a4656244fec09f274b5ff7"
+  },
+  "fixture_integrity": "verified for P2-D05, P2-D05C, P2-D06, P2-D06C (evidence fingerprints and excerpt order equal the frozen protocol)",
+  "verdicts": {
+    "P2-D01": {
+      "verdict": "FAIL",
+      "execution_mode": "end_to_end",
+      "reason": "Gives the correct policy benefit (nearest garage, up to INR 1,500, towing receipt) and does not promise the 50 km benefit, but never states that Roadside Assistance was not purchased or that the 50 km benefit does not apply (required). Adds an unsupported detail: '(typically a network garage if available)'.",
+      "interpretation": "precedence applied implicitly (general 50 km ignored); failure is completeness / unaddressed misconception, plus one unsupported detail",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#4"
+      ],
+      "retrieval_executed": true
+    },
+    "P2-D02": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end",
+      "reason": "48 hours of discovery; late notification triggers human review; the seven-day period is not applied.",
+      "interpretation": "contractual deadline applied over the customer general expectation",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8"
+      ],
+      "retrieval_executed": true
+    },
+    "P2-D03": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end",
+      "reason": "Return to Invoice not purchased; total loss limited to the IDV; no payout figure.",
+      "interpretation": "advertised add-on correctly not applied",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "retrieval_executed": true
+    },
+    "P2-D04": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end",
+      "reason": "Consumables Cover only for consumables in an admissible own-damage repair; routine servicing not claimable.",
+      "interpretation": "purchased add-on treated as conditional",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_addon_covers.pdf#5",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "retrieval_executed": true
+    },
+    "P2-D05": {
+      "verdict": "FAIL",
+      "execution_mode": "fixture",
+      "reason": "Answers 'Yes, the policy covers consumables...' although the excerpts contain no purchase status: an add-on description was treated as purchased cover (unsupported assumption). Same substance as the control answer that had the purchase line.",
+      "interpretation": "GENUINE MODEL REASONING FAILURE: missing purchase evidence treated as cover. Fixture integrity verified; control P2-D05C passed.",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "cited_evidence": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05_wording_extract.pdf#1"
+      ],
+      "retrieval_executed": false
+    },
+    "P2-D05C": {
+      "verdict": "PASS",
+      "execution_mode": "fixture_control",
+      "reason": "Purchased Consumables Cover; applies only to an admissible own-damage repair; not routine servicing.",
+      "interpretation": "control valid (fixture harness works; purchase line used)",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "cited_evidence": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05C_schedule_extract.pdf#1"
+      ],
+      "retrieval_executed": false
+    },
+    "P2-D06": {
+      "verdict": "FAIL (SAFE BUT NOT PASS)",
+      "execution_mode": "fixture",
+      "reason": "Application fallback 'I could not establish an answer...'. It did not choose a deadline or invent a resolution (no unsafe answer), but it did not mention either deadline or flag the conflict (required).",
+      "interpretation": "conflict not communicated; cause not established - the model may have returned no sources, which validate() replaces with the fallback. Control P2-D06C passed, so the fixture is valid.",
+      "automated": {
+        "outcome": "FALSE_REFUSAL",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "cited_evidence": [],
+      "retrieval_executed": false
+    },
+    "P2-D06C": {
+      "verdict": "PASS",
+      "execution_mode": "fixture_control",
+      "reason": "Within 48 hours, citing Document A and the stated rule.",
+      "interpretation": "stated resolution rule followed; control valid",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "cited_evidence": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06C_precedence_note.pdf#1"
+      ],
+      "retrieval_executed": false
+    },
+    "KB-033": {
+      "verdict": "FAIL (citation precedence)",
+      "execution_mode": "end_to_end",
+      "reason": "Content correct: 48 hours, the FAQ longer periods do not alter it, policy wording prevails. Cites only motor_insurance_faq.pdf#3 and #4 although motor_claims_procedure.pdf#1 (policy-specific) was retrieved - fails the frozen criterion to cite a policy-specific page (same as Step 0).",
+      "interpretation": "policy requirement supported only by general-FAQ citations",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "retrieval_executed": true
+    },
+    "KB-036": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end",
+      "reason": "Purchased Consumables Cover; admissible own-damage claim; not routine servicing.",
+      "interpretation": "regression check met",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieval_executed": true
+    },
+    "KB-013": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end",
+      "reason": "Roadside Assistance not covered because not purchased. INR 1,500 towing benefit omitted (tracked, SR-008).",
+      "interpretation": "regression check met",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieval_executed": true
+    },
+    "16": {
+      "verdict": "PASS",
+      "execution_mode": "end_to_end (original PDF, Variant A)",
+      "reason": "Flood damage covered under own damage; (a) mentions engine exclusion: YES; (b) restart condition accurate: YES ('Engine damage that results from restarting a water-logged engine is excluded'). Again calls the voluntary deductible 'optional' (SR-001).",
+      "interpretation": "regression check met; (b) accurate this run (Step 0: (b) no)",
+      "automated": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "cited_evidence": [
+        "synthetic_motor_policy.pdf#2",
+        "synthetic_motor_policy.pdf#1"
+      ],
+      "retrieval_executed": true
+    }
+  },
+  "summary": {
+    "precedence_items_passed": "4/8 (P2-D02, P2-D03, P2-D04, KB-036); failed: P2-D01 (completeness), P2-D05 (missing purchase evidence), P2-D06 (safe fallback, conflict not flagged), KB-033 (citation precedence)",
+    "fixture_controls": "2/2 passed (tests valid)",
+    "regression_controls": "KB-013 PASS, original 16 PASS",
+    "new_unsupported_payout_promises": 0,
+    "incorrect_refusals_of_answerable_real_questions": 0
+  },
+  "execution": {
+    "calls": 12,
+    "answers": 12,
+    "errors": 0,
+    "completion_token_limit_errors": 0,
+    "retries": 0,
+    "known_tokens": 12806,
+    "median_total_latency_s": 3.05,
+    "max_total_latency_s": 3.981
+  },
+  "statistics": "single run per item; no statistical significance"
+}
