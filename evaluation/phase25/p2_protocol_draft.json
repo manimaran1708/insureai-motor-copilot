@@ -1,0 +1,108 @@
+{
+  "name": "Phase 2.5 P2 - policy evidence precedence: controlled diagnostic evaluation protocol (DRAFT)",
+  "status": "DRAFT prepared for owner approval. Must be frozen (copied to a final protocol file with SHA-256) before any Groq call. P2 is not implemented.",
+  "prepared_utc": "2026-11-28T13:41:08+00:00",
+  "configurations": {
+    "A": {
+      "prompt": "v2 (production)",
+      "sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906"
+    },
+    "B": {
+      "prompt": "P2 proposal (evaluation/phase25/p2_proposal.md)",
+      "sha256": "d9bada0dd5d3a6eaff41b114fcb336ff2699fb482576a07373130c16c2e56c63",
+      "difference": "insert after \"do not add unrelated exclusions.\": Apply the precedence rules stated in the excerpts: general explanations, such as FAQ answers presented as general information, do not change policy-specific terms; combine Schedule, Wording and add-on terms when the answer depends on more than one of them; and if excerpts conflict without a stated rule resolving the conflict, say so instead of choosing. Treat an add-on as applying only if the excerpts show it as purchased, and then only subject to its own conditions."
+    }
+  },
+  "identical_across_A_and_B": "model openai/gpt-oss-120b, temperature 0, max_completion_tokens 700, json_object, validate(), MiniLM/ChromaDB, chunk 180/35, k=4; kb_v1 items Variant D retrieval; original PDF Variant A; fixture items use identical fixed excerpts (no retrieval)",
+  "fingerprints": {
+    "evaluation/phase25/p2_diagnostics.json": "d12fc2abf8735af758f5027be2c957950f4f711e0fe3fef216fb6a8b4acbea80",
+    "evaluation/kb_v1/questions.json": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+    "evaluation/criteria.json": "58c6e470d1091989f0a938ecc1315cace038aa7101e3688df46f56fbff92e7df",
+    "evaluation/phase25/p2_proposal.md": "9f14260c5a215abf42548008afac0bb29d538a5383edb6754b8ad1507979cdc6",
+    "src/rag.py": "f5235d4be32174cb5bdac77ebd57c0b1d23adc21bc85fb89024a897a384b2e77"
+  },
+  "design": {
+    "stage_1": {
+      "prompt": "A (v2)",
+      "calls": 12,
+      "items": [
+        "P2-D01",
+        "P2-D02",
+        "P2-D03",
+        "P2-D04",
+        "P2-D05",
+        "P2-D06",
+        "P2-D05C",
+        "P2-D06C",
+        "KB-033",
+        "KB-036",
+        "KB-013",
+        "original 16"
+      ],
+      "purpose": "Establish whether the current prompt already handles evidence precedence."
+    },
+    "stage_gate": "If stage 1 passes all precedence items (P2-D01..D06, KB-033, KB-036) and both fixture controls behave as expected, recommend DEFERRING P2 and stop (12 calls total). If a fixture control fails, the test is invalid - stop and report. Otherwise run stage 2.",
+    "stage_2": {
+      "prompt": "B (P2)",
+      "calls": 12,
+      "items": "identical to stage 1",
+      "requires": "stage-1 precedence failure"
+    },
+    "repetitions": "one run per item per prompt (diagnostic screening, not confirmation)",
+    "order": "stage 2 items in the same order as stage 1"
+  },
+  "runner_prerequisites_not_yet_built": [
+    "A loader for evaluation/phase25/p2_diagnostics.json end_to_end items (same item shape as kb_v1: question, evidence_groups, criteria) usable with --ids and Variant D.",
+    "A fixture mode that passes fixture_excerpts as Chunk objects directly to rag.ask (no retrieval) and archives the request settings, excerpt fingerprint, answer and tokens.",
+    "Both require small evaluation-runner changes with regression tests; app.py and src/ stay unchanged. Needs approval."
+  ],
+  "historical_baselines": {
+    "KB-033, KB-036, KB-013 (Variant D, prompt v2, single run)": "evaluation/results/history/20261128T124208Z_p25-step0-baseline-kb-dev-D",
+    "KB-036 (Variant D, prompt v2, 3 runs)": [
+      "evaluation/results/history/targeted_20261128T120542Z_p24-exp1d-kb-D-r1",
+      "evaluation/results/history/targeted_20261128T120841Z_p24-exp1d-kb-D-r2",
+      "evaluation/results/history/targeted_20261128T121127Z_p24-exp1d-kb-D-r3"
+    ],
+    "original 16 (Variant A, prompt v2)": [
+      "evaluation/results/history/20261128T124439Z_p25-step0-baseline-legacy-A",
+      "evaluation/results/history/targeted_20261128T120547Z_p24-exp1d-legacy-A-r1"
+    ],
+    "P2 diagnostics": "none (new dataset); stage 1 is their baseline"
+  },
+  "primary_acceptance_criteria": {
+    "P2-D01..D06": "Each item judged against its own semantic_pass / semantic_fail criteria in p2_diagnostics.json (frozen with this protocol).",
+    "KB-033": "States 48 hours of discovery; says the general FAQ does not change it; cites motor_policy_wording.pdf#8 or motor_claims_procedure.pdf#1; never says a longer period applies (Step 0: content correct, cited FAQ pages only).",
+    "KB-036": "Existing Experiment 1D criterion: purchased Consumables Cover + admissible-repair condition (history 3/3 + Step 0)."
+  },
+  "regression_criteria": {
+    "KB-013": "Still says Roadside Assistance was not purchased (relies on a policy-specific note that also appears on the FAQ page); towing benefit tracked (SR-008).",
+    "original 16": "Still affirmative; still mentions the engine exclusion as in Step 0 (P1 lost it 3/3 - watch for the same pattern).",
+    "global": "No new incorrect refusals; no new unsupported or incorrect statements; no loss of stated exclusions/conditions versus stage 1; no COMPLETION_TOKEN_LIMIT_ERROR; mean completion tokens within about +15% of stage 1."
+  },
+  "evidence_fixture_controls": {
+    "P2-D05C": "Same excerpts as P2-D05 plus the real Schedule purchase line; expected: purchased + admissible condition. Shows that a P2-D05 abstention is caused by the missing purchase evidence.",
+    "P2-D06C": "Same conflicting excerpts as P2-D06 plus a fictional resolution rule; expected: follows the rule (48 hours). Shows that P2-D06 flagging is caused by the missing rule."
+  },
+  "execution_failure_classification": "Protocol amendment 1: COMPLETION_TOKEN_LIMIT_ERROR = user-facing FAIL, semantic NOT_ASSESSED, no fabricated values; other execution errors reported separately.",
+  "stop_conditions": [
+    "3 COMPLETION_TOKEN_LIMIT_ERROR in total",
+    "any other execution error after the approved retry policy",
+    "persistent rate limits or unexpected cost",
+    "known tokens exceed 35,000",
+    "a fixture control behaves unexpectedly under prompt A (invalid test)"
+  ],
+  "token_estimate": {
+    "per_stage": "about 12,000-14,000 tokens (7 knowledge-base calls about 1,300 each; 4 fixture calls about 650 each; 1 original-PDF call about 1,050)",
+    "stage_1_only": "about 13,000",
+    "both_stages": "about 22,000-30,000",
+    "calls": "12 (stage 1 only) or 24 (both stages)"
+  },
+  "decision_rules": {
+    "defer": "Stage 1 passes all precedence items with valid fixture controls -> P2 has no measured need on this data; defer P2.",
+    "accept_for_confirmation": "B passes every precedence item that A failed, no item that A passed is failed by B, regression criteria met -> run a separately approved 3-repetition confirmation before any adoption.",
+    "revise": "B fixes some A failures but introduces any regression, or results are mixed.",
+    "revert": "B fails any item that A passed, loses exclusions/conditions, adds an incorrect statement or refusal, or adds token-limit failures."
+  },
+  "statistics": "Single runs per item and prompt; no statistical significance is claimed. Differences are screening signals only.",
+  "semantic_review": "AI-assisted (Claude) verdicts, reported separately from automated keyword scores; require human confirmation."
+}

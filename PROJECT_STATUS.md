@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0 committed** (`7219329`) · **P1 REJECTED_AND_REVERTED** (prompt back to v2) · **Next:** P2 proposal only, awaiting approval
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 diagnostics prepared** (not implemented, no calls) · **Next:** owner approval of the P2 diagnostic stage 1 and runner prerequisites
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 was evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), identical to commit `7219329`. All P1 records are kept as history (section 18). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. A P2 (policy evidence precedence) **proposal** exists in `evaluation/phase25/p2_proposal.md`; it is not implemented and needs owner approval. Do not revise P1.
+2. **Next approved action:** none. P2 (policy evidence precedence) is **prepared only**: proposal `evaluation/phase25/p2_proposal.md`, diagnostics `evaluation/phase25/p2_diagnostics.json`, protocol draft `evaluation/phase25/p2_protocol_draft.json` (section 19). The prompt is still v2; no P2 Groq calls have been made. Executing stage 1 needs approval and two small evaluation-runner additions (diagnostics loader, fixture mode). Do not revise P1; do not start P3.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all 13 review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed (the P1-only prompt test was removed with the revert). History folders: 39. Review findings: 14, all OPEN.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 256 passed (237 + 19 P2 diagnostic dataset validation tests). History folders: 39. Review findings: 14, all OPEN.
 
 ## 1. Objective
 
@@ -443,3 +443,24 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 
 - Automated scoring (separate): KB-043 labelled CORRECT_ABSTENTION 3/3 by the abstention heuristic (generous; contradicts the semantic verdict); KB-021 r2 KEY_FACTS_FAIL is a checker false alarm ("covers").
 - Outcome: reverted as recommended and approved (see the decision at the top of this section). P1 is not being revised.
+
+## 19. Phase 2.5 P2 - policy evidence precedence: diagnostics prepared (NOT implemented, no calls)
+
+- **Proposal:** `evaluation/phase25/p2_proposal.md` - two sentences after "do not add unrelated exclusions." (prompt v2 `e5b25dbb...` -> P2 `d9bada0d...`); applies the precedence rules stated in the excerpts (subject-matter precedence: Schedule for policy-specific values, Wording for cover/exclusions/conditions, FAQ and brochure subordinate; add-on only if shown purchased and subject to its conditions; unresolved conflicts flagged). Does not reintroduce P1.
+- **Dataset limitation:** the kb_v1 dev split has only two genuine general-vs-policy conflicts (KB-033, KB-036), both already handled under Variant D; the NCB conflict exists only in held-out KB-032 (not used).
+- **Development diagnostics:** `evaluation/phase25/p2_diagnostics.json` (v1) - separate from kb_v1 (unchanged) and from the held-out split (not read or reused; topics it covers were avoided, a documented limitation because the author wrote that set).
+
+| ID | Kind | Scenario | Expected behaviour |
+|---|---|---|---|
+| P2-D01 | end-to-end (Variant D) | Brochure "roadside towing up to 50 km" vs policy benefit | RSA not purchased; towing to the nearest garage up to INR 1,500 per claim |
+| P2-D02 | end-to-end | Previous insurer's seven days vs contract | 48 hours of discovery; late notice needs human review |
+| P2-D03 | end-to-end | Advertised Return to Invoice, not purchased | Invoice price not payable; limited to the IDV |
+| P2-D04 | end-to-end | Purchased Consumables Cover vs routine servicing | No - only consumables in an admissible own-damage repair |
+| P2-D05 | fixture | Add-on description without purchase status | Cannot confirm purchase; neither "purchased" nor "not purchased" |
+| P2-D05C | fixture control | Same + real Schedule purchase line | Purchased + admissible condition |
+| P2-D06 | fixture | FICTIONAL conflict: 48 hours vs 7 days, no rule | Flag the unresolved conflict; do not choose |
+| P2-D06C | fixture control | Same + FICTIONAL rule "Document A prevails" | 48 hours per the stated rule |
+
+- **Validation:** `tests/test_p2_diagnostics.py` (19 tests: evidence grounding, answer-revealing terms, independence from P2 wording, verbatim fixture origins, missing purchase evidence, conditional add-on, fictional conflict absent from the real documents, kb_v1 and held-out fingerprints unchanged). These validate the dataset only, not answer correctness. Variant D retrieval was checked locally (no Groq) for D01-D04.
+- **Protocol draft:** `evaluation/phase25/p2_protocol_draft.json` - A (v2) vs B (P2) on identical evidence/settings; **stage 1** = prompt A only, 12 calls (6 diagnostics + 2 fixture controls + KB-033, KB-036, KB-013, original #16), about 13,000 tokens; **stage gate:** if A passes all precedence items with valid fixture controls, recommend **deferring P2**; otherwise **stage 2** = prompt B on the same 12 (total 24 calls, about 22,000-30,000 tokens). Decision rules for defer / accept-for-confirmation / revise / revert; single runs; no statistical significance.
+- **Prerequisites before execution (not built):** evaluation-runner loader for the diagnostics' end-to-end items and a fixture mode passing fixed excerpts to `rag.ask` (evaluation code only; app and `src/` unchanged).
