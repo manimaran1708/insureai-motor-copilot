@@ -583,6 +583,51 @@ def aggregate_retrieval(results):
                         'p95_s': percentile(latencies, 95), 'max_s': max(latencies) if latencies else None}}
 
 
+PREPROCESSING_RULES = {
+    'none': None,
+    'repeated_lines_1A': 'remove lines on >=60% of pages (digits ignored); documents with >=3 pages',
+    'layout_conservative_1C': 'remove only lines in the top/bottom 10% margin, repeated on >=60% of pages at a '
+                              'consistent position (spread <=0.02), without substantive policy signals; disclaimers '
+                              'keep their first occurrence; documents with >=3 pages and readable layout',
+}
+
+
+def preprocessing_summary(documents, strip_repeated=False, strip_layout=False, layout_options=None):
+    """Mode, rule and how many lines/words each document loses (no secrets; recorded in every report)."""
+    from src.documents import boilerplate_report, extract_chunks, repeated_lines
+    import pymupdf
+    mode = 'layout_conservative_1C' if strip_layout else 'repeated_lines_1A' if strip_repeated else 'none'
+    layout_options = layout_options or {}
+    per_doc = {}
+    for d in documents:
+        data = Path(d).read_bytes()
+        whole = lambda **kw: sum(len(c.text.split()) for c in extract_chunks(d.name, data, size=10**6, overlap=0, **kw))
+        legacy = whole()
+        after = (whole(strip_repeated=strip_repeated, strip_layout=strip_layout, layout_options=layout_options)
+                 if mode != 'none' else legacy)
+        if mode == 'layout_conservative_1C':
+            report = boilerplate_report(data, **layout_options)
+            lines = len(report['removed'])
+            extra = {'status': report['status'], 'kept_repeated_lines': len(report['kept'])}
+        elif mode == 'repeated_lines_1A':
+            with pymupdf.open(d) as doc:
+                lines = len(repeated_lines([p.get_text(sort=True).splitlines() for p in doc]))
+            extra = {}
+        else:
+            lines, extra = 0, {}
+        per_doc[Path(d).name] = {'words': legacy, 'words_removed': legacy - after, 'line_types_removed': lines, **extra}
+    total = sum(v['words'] for v in per_doc.values())
+    removed = sum(v['words_removed'] for v in per_doc.values())
+    return {'mode': mode, 'strip_repeated_lines': strip_repeated, 'strip_layout': strip_layout,
+            'rule': PREPROCESSING_RULES[mode], 'words_total': total, 'words_removed': removed,
+            'line_types_removed': sum(v['line_types_removed'] for v in per_doc.values()), 'per_document': per_doc}
+
+
+def duplicate_slots(results):
+    """Top-K slots taken by a page that was already retrieved for the same question."""
+    return sum(len(r['retrieved_evidence']) - len(set(r['retrieved_evidence'])) for r in results)
+
+
 def compare_retrieval(baseline_json, candidate_json):
     """Markdown comparison of two retrieval-only runs on the SAME question set (refuses otherwise)."""
     base = json.loads(Path(baseline_json).read_text(encoding='utf-8'))
@@ -611,7 +656,12 @@ def compare_retrieval(baseline_json, candidate_json):
              row('Full evidence coverage (multi-group)', bo['full_evidence_coverage_multi_group'],
                  co['full_evidence_coverage_multi_group']),
              row('Retrieval latency median (s)', base['metrics']['latency']['median_s'],
-                 cand['metrics']['latency']['median_s'], str), '',
+                 cand['metrics']['latency']['median_s'], str),
+             row('Duplicate retrieval slots (all questions)', duplicate_slots(base['results']),
+                 duplicate_slots(cand['results']), str),
+             row('Chunks indexed', base['meta']['chunks'], cand['meta']['chunks'], str),
+             row('Words removed by preprocessing', (base['meta'].get('preprocessing') or {}).get('words_removed', 'n/a'),
+                 (cand['meta'].get('preprocessing') or {}).get('words_removed', 'n/a'), str), '',
              '| ID | Category | Rank (base -> cand) | Groups (base -> cand) | Change |', '|---|---|---|---|---|']
     order = {'better': 0, 'worse': 1, 'same': 2}
     changes = []
@@ -1015,8 +1065,13 @@ def main(argv=None):
     parser.add_argument('--allow-test-split', action='store_true',
                         help='required to run the frozen held-out test split (only in an approved test phase)')
     parser.add_argument('--retrieval-only', action='store_true', help='retrieval metrics only, no Groq calls')
-    parser.add_argument('--strip-repeated-lines', action='store_true',
-                        help='Phase 2.4 experiment: remove repeated header/footer lines before chunking')
+    cleaning = parser.add_mutually_exclusive_group()
+    cleaning.add_argument('--strip-repeated-lines', action='store_true',
+                          help='Phase 2.4 Experiment 1A: remove repeated header/footer lines before chunking')
+    cleaning.add_argument('--strip-layout', action='store_true',
+                          help='Phase 2.4 Experiment 1C: conservative layout-aware margin boilerplate removal')
+    parser.add_argument('--layout-drop-disclaimer-copy', action='store_true',
+                        help='DIAGNOSTIC ONLY (with --strip-layout): do not keep the first disclaimer copy')
     parser.add_argument('--compare-retrieval', nargs=2, metavar=('BASELINE_JSON', 'CANDIDATE_JSON'),
                         help='compare two retrieval.json files (no API calls) and exit')
     args = parser.parse_args(argv)
@@ -1058,14 +1113,17 @@ def main(argv=None):
     from src.documents import extract_chunks
     from src.retrieval import VectorIndex
 
+    if args.layout_drop_disclaimer_copy and not args.strip_layout:
+        parser.error('--layout-drop-disclaimer-copy requires --strip-layout')
+    clean = {'strip_repeated': args.strip_repeated_lines, 'strip_layout': args.strip_layout}
+    layout_options = {'keep_disclaimer_copy': False} if args.layout_drop_disclaimer_copy else {}
     chunks = [c for d in documents                                  # chunk size/overlap unchanged (180/35)
-              for c in extract_chunks(d.name, d.read_bytes(), strip_repeated=args.strip_repeated_lines)]
+              for c in extract_chunks(d.name, d.read_bytes(), **clean, layout_options=layout_options)]
     index = VectorIndex(chunks, DefaultEmbeddingFunction())
     base_meta = {'embedding_model': 'all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)',
                  'documents': [d.name for d in documents], 'chunks': len(chunks), 'k': K,
-                 'preprocessing': {'strip_repeated_lines': args.strip_repeated_lines,
-                                   'rule': 'lines on >=60% of pages (digits ignored), documents with >=3 pages'
-                                   if args.strip_repeated_lines else None},
+                 'preprocessing': {**preprocessing_summary(documents, **clean, layout_options=layout_options),
+                                   'layout_options': layout_options or 'defaults'},
                  'environment': {'python': sys.version.split()[0],
                                  **{p: package_version(p) for p in ('chromadb', 'groq', 'PyMuPDF', 'streamlit')}}}
     if args.dataset == 'kb':

@@ -281,6 +281,20 @@ def test_compare_retrieval_reports_better_worse_and_same(tmp_path):
     assert '| KB-003 | factual | 1 -> 2 | 1/1 -> 1/1 | worse |' in report
     assert 'Summary: 1 better, 1 worse, 0 unchanged' in report
 
+def test_preprocessing_summary_counts_removed_words():
+    docs = sorted(ev.KB_DIR.glob('*.pdf'))
+    none = ev.preprocessing_summary(docs)
+    a = ev.preprocessing_summary(docs, strip_repeated=True)
+    c = ev.preprocessing_summary(docs, strip_layout=True)
+    assert none['mode'] == 'none' and none['words_removed'] == 0
+    assert a['mode'] == 'repeated_lines_1A' and c['mode'] == 'layout_conservative_1C'
+    assert 0 < c['words_removed'] < a['words_removed'] < a['words_total']       # 1C keeps one disclaimer copy
+    assert all(v['status'] == 'applied' for v in c['per_document'].values())
+
+def test_duplicate_slots():
+    assert ev.duplicate_slots([{'retrieved_evidence': ['a#1', 'a#1', 'b#2', 'a#1']},
+                               {'retrieved_evidence': ['c#1', 'd#1']}]) == 2
+
 def test_compare_retrieval_refuses_different_question_sets(tmp_path):
     one = [ev.run_retrieval(KB_ITEMS['KB-001'], lambda q: [Chunk('x', SCH, 1)])]
     two = [ev.run_retrieval(KB_ITEMS['KB-003'], lambda q: [Chunk('x', SCH, 2)])]

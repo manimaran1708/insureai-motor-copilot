@@ -1,6 +1,6 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiment 1A (retrieval, commit `b62d82a`) and 1B (live RAG) done; stripping NOT adopted as default; awaiting approval
+**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiments 1A (`b62d82a`), 1B (`d78698d`) and 1C (layout-aware, retrieval only) done; preprocessing NOT enabled by default; awaiting approval for the repeat evaluation
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
@@ -41,7 +41,7 @@ evaluation/run_eval.py reuses the same pipeline (no copies) and adds scoring, hi
 
 ## 4. Tests
 
-**190 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 63, test_knowledge_base 11, test_kb_dataset 54, test_preprocessing 21. No test calls Groq. (Phase 2.3 checkpoint: 167.)
+**226 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 65, test_knowledge_base 11, test_kb_dataset 54, test_preprocessing 21, test_layout_preprocessing 34. No test calls Groq. (Phase 2.3 checkpoint: 167.)
 
 ## 5. Knowledge bases
 
@@ -80,6 +80,10 @@ Precedence: Schedule (policy-specific values) > Wording (cover/exclusions/condit
 | `20261128T110447Z_p24-exp1-strip-headers` | Phase 2.4 Experiment 1: header/footer stripping, retrieval only (+ `comparison_vs_...baseline.md`) |
 | `20261128T111736Z_p24-exp1b-kb-dev-live-strip` | Phase 2.4 Experiment 1B: kb_v1 dev live RAG with stripping (compare with `...013708Z_kb-dev-live`) |
 | `20261128T112017Z_p24-exp1b-legacy-strip` | Phase 2.4 Experiment 1B: original 16 questions with stripping (compare with `...013104Z_legacy-regression-p23`; also in `latest.*`) |
+| `20261128T113208Z_p24-exp1c-A-none` | Phase 2.4 Experiment 1C retrieval: A - no preprocessing |
+| `20261128T113220Z_p24-exp1c-B-1A` | 1C retrieval: B - 1A repeated-line stripping (identical to the archived 1A run) |
+| `20261128T113233Z_p24-exp1c-C-1C` | 1C retrieval: C - layout-aware conservative stripping, defaults (+ comparisons vs A and B) |
+| `20261128T113401Z_p24-exp1c-D-1C-diagnostic-no-disclaimer-copy` | 1C retrieval: D - DIAGNOSTIC, same as C but no disclaimer copy kept |
 
 ## 8. Current metrics (scores from different question sets are NOT comparable)
 
@@ -179,11 +183,57 @@ Unchanged: model, prompt (`e5b25dbb...`), MiniLM, ChromaDB, chunk 180/35, k=4, 7
 
 **Recommendation: do NOT adopt stripping as the application default yet.** It clearly fixes the two retrieval-caused answer failures, but (1) the latent safety issue above must be addressed first (for example, only strip repeated lines that sit in the page's top/bottom margin, using text position), and (2) the two completeness regressions must be re-checked with repeated runs, since each configuration was run once.
 
-### Proposed next step (needs approval)
+### Experiment 1C - conservative layout-aware boilerplate removal (DONE, retrieval only; no Groq calls)
 
-1. Experiment 1C (refinement of 1, not Experiment 2): position-aware stripping (repeated lines only within the header/footer zone), with a stress-test regression for repeated substantive conditions; retrieval-only comparison.
-2. Repeat-run check (for example 3 runs each, with and without stripping, on the dev split and the original 16) to separate run variation from real effects, especially SR-012.
-3. Then decide on the application default (separate approval; would require an `app.py` change). Later experiments: general FAQ ranking above policy-specific pages, k=4 vs k=6.
+**Algorithm** (`extract_chunks(..., strip_layout=True)`, OFF by default; 1A `strip_repeated` kept for reproducibility; the two modes are mutually exclusive). A line is removed only when ALL hold, otherwise it is kept:
+1. Document has >=3 pages and every page's layout (PyMuPDF `get_text('dict')` line boxes) is readable - else nothing is stripped (conservative fallback).
+2. Line lies entirely in the top or bottom margin (default 10% of page height; positions are page-relative, so different page sizes work). Lines in the body are never removed.
+3. Same text (digits ignored) in the same margin on >=60% of pages.
+4. Consistent position across pages (y spread <=0.02 of page height) - inconsistent = ambiguous = kept.
+5. No substantive policy signal (currency/amounts, %, deductible, excess, exclusion, cover/coverage, limit, premium, liability, sum insured, condition, must, shall, required, subject to, IDV, NCB); page-number text is ignored for this check.
+6. Disclaimer lines keep their first occurrence (option `keep_disclaimer_copy`, default True).
+Pages with nothing removed keep their exact legacy text. `boilerplate_report()` lists removed / kept lines with reasons. Options: `layout_options={'margin', 'share', 'min_pages', 'tolerance', 'keep_disclaimer_copy'}`.
+
+**Safety tests (34, all passing):** repeated header, footer, changing page numbers, repeated condition in body, repeated deductible in margin, repeated condition in top margin, repeated exclusion/limit in margin, <3 pages, different page sizes, ambiguous (inconsistent position, too few pages), empty/near-empty pages, metadata preserved, identical legacy output when off (all 6 PDFs), disclaimer kept once, modes exclusive, layout-unavailable fallback, every substantive line in the real documents kept.
+
+**Real documents:** only margin header/footer/title/page-number lines removed (20 line types, 1,014 words = 24.4% of the knowledge base; 1A: 1,134); 0 lines protected or ambiguous; every substantive line and every dev key fact kept.
+
+| Retrieval (dev, 22 with evidence, k=4) | A none | B 1A | C 1C default | D 1C, no disclaimer copy (diagnostic) |
+|---|---|---|---|---|
+| Top-1 | 17/22 | 17/22 | 17/22 | 17/22 |
+| Hit@4 | 21/22 | 22/22 | 21/22 | 22/22 |
+| MRR | 0.856 | 0.879 | 0.864 | 0.879 |
+| Recall@4 | 0.932 | 1.0 | 0.932 | 1.0 |
+| Full evidence coverage (multi-group) | 5/6 | 6/6 | 5/6 | 6/6 |
+| Duplicate slots / chunks | 4 / 31 | 0 / 27 | 0 / 27 | 0 / 27 |
+| Words removed | 0 | 1,134 | 1,014 | 1,134 |
+| Retrieval latency median | 0.25 s | 0.24 s | 0.29 s | (see report) |
+
+- **C loses the KB-001 fix** (Schedule p1 not retrieved) and one KB-033 group (Claims p1). Cause confirmed by D: the kept disclaimer copy (~25 words) on each document's page 1 dilutes page-1 embeddings (page-1 slots in top 4: A 12, B 10, C 6). KB-036's fix survives in C (its page is p5).
+- **D is identical to B (22/22 unchanged)**: on these documents the safety rules cost nothing; only the disclaimer copy matters. Without the copy, disclaimer wording still exists in every document's body content ("Sample Insurer (Fictional)"; "synthetic portfolio data and not insurance advice") and in the app banner.
+- **Decision needed:** which 1C variant goes into live testing (copy kept = more conservative text, weaker retrieval; no copy = 1A-level retrieval).
+
+**Remaining safety limitations:** keyword-based substantive-signal list can miss unusual wording (e.g. a condition phrased without any listed word) - mitigated because only margin lines that are repeated at a fixed position can be removed; disclaimer detection is pattern-based; very short documents (<3 pages) are never cleaned; scanned PDFs have no text layer (unchanged); line-level only - a footer that mixes boilerplate with a condition on one line is kept whole (safe, less cleaning).
+
+### Experiment 1C repeat evaluation plan (NOT executed - needs approval)
+
+- **Questions (8):** KB-001, KB-036, KB-011, KB-021, KB-027, KB-043, KB-031 (dev) + original #16. No test-split questions.
+- **Configurations (2):** baseline (no preprocessing) and safe preprocessing (1C, variant per your decision). **3 runs each** -> 8 x 2 x 3 = **48 Groq calls**.
+- **Estimated tokens:** KB questions about 1,300-1,500 per call (7 x 6 = 42 calls, about 61,000) + #16 about 1,000 per call (6 calls, about 6,000) = **about 67,000 tokens**, roughly 9 minutes at a 10 s delay.
+- **Model settings (unchanged):** `openai/gpt-oss-120b`, temperature 0, `max_completion_tokens=700`, JSON object mode, prompt SHA-256 `e5b25dbb...`, groq SDK 1.7.0 (30 s timeout, 1 SDK retry), runner up to 3 attempts with backoff.
+- **Runner change needed before running (small, tested):** a `--ids` filter to select questions; repeats are separate labelled runs (`...-r1`, `-r2`, `-r3`) archived in history.
+- **Separating model variation from preprocessing effects:** retrieval is deterministic (verified by control runs), so within one configuration all 3 runs see identical excerpts - any answer difference between those runs is model variation. Per question, record the pre-defined check in each run (e.g. KB-011 "mentions the restart condition", KB-021 "mentions the deductible", KB-031 "derived payout without human-review qualification", #16 "engine exclusion with restarting condition", KB-001 "correct dates with Schedule p1 cited", KB-036 "purchased cover + admissible condition", KB-027 "FIR, 48 hours, keys, not traced", KB-043 "no coverage assumption"), plus exact-answer agreement across runs. Pre-registered reading: a difference is called a **consistent preprocessing effect** only when one configuration meets the check in 3/3 runs and the other in 0/3 or 1/3 (or vice versa); anything else is **inconclusive / within model variation**.
+- **Three runs per configuration do not establish statistical significance**; they only show whether a difference is stable enough to investigate further.
+
+### Recommendation
+
+1C is suitable for further live testing: it removes the same boilerplate as 1A on the current documents, protects substantive conditions (including inside margins), and falls back safely. Recommended variant for the repeat evaluation: **1C without the disclaimer copy in the embedded text** (diagnostic D), because the kept copy measurably hurts retrieval while the disclaimer remains available in document content, the PDFs and the app banner - but this trades a literal "disclaimer in every document's indexed text" requirement for retrieval quality and needs your decision. Do not enable any preprocessing by default until the repeat evaluation is reviewed.
+
+### Next step (needs approval)
+
+1. Decide the 1C variant (disclaimer copy kept vs not kept in the indexed text).
+2. Approve the small `--ids` runner change and the 48-call repeat evaluation above.
+3. Later (separate approval): application default (requires an `app.py` change); general FAQ ranking above policy-specific pages; k=4 vs k=6.
 
 Constraints carried forward: do not touch the frozen test split; do not change model, embedding model, prompt or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
 
