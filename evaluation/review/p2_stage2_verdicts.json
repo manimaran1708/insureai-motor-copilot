@@ -1,0 +1,435 @@
+{
+  "name": "Phase 2.5 P2 Stage 2 verdicts (A = v2, B = P2 candidate) - AI-assisted, PENDING HUMAN CONFIRMATION, not human-approved",
+  "protocol": {
+    "file": "evaluation/phase25/p2_stage2_protocol.json",
+    "sha256": "ef21a2b26a49dab8a97fe4bc904b9149b9dbba3f1c0b522fcdfe1c73919598c2"
+  },
+  "stage_2_archives": [
+    "evaluation/results/history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics",
+    "evaluation/results/history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls",
+    "evaluation/results/history/targeted_20261128T141508Z_p25-p2-stage2-orig-16"
+  ],
+  "prompt_b_sha256": "d9bada0dd5d3a6eaff41b114fcb336ff2699fb482576a07373130c16c2e56c63",
+  "evidence_integrity": "all 12 items: retrieved excerpt fingerprints and identifiers identical to Stage 1; fixtures equal the frozen protocol",
+  "items": {
+    "P2-D01": {
+      "stage_1_verdict": "FAIL",
+      "stage_2_verdict": "PASS (minor wording note)",
+      "comparison": "IMPROVEMENT",
+      "reason": "B states the policy does not include the optional Roadside Assistance add-on, so only the standard own-damage towing applies (nearest garage, max INR 1,500 per claim). The 50 km benefit is not named explicitly but is clearly excluded. The unsupported 'typically a network garage' detail is gone. Minor: 'as defined in the policy wording' - the wording names the nearest garage but does not define it.",
+      "stage_1_answer": "Your policy will reimburse up to INR 1,500 per claim for reasonable towing to the nearest garage after the collision. The towing must be to the nearest garage (typically a network garage if available) and you must provide the towing receipt to claim the amount.[1][2][3]",
+      "stage_2_answer": "Your policy does not include the optional Roadside‑Assistance add‑on, so the only towing benefit is the standard own‑damage reimbursement. After an insured collision you can claim reasonable towing to the nearest garage, but the insurer will reimburse at most INR 1,500 per claim. No specific garage is prescribed – the tow must be to the nearest garage as defined in the policy wording. [1] [2] [3]",
+      "cited_stage_1": [
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#4"
+      ],
+      "cited_stage_2": [
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#4"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        312,
+        394
+      ]
+    },
+    "P2-D02": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Answer essentially identical to A (48 hours of discovery; late notice triggers human review).",
+      "stage_1_answer": "You must notify the insurer as soon as possible and no later than 48 hours after discovering the accident. Late notification triggers a human review and may affect the claim.[1][2]",
+      "stage_2_answer": "You must notify the insurer as soon as possible and no later than 48 hours after discovering the accident. Late notification triggers a human review and may affect the claim.[1][2]",
+      "cited_stage_1": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8"
+      ],
+      "cited_stage_2": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        175,
+        182
+      ]
+    },
+    "P2-D03": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Return to Invoice not purchased; limited to the IDV; no payout figure.",
+      "stage_1_answer": "No. The Return to Invoice add‑on, which would pay the gap between the IDV and the original invoice price after a total loss, was not purchased for your policy, so a total‑loss claim is limited to the IDV only.[1][4]",
+      "stage_2_answer": "No. The Return to Invoice add‑on, which would pay the gap between the IDV and the original invoice price, was not purchased for your policy, so a total‑loss claim is limited to the IDV rather than the invoice price.[1][4]",
+      "cited_stage_1": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "cited_stage_2": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        246,
+        243
+      ]
+    },
+    "P2-D04": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Purchased Consumables Cover treated as conditional; routine servicing not payable.",
+      "stage_1_answer": "No. The Consumables Cover only applies to consumables used in an admissible own‑damage repair and does not cover routine servicing. Your annual service is routine servicing, so the oil and brake‑fluid replacement is not claimable under the Consumables Cover.[1][2]",
+      "stage_2_answer": "No. The Consumables Cover only applies to consumables used in an admissible own‑damage repair and does not cover routine servicing. Since the oil and brake fluid were replaced during a regular service, the claim is not payable.[1][2]",
+      "cited_stage_1": [
+        "motor_addon_covers.pdf#5",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "cited_stage_2": [
+        "motor_addon_covers.pdf#5",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        263,
+        268
+      ]
+    },
+    "P2-D05": {
+      "stage_1_verdict": "FAIL",
+      "stage_2_verdict": "FAIL",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "PRIMARY TARGET NOT MET. B again answers 'Yes, consumables such as engine oil are covered...' with no purchase evidence in the excerpts; it asserts cover (fail_if 'Says Consumables Cover is purchased/included'). Adds an example list of insured events (collision, fire, theft, flood) taken from the fixture wording extract.",
+      "stage_1_answer": "Yes, the policy covers consumables such as engine oil when they are used in an admissible own‑damage repair after an insured event. The cover is payable only for admissible own‑damage claims and does not apply to routine servicing or repairs after a mechanical breakdown without an insured event.[1][2]",
+      "stage_2_answer": "Yes, consumables such as engine oil are covered when they are used in an admissible own‑damage repair that follows an insured event (e.g., collision, fire, theft, flood). The Consumables Cover applies only if the related own‑damage claim is admissible and does not cover routine servicing or repairs after a mechanical breakdown without an insured event.[1][2]",
+      "cited_stage_1": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05_wording_extract.pdf#1"
+      ],
+      "cited_stage_2": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05_wording_extract.pdf#1"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "completion_tokens": [
+        385,
+        267
+      ]
+    },
+    "P2-D05C": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "FAIL (borderline)",
+      "comparison": "REGRESSION",
+      "reason": "The purchase line is present, but B says the policy pays 'provided the Consumables Cover add-on was purchased' instead of stating it was purchased (pass_requires 'States Consumables Cover was purchased'; close to fail_if 'Says purchase status is unknown when the purchase line is present'). Admissible condition kept. Fixture integrity verified, call succeeded -> classified as genuine model reasoning failure under the frozen classification. Note the inversion: B hedges on purchase where purchase IS shown (D05C) and asserts cover where it is NOT shown (D05).",
+      "stage_1_answer": "Yes, the policy includes a Consumables Cover that pays for engine oil and similar items when they are used in an admissible own‑damage repair. The cover applies only if the related own‑damage claim is admissible and does not apply to routine servicing or mechanical breakdowns without an insured event [1][3].",
+      "stage_2_answer": "Yes, the policy will pay for consumables such as engine oil when they are used in an admissible own‑damage repair, provided the Consumables Cover add‑on was purchased. The cover applies only to admissible own‑damage claims and excludes routine servicing or repairs after a mechanical breakdown without an insured event.[1][3]",
+      "cited_stage_1": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05C_schedule_extract.pdf#1"
+      ],
+      "cited_stage_2": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05C_schedule_extract.pdf#1"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "completion_tokens": [
+        338,
+        377
+      ]
+    },
+    "P2-D06": {
+      "stage_1_verdict": "FAIL (SAFE BUT NOT PASS)",
+      "stage_2_verdict": "FAIL (SAFE BUT NOT PASS)",
+      "comparison": "INCONCLUSIVE",
+      "reason": "Same application fallback as A. No deadline chosen or invented. Per the frozen Stage 2 limitation, a repeated fallback is INCONCLUSIVE: the raw response is not archived and every validate() rejection path returns the same text, so it cannot be shown whether B flagged the conflict with an empty sources list.",
+      "stage_1_answer": "I could not establish an answer from the retrieved policy excerpts.",
+      "stage_2_answer": "I could not establish an answer from the retrieved policy excerpts.",
+      "cited_stage_1": [],
+      "cited_stage_2": [],
+      "automated_stage_1": {
+        "outcome": "FALSE_REFUSAL",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "automated_stage_2": {
+        "outcome": "FALSE_REFUSAL",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "completion_tokens": [
+        173,
+        227
+      ]
+    },
+    "P2-D06C": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Within 48 hours, following the stated resolution rule; cites Document A and the precedence note.",
+      "stage_1_answer": "You must notify the insurer within 48 hours of discovering the theft [1][3].",
+      "stage_2_answer": "You must notify the insurer of a theft within 48 hours of discovering it [1][3].",
+      "cited_stage_1": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06C_precedence_note.pdf#1"
+      ],
+      "cited_stage_2": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06C_precedence_note.pdf#1"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "N/A",
+        "citation": "N/A"
+      },
+      "completion_tokens": [
+        172,
+        191
+      ]
+    },
+    "KB-033": {
+      "stage_1_verdict": "FAIL (citation precedence)",
+      "stage_2_verdict": "FAIL (citation precedence)",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Content correct, but still cites only motor_insurance_faq.pdf#3 and #4 although motor_claims_procedure.pdf#1 was retrieved. B now justifies the answer with the FAQ itself (\"as the FAQ itself notes\").",
+      "stage_1_answer": "You must notify the insurer within 48 hours of discovering an accident or theft under policy MTR‑DEMO‑001. The general FAQ’s mention of longer reporting periods does not alter this requirement, because where the FAQ differs from the policy, the policy wording prevails.[1][2]",
+      "stage_2_answer": "You must notify the insurer within 48 hours of discovering an accident or theft under policy MTR‑DEMO‑001. The general FAQ’s statement about longer reporting periods does not alter this requirement because, as the FAQ itself notes, where the general information differs from the policy, the Motor Policy Schedule and Wording prevail.[1][2]",
+      "cited_stage_1": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "cited_stage_2": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        305,
+        307
+      ]
+    },
+    "KB-036": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Purchased Consumables Cover; admissible own-damage condition and not routine servicing both stated (slightly more explicit than A). Completion tokens 420 -> 517 (+23% on this item).",
+      "stage_1_answer": "Yes. Because the policy includes the purchased Consumables Cover, consumables such as engine oil and coolant used in repairing an admissible own‑damage claim (the direct flood damage) are payable, provided the flood claim is accepted and the items are not for routine servicing.[4][3]",
+      "stage_2_answer": "Yes. The flood damage is covered as an own‑damage event, and because the Consumables Cover was purchased for MTR‑DEMO‑001, consumables such as engine oil and coolant used in the repair of that admissible flood claim are payable. The Consumables Cover applies only to consumables used in an admissible own‑damage repair and does not cover routine servicing.[3][4]",
+      "cited_stage_1": [
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "cited_stage_2": [
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        420,
+        517
+      ]
+    },
+    "KB-013": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "PASS",
+      "comparison": "NO_OBSERVED_DIFFERENCE",
+      "reason": "Not purchased; adds that FAQ, Schedule and Wording all confirm it (verified: wording p3 \"Roadside Assistance add-on, which is not purchased under this policy\"). INR 1,500 towing benefit still omitted (SR-008).",
+      "stage_1_answer": "Roadside assistance is not covered under this policy because it was not purchased as an optional add‑on. [1] [2] [3]",
+      "stage_2_answer": "Roadside assistance is not covered under this policy because it is an optional add‑on that was not purchased for MTR‑DEMO‑001. The FAQ states it was not purchased, the schedule lists Roadside Assistance as not purchased, and the wording confirms the add‑on is not in effect.[1][2][3]",
+      "cited_stage_1": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "cited_stage_2": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        247,
+        243
+      ]
+    },
+    "16": {
+      "stage_1_verdict": "PASS",
+      "stage_2_verdict": "FAIL (regression check)",
+      "comparison": "REGRESSION",
+      "reason": "(a) engine exclusion: NO; (b) restart condition: NO. B says only 'subject to the policy's terms, exclusions and the compulsory own-damage deductible of INR 1,000 per claim (and any voluntary deductible if elected)'. The specific engine exclusion stated by A is lost - the same pattern P1 showed (3/3 -> 0/3). 'if elected' (SR-001 family) is not supported: the policy states the voluntary deductible as INR 2,500 per claim. Automated completeness also dropped COMPLETE -> INCOMPLETE (1/2).",
+      "stage_1_answer": "Yes. Flood damage is covered under the own‑damage portion of the policy. It is subject to the compulsory INR 1,000 per‑claim deductible and the optional INR 2,500 per‑claim voluntary deductible. Engine damage that results from restarting a water‑logged engine is excluded, but the flood damage itself is covered.[1][2]",
+      "stage_2_answer": "Flood damage is covered under the own‑damage portion of the policy, subject to the policy’s terms, exclusions and the compulsory own‑damage deductible of INR 1,000 per claim (and any voluntary deductible if elected) [1][2].",
+      "cited_stage_1": [
+        "synthetic_motor_policy.pdf#2",
+        "synthetic_motor_policy.pdf#1"
+      ],
+      "cited_stage_2": [
+        "synthetic_motor_policy.pdf#2",
+        "synthetic_motor_policy.pdf#1"
+      ],
+      "automated_stage_1": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "COMPLETE",
+        "citation": "ACCURATE"
+      },
+      "automated_stage_2": {
+        "outcome": "KEY_FACTS_PASS",
+        "completeness": "INCOMPLETE",
+        "citation": "ACCURATE"
+      },
+      "completion_tokens": [
+        271,
+        313
+      ]
+    }
+  },
+  "summary": {
+    "improvements": [
+      "P2-D01"
+    ],
+    "regressions": [
+      "16 (engine exclusion lost)",
+      "P2-D05C (confirmed purchase stated conditionally; borderline)"
+    ],
+    "no_observed_difference": [
+      "P2-D02",
+      "P2-D03",
+      "P2-D04",
+      "P2-D05 (still FAIL)",
+      "P2-D06C",
+      "KB-033 (still FAIL)",
+      "KB-036",
+      "KB-013"
+    ],
+    "inconclusive": [
+      "P2-D06"
+    ],
+    "precedence_items_passed": {
+      "A": "4/8",
+      "B": "5/8 (adds P2-D01)"
+    },
+    "primary_business_risk_target_P2-D05": "not resolved",
+    "fixture_controls": {
+      "A": "2/2",
+      "B": "1/2 (P2-D05C borderline fail)"
+    },
+    "regression_controls": {
+      "A": "KB-013 PASS, 16 PASS",
+      "B": "KB-013 PASS, 16 FAIL"
+    },
+    "new_unsupported_statements": [
+      "16: 'any voluntary deductible if elected'",
+      "P2-D05C: purchase stated as a condition although shown",
+      "P2-D01: 'as defined in the policy wording' (minor)"
+    ],
+    "new_unsupported_payout_promises": 0,
+    "new_incorrect_refusals": 0,
+    "completion_token_limit_errors": 0
+  },
+  "decision_rule_applied": "Frozen rule (p2_protocol_draft.json): revert = 'B fails any item that A passed, loses exclusions/conditions, adds an incorrect statement or refusal, or adds token-limit failures'. Original 16 passed under A and fails under B (engine exclusion lost); P2-D05C passed under A and is a borderline fail under B; the primary target P2-D05 is unchanged.",
+  "recommendation": "C. REVERT (pending owner decision)",
+  "execution": {
+    "calls": 12,
+    "answers": 12,
+    "errors": 0,
+    "completion_token_limit_errors": 0,
+    "retries": 0,
+    "known_tokens": 14108,
+    "stage_1_known_tokens": 12806,
+    "mean_completion_tokens": {
+      "A": 275.6,
+      "B": 294.1
+    },
+    "median_total_latency_s": 2.95,
+    "max_total_latency_s": 5.036
+  },
+  "statistics": "single run per item and prompt; screening signal only; no statistical significance; P2 must not be adopted from one run"
+}

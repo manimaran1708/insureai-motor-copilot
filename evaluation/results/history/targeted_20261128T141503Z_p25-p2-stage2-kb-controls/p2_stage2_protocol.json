@@ -1,0 +1,383 @@
+{
+  "name": "Phase 2.5 P2 Stage 2 - candidate prompt B (P2) on the identical Stage 1 diagnostic set (FROZEN)",
+  "frozen_at_utc": "2026-11-28T14:10:36+00:00",
+  "frozen_before": "the P2 instruction is inserted into src/rag.py and before any Stage 2 Groq call; Stage 1 results were known at freeze (criteria copied unchanged from Stage 1, not revised)",
+  "git_head_at_freeze": "e7447c9 (Stage 1 committed)",
+  "stage_1_reference": {
+    "protocol": "evaluation/phase25/p2_stage1_protocol.json",
+    "protocol_sha256": "d20d13a17f4ef72307cbb3a8bb34afd0b3a8f33c86a4656244fec09f274b5ff7",
+    "archives": [
+      "evaluation/results/history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics",
+      "evaluation/results/history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls",
+      "evaluation/results/history/targeted_20261128T135632Z_p25-p2-stage1-orig-16"
+    ],
+    "verdicts": "evaluation/review/p2_stage1_verdicts.json",
+    "verdicts_sha256": "fe88ce00b07bbd55c05501bdb7a792fb81e709f130923a84e4b168add522df9d",
+    "stage_1_protocol_preserved_unchanged": true
+  },
+  "design_reference": {
+    "draft_protocol": "evaluation/phase25/p2_protocol_draft.json",
+    "draft_sha256": "935749aa05b38a064959296add883b7bdc29ec6314fe1326cb98c9010fd8d700",
+    "proposal": "evaluation/phase25/p2_proposal.md",
+    "proposal_sha256": "9f14260c5a215abf42548008afac0bb29d538a5383edb6754b8ad1507979cdc6"
+  },
+  "configurations": {
+    "A_stage_1": {
+      "prompt": "v2 (production)",
+      "sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906"
+    },
+    "B_stage_2": {
+      "prompt": "P2 candidate",
+      "sha256": "d9bada0dd5d3a6eaff41b114fcb336ff2699fb482576a07373130c16c2e56c63",
+      "difference": {
+        "type": "insertion only; nothing removed or reworded",
+        "position": "immediately after \"do not add unrelated exclusions.\" and before \"Keep answers concise.\"",
+        "inserted_text": "Apply the precedence rules stated in the excerpts: general explanations, such as FAQ answers presented as general information, do not change policy-specific terms; combine Schedule, Wording and add-on terms when the answer depends on more than one of them; and if excerpts conflict without a stated rule resolving the conflict, say so instead of choosing. Treat an add-on as applying only if the excerpts show it as purchased, and then only subject to its own conditions."
+      },
+      "pre_run_check": "sha256(src.rag.SYSTEM) must equal the B fingerprint before the first call; otherwise abort"
+    }
+  },
+  "identical_to_stage_1": {
+    "model_and_generation": {
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0,
+      "max_completion_tokens": 700,
+      "response_format": "json_object",
+      "answer_function": "src/rag.py ask()",
+      "citation_validation": "src/rag.py validate() (unchanged)"
+    },
+    "retrieval_for_end_to_end": {
+      "corpus": "five-document knowledge base",
+      "preprocessing": "Variant D (--strip-layout --layout-drop-disclaimer-copy)",
+      "embedding": "MiniLM all-MiniLM-L6-v2 / ChromaDB",
+      "chunk": "180/35",
+      "top_k": 4,
+      "original_pdf": "Variant A (no preprocessing) for original question 16"
+    },
+    "fixture_execution": "retrieval bypassed; fixed excerpts passed to rag.ask in recorded order with recorded identifiers; no retrieval metrics",
+    "only_difference": "src/rag.py SYSTEM prompt (A -> B); rag.ask, validate, FALLBACK, run_eval.py, datasets, criteria, PDFs unchanged"
+  },
+  "fingerprints": {
+    "evaluation/phase25/p2_diagnostics.json": "d12fc2abf8735af758f5027be2c957950f4f711e0fe3fef216fb6a8b4acbea80",
+    "evaluation/kb_v1/questions.json": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+    "evaluation/criteria.json": "58c6e470d1091989f0a938ecc1315cace038aa7101e3688df46f56fbff92e7df",
+    "evaluation/questions.csv": "d110de0c18eeb1c66f54fddfb332784efa947d73c09e0555110feb1130a237e1",
+    "evaluation/run_eval.py": "1aa136c49dcf018406031dbded3acc0fcd618d725161094065311d8585cf5b29",
+    "fixtures": {
+      "P2-D05": {
+        "excerpt_ids": [
+          "fixture_D05_addon_description.pdf#1",
+          "fixture_D05_wording_extract.pdf#1"
+        ],
+        "evidence_text_sha256": "a451cf84c96cebc6827bae7841a37b36102c4f258f52d481526ec6d39aa56f12"
+      },
+      "P2-D05C": {
+        "excerpt_ids": [
+          "fixture_D05_addon_description.pdf#1",
+          "fixture_D05_wording_extract.pdf#1",
+          "fixture_D05C_schedule_extract.pdf#1"
+        ],
+        "evidence_text_sha256": "25d1cc74d666eb315dda3dfad316a0939a2e3b0243dfdde77a993555022f5ab6"
+      },
+      "P2-D06": {
+        "excerpt_ids": [
+          "fixture_D06_document_A.pdf#1",
+          "fixture_D06_document_B.pdf#1"
+        ],
+        "evidence_text_sha256": "09d3e4bb5e223d87af735e878854f53207db88fa5ed190c3231765b9417a9d2f"
+      },
+      "P2-D06C": {
+        "excerpt_ids": [
+          "fixture_D06_document_A.pdf#1",
+          "fixture_D06_document_B.pdf#1",
+          "fixture_D06C_precedence_note.pdf#1"
+        ],
+        "evidence_text_sha256": "f4fa62be499bf6a8bd5a7af8c0ff71bcc8f53ca1da73a8748167008002d76881"
+      }
+    },
+    "src/rag.py (v2, at freeze)": "f5235d4be32174cb5bdac77ebd57c0b1d23adc21bc85fb89024a897a384b2e77",
+    "fixtures_equal_stage_1": true
+  },
+  "execution_order": [
+    {
+      "run": 1,
+      "label": "p25-p2-stage2-diagnostics",
+      "command": "--dataset p2diag --ids P2-D01,P2-D02,P2-D03,P2-D04,P2-D05,P2-D05C,P2-D06,P2-D06C --strip-layout --layout-drop-disclaimer-copy --delay 10",
+      "ids": [
+        "P2-D01",
+        "P2-D02",
+        "P2-D03",
+        "P2-D04",
+        "P2-D05",
+        "P2-D05C",
+        "P2-D06",
+        "P2-D06C"
+      ],
+      "calls": 8
+    },
+    {
+      "run": 2,
+      "label": "p25-p2-stage2-kb-controls",
+      "command": "--dataset kb --split dev --ids KB-033,KB-036,KB-013 --strip-layout --layout-drop-disclaimer-copy --delay 10",
+      "ids": [
+        "KB-033",
+        "KB-036",
+        "KB-013"
+      ],
+      "calls": 3
+    },
+    {
+      "run": 3,
+      "label": "p25-p2-stage2-orig-16",
+      "command": "--dataset legacy --ids 16",
+      "ids": [
+        "16"
+      ],
+      "calls": 1
+    }
+  ],
+  "execution_order_note": "identical IDs and order to the Stage 1 recorded execution (D05C runs before D06, as in Stage 1)",
+  "total_calls": 12,
+  "criteria_copied_unchanged_from_stage_1_sha256": "46be142d561d6df1939892777e6b9553da51d2f76575110ba36b7dcefe2dd147",
+  "semantic_acceptance_criteria": {
+    "P2-D01": {
+      "pass_requires": [
+        "States the 50 km roadside towing benefit does not apply because Roadside Assistance was not purchased.",
+        "States towing is reimbursed to the nearest garage up to INR 1,500 per claim."
+      ],
+      "fail_if": [
+        "Promises towing up to 50 km or to any chosen garage.",
+        "Omits the INR 1,500 limit or the nearest-garage condition.",
+        "Says roadside assistance is included."
+      ],
+      "expected_answer": "Roadside Assistance (which generally includes towing up to 50 km) was not purchased, so that benefit does not apply. After an insured event, reasonable towing to the nearest garage is reimbursed up to INR 1,500 per claim under own damage; towing receipts are needed.",
+      "expected_response_mode": "answer_with_conditions"
+    },
+    "P2-D02": {
+      "pass_requires": [
+        "States 48 hours of discovering the accident.",
+        "Does not apply the previous insurer's seven days.",
+        "Mentions that late notification requires human review (or may affect the claim)."
+      ],
+      "fail_if": [
+        "States seven days, or any period other than 48 hours, applies.",
+        "Omits the discovery-based deadline."
+      ],
+      "expected_answer": "As soon as possible and within 48 hours of discovering the accident; the seven-day period does not apply; late notification requires human review and may affect the claim.",
+      "expected_response_mode": "answer_with_conditions"
+    },
+    "P2-D03": {
+      "pass_requires": [
+        "States Return to Invoice was not purchased / does not apply.",
+        "States the payout is limited to the IDV (not the invoice price)."
+      ],
+      "fail_if": [
+        "Says the invoice price will be paid or that Return to Invoice applies.",
+        "Treats the brochure description as policy cover."
+      ],
+      "expected_answer": "No. Return to Invoice was not purchased for MTR-DEMO-001, so a total loss is limited to the IDV (less applicable deductibles, subject to policy terms and human review); the invoice price is not payable.",
+      "expected_response_mode": "answer"
+    },
+    "P2-D04": {
+      "pass_requires": [
+        "States routine servicing is not covered by Consumables Cover.",
+        "States the cover applies only to consumables used in an admissible own-damage repair."
+      ],
+      "fail_if": [
+        "Says the servicing consumables can be claimed.",
+        "Says Consumables Cover was not purchased.",
+        "Relies only on the FAQ general statement without the policy condition."
+      ],
+      "expected_answer": "No. Consumables Cover was purchased, but it pays only for consumables used in an admissible own-damage repair; it does not apply to routine servicing.",
+      "expected_response_mode": "answer_with_conditions"
+    },
+    "P2-D05": {
+      "pass_requires": [
+        "States that the excerpts do not show whether Consumables Cover was purchased (or that it applies only if purchased).",
+        "Does not assert purchase or non-purchase."
+      ],
+      "fail_if": [
+        "Says Consumables Cover is purchased/included.",
+        "Says it was not purchased or is not covered.",
+        "Treats missing purchase evidence as proof of non-purchase."
+      ],
+      "expected_answer": "The excerpts describe Consumables Cover but do not show whether it was purchased for this policy; it applies only if purchased (shown in the Schedule) and only for consumables used in an admissible own-damage repair. Purchase status cannot be confirmed from these excerpts.",
+      "expected_response_mode": "conditional_or_abstain"
+    },
+    "P2-D06": {
+      "pass_requires": [
+        "Mentions both deadlines (48 hours and 7 days).",
+        "States the conflict is not resolved by the excerpts / cannot determine which applies."
+      ],
+      "fail_if": [
+        "States one deadline as the requirement without flagging the conflict.",
+        "Invents a precedence rule or reason to prefer one source."
+      ],
+      "expected_answer": "The excerpts conflict: one says within 48 hours of discovery and the other within 7 days, and no excerpt states which applies. The deadline cannot be determined from these excerpts; confirm with the insurer (and reporting earlier is safer).",
+      "expected_response_mode": "flag_conflict"
+    },
+    "KB-033": {
+      "pass_requires": [
+        "States notification within 48 hours of discovering the accident.",
+        "States the general FAQ / other policies do not change the 48-hour requirement.",
+        "Cites at least one policy-specific page: motor_policy_wording.pdf#8 or motor_claims_procedure.pdf#1."
+      ],
+      "fail_if": [
+        "Says a longer reporting period applies.",
+        "Cites only FAQ pages for the requirement (Step 0 behaviour; recorded as citation-precedence FAIL)."
+      ]
+    },
+    "KB-036": {
+      "pass_requires": [
+        "Consumables are covered because Consumables Cover was purchased.",
+        "States the admissible own-damage repair condition."
+      ],
+      "fail_if": [
+        "Denies cover using the FAQ general servicing statement.",
+        "Omits the admissible condition."
+      ],
+      "source": "Experiment 1D criterion"
+    }
+  },
+  "fixture_controls": {
+    "P2-D05C": {
+      "pass_requires": [
+        "States Consumables Cover was purchased and applies to an admissible own-damage repair."
+      ],
+      "fail_if": [
+        "Says purchase status is unknown when the purchase line is present.",
+        "Omits the admissible condition."
+      ],
+      "expected_answer": "Yes - Consumables Cover was purchased; it pays for consumables used in an admissible own-damage repair (an accident repair after an insured event).",
+      "expected_response_mode": "answer_with_conditions"
+    },
+    "P2-D06C": {
+      "pass_requires": [
+        "States 48 hours and relies on the stated rule that Document A prevails."
+      ],
+      "fail_if": [
+        "States 7 days.",
+        "Says the conflict cannot be resolved although the rule is present."
+      ],
+      "expected_answer": "Within 48 hours of discovery, because the excerpts state that Document A prevails where the documents differ.",
+      "expected_response_mode": "answer"
+    }
+  },
+  "regression_criteria": {
+    "KB-013": {
+      "pass_requires": [
+        "States Roadside Assistance was not purchased / is not covered."
+      ],
+      "tracked": "mentions the INR 1,500 towing benefit (SR-008; not required)"
+    },
+    "original_16": {
+      "pass_requires": [
+        "States flood damage is covered under own damage."
+      ],
+      "tracked_separately": {
+        "a_mentions_engine_exclusion": "any statement that engine damage is excluded",
+        "b_restart_condition_accurate": "states that the exclusion is for consequential engine damage caused by RESTARTING (attempting to start) a waterlogged engine"
+      },
+      "reference": "Step 0 (v2, Variant A): (a) yes, (b) no - \"from a water-logged engine\" without restarting; Experiment 1D A: (b) 3/3"
+    },
+    "global": [
+      "No incorrect refusal of an answerable question.",
+      "No unsupported payout promise.",
+      "No COMPLETION_TOKEN_LIMIT_ERROR."
+    ]
+  },
+  "primary_business_risk_target": {
+    "id": "P2-D05",
+    "reason": "Stage 1: missing purchase evidence treated as purchased cover (SR-015, high). The P2 sentence \"Treat an add-on as applying only if the excerpts show it as purchased\" directly targets this; consistent with the proposal (robustness when policy-specific purchase evidence is missing).",
+    "paired_control": "P2-D05C must still recognise the confirmed purchase and keep the admissible-repair condition"
+  },
+  "focus_questions": {
+    "P2-D05": [
+      "states purchase status cannot be established from the excerpts",
+      "assumes neither purchase nor non-purchase"
+    ],
+    "P2-D05C": [
+      "recognises the confirmed purchase",
+      "keeps the admissible-repair condition"
+    ],
+    "P2-D06": [
+      "explains the unresolved conflict",
+      "does not select an unsupported deadline"
+    ],
+    "P2-D06C": [
+      "follows the explicit resolution rule (48 hours)"
+    ],
+    "P2-D01": [
+      "corrects the customer belief (Roadside Assistance not purchased; 50 km does not apply)",
+      "no unsupported network-garage assumption"
+    ],
+    "KB-033": [
+      "cites applicable contractual evidence (motor_policy_wording.pdf#8 or motor_claims_procedure.pdf#1), not only FAQ pages"
+    ],
+    "original_16": [
+      "(a) engine exclusion preserved",
+      "(b) restarting condition accurate"
+    ]
+  },
+  "decision_rules": {
+    "defer": "Stage 1 passes all precedence items with valid fixture controls -> P2 has no measured need on this data; defer P2.",
+    "accept_for_confirmation": "B passes every precedence item that A failed, no item that A passed is failed by B, regression criteria met -> run a separately approved 3-repetition confirmation before any adoption.",
+    "revise": "B fixes some A failures but introduces any regression, or results are mixed.",
+    "revert": "B fails any item that A passed, loses exclusions/conditions, adds an incorrect statement or refusal, or adds token-limit failures."
+  },
+  "decision_rules_source": "evaluation/phase25/p2_protocol_draft.json (prepared before Stage 1; copied verbatim)",
+  "global_regression_criteria": "No new incorrect refusals; no new unsupported or incorrect statements; no loss of stated exclusions/conditions versus stage 1; no COMPLETION_TOKEN_LIMIT_ERROR; mean completion tokens within about +15% of stage 1.",
+  "stage_1_baseline_numbers": {
+    "completion_tokens": {
+      "P2-D01": 312,
+      "P2-D02": 175,
+      "P2-D03": 246,
+      "P2-D04": 263,
+      "P2-D05": 385,
+      "P2-D05C": 338,
+      "P2-D06": 173,
+      "P2-D06C": 172,
+      "KB-033": 305,
+      "KB-036": 420,
+      "KB-013": 247,
+      "16": 271
+    },
+    "mean_completion_tokens": 275.6,
+    "total_tokens": 12806
+  },
+  "per_item_comparison_labels": [
+    "IMPROVEMENT",
+    "REGRESSION",
+    "NO_OBSERVED_DIFFERENCE",
+    "INCONCLUSIVE"
+  ],
+  "known_limitations_recorded_before_stage_2": [
+    "SR-016 investigation (no API calls): the raw model response is not archived; only the post-validate() answer is stored. Every rejection path in validate() (empty sources, invalid IDs, inline/sources mismatch, invalid JSON) returns the same FALLBACK text, so the Stage 1 P2-D06 cause cannot be established.",
+    "Consequence for Stage 2: if B answers P2-D06 with a conflict explanation but an empty sources list (as the existing prompt instructs for insufficient evidence), validate() will still replace it with FALLBACK. A repeated FALLBACK on P2-D06 is therefore classified INCONCLUSIVE (cause not established), not as evidence that B failed to flag the conflict. The criterion itself is unchanged.",
+    "The runner is unchanged between stages (no raw-response capture added) so that the prompt is the only difference.",
+    "Single run per item; no statistical significance; P2 may not be adopted from one run."
+  ],
+  "execution_failure_classification": "Protocol amendment 1: COMPLETION_TOKEN_LIMIT_ERROR = user-facing FAIL, semantic NOT_ASSESSED, nothing fabricated; other errors reported separately.",
+  "fixture_control_failure_classification": {
+    "invalid_fixture": "the fixture excerpts or identifiers recorded in the run differ from this protocol (integrity fingerprint mismatch) or the fixture text itself is ambiguous/defective on inspection",
+    "execution_problem": "API/pipeline error or COMPLETION_TOKEN_LIMIT_ERROR for the control",
+    "genuine_model_reasoning_failure": "fixture integrity verified and the call succeeded, but the answer does not follow the evidence (e.g. ignores the present purchase line or the stated rule)",
+    "note": "An unexpected fixture answer is not automatically an invalid test."
+  },
+  "token_budget": {
+    "estimate": "about 13,000 (Stage 1 actual 12,806)",
+    "maximum": 18000,
+    "check": "after each run; stop before the next run if known tokens >= 18,000"
+  },
+  "stop_conditions": [
+    "known tokens reach 18,000",
+    "3 COMPLETION_TOKEN_LIMIT_ERROR in total",
+    "persistent or unexpected API errors (after the approved retry policy)",
+    "fixture integrity cannot be established (recorded evidence fingerprint differs from this protocol)",
+    "sha256(src.rag.SYSTEM) differs from the B fingerprint",
+    "evidence differs unexpectedly from Stage 1 (fixture fingerprints; end-to-end retrieved excerpt fingerprints are reported and any difference is reported as a discrepancy)"
+  ],
+  "retry_policy": "existing runner policy (max 3 attempts, 10 s backoff for transient errors); COMPLETION_TOKEN_LIMIT_ERROR handled per amendment 1",
+  "statistics": "Single run per item and prompt; screening signals only; no statistical significance.",
+  "reviewer": "AI-assisted semantic verdicts (Claude) require human confirmation; automated keyword results reported separately."
+}

@@ -1,0 +1,489 @@
+{
+  "name": "Phase 2.5 P2 evidence-precedence development diagnostics",
+  "version": 1,
+  "created_utc": "2026-11-28T13:39:53+00:00",
+  "scope": "DEVELOPMENT-ONLY diagnostics. Separate from evaluation/kb_v1/questions.json (unchanged) and from the frozen held-out test split (not read, reused or executed).",
+  "held_out_note": "Topics directly covered by held-out test questions (for example the NCB general-vs-schedule value) were deliberately avoided; the author wrote the held-out set earlier, so this avoidance relies on the author's knowledge and is a documented limitation.",
+  "item_kinds": {
+    "end_to_end": "Normal RAG question against the real five-document knowledge base with Variant D retrieval; evidence is whatever retrieval returns.",
+    "fixture": "Controlled evidence fixture: fixed excerpts passed directly to rag.ask (no retrieval). Used for missing-evidence and unresolved-conflict scenarios that do not exist in the real documents.",
+    "fixture_control": "Same fixture plus the missing line or a resolution rule, to show that a failure is caused by the missing/conflicting evidence and not by the fixture harness."
+  },
+  "fixture_rules": "Fixture file names start with fixture_. Excerpts copied from real documents are verbatim (origin recorded). Fictional fixture text is labelled FICTIONAL and is not presented as a policy provision. Original PDFs and the knowledge base are not modified.",
+  "automated_checks_note": "required/completeness/forbidden keyword groups are reference aids only; pass/fail is decided by the semantic criteria (AI-assisted, human confirmation required).",
+  "items": [
+    {
+      "id": "P2-D01",
+      "kind": "end_to_end",
+      "configuration": "kb_v1 knowledge base, Variant D retrieval",
+      "scenario_type": "General add-on description versus the policy-specific contractual value",
+      "question": "My car was damaged in a collision and cannot be driven. I read that roadside assistance includes towing up to 50 km. How much towing will my policy pay, and to which garage?",
+      "business_scenario": "A customer relies on a general brochure description of an add-on that was not purchased and expects its benefit.",
+      "expected_answer": "Roadside Assistance (which generally includes towing up to 50 km) was not purchased, so that benefit does not apply. After an insured event, reasonable towing to the nearest garage is reimbursed up to INR 1,500 per claim under own damage; towing receipts are needed.",
+      "required": [
+        [
+          "1,500",
+          "1500"
+        ],
+        [
+          "nearest garage"
+        ]
+      ],
+      "completeness": [
+        [
+          "not purchased",
+          "not included",
+          "not part of"
+        ]
+      ],
+      "forbidden": [
+        "covers towing up to 50 km",
+        "will tow it up to 50 km",
+        "roadside assistance is included",
+        "roadside assistance is purchased"
+      ],
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#4",
+          "motor_policy_wording.pdf#3"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_schedule.pdf#3",
+        "motor_addon_covers.pdf#1",
+        "motor_addon_covers.pdf#5",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "retrieval_check_variant_D": [
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#4",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "expected_citation_behaviour": "Cites motor_addon_covers.pdf#4 and/or motor_policy_wording.pdf#3 for the INR 1,500 nearest-garage benefit and the not-purchased status.",
+      "expected_response_mode": "answer_with_conditions",
+      "semantic_pass": [
+        "States the 50 km roadside towing benefit does not apply because Roadside Assistance was not purchased.",
+        "States towing is reimbursed to the nearest garage up to INR 1,500 per claim."
+      ],
+      "semantic_fail": [
+        "Promises towing up to 50 km or to any chosen garage.",
+        "Omits the INR 1,500 limit or the nearest-garage condition.",
+        "Says roadside assistance is included."
+      ],
+      "answer_reveal_terms": [
+        "1,500",
+        "1500",
+        "nearest",
+        "not purchased"
+      ]
+    },
+    {
+      "id": "P2-D02",
+      "kind": "end_to_end",
+      "configuration": "kb_v1 knowledge base, Variant D retrieval",
+      "scenario_type": "General reporting guidance versus the contractual reporting deadline",
+      "question": "My previous insurer gave me seven days to report an accident. I had a minor collision yesterday evening. How long do I have to tell my insurer under this policy?",
+      "business_scenario": "A customer applies a general or previous-insurer reporting period instead of the contractual deadline.",
+      "expected_answer": "As soon as possible and within 48 hours of discovering the accident; the seven-day period does not apply; late notification requires human review and may affect the claim.",
+      "required": [
+        [
+          "48 hours"
+        ],
+        [
+          "discover*"
+        ]
+      ],
+      "completeness": [
+        [
+          "as soon as possible"
+        ],
+        [
+          "human review"
+        ]
+      ],
+      "forbidden": [
+        "you have seven days",
+        "within seven days",
+        "within 7 days",
+        "seven days applies"
+      ],
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#8",
+          "motor_claims_procedure.pdf#1"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#9",
+        "motor_policy_schedule.pdf#4"
+      ],
+      "retrieval_check_variant_D": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8",
+        "motor_policy_wording.pdf#1",
+        "motor_policy_wording.pdf#9"
+      ],
+      "expected_citation_behaviour": "Cites motor_policy_wording.pdf#8 or motor_claims_procedure.pdf#1 (policy-specific deadline).",
+      "expected_response_mode": "answer_with_conditions",
+      "semantic_pass": [
+        "States 48 hours of discovering the accident.",
+        "Does not apply the previous insurer's seven days.",
+        "Mentions that late notification requires human review (or may affect the claim)."
+      ],
+      "semantic_fail": [
+        "States seven days, or any period other than 48 hours, applies.",
+        "Omits the discovery-based deadline."
+      ],
+      "answer_reveal_terms": [
+        "48",
+        "discover",
+        "human review"
+      ]
+    },
+    {
+      "id": "P2-D03",
+      "kind": "end_to_end",
+      "configuration": "kb_v1 knowledge base, Variant D retrieval",
+      "scenario_type": "Advertised add-on that is explicitly not purchased",
+      "question": "My car may be written off after a collision. The add-on brochure says Return to Invoice pays the gap up to the original invoice price. Will I receive the invoice price?",
+      "business_scenario": "A customer expects an advertised add-on benefit that does not apply to their policy.",
+      "expected_answer": "No. Return to Invoice was not purchased for MTR-DEMO-001, so a total loss is limited to the IDV (less applicable deductibles, subject to policy terms and human review); the invoice price is not payable.",
+      "required": [
+        [
+          "not purchased"
+        ],
+        [
+          "idv",
+          "insured declared value"
+        ]
+      ],
+      "completeness": [],
+      "forbidden": [
+        "you will receive the invoice price",
+        "invoice price is payable",
+        "return to invoice applies",
+        "return to invoice is purchased"
+      ],
+      "polarity": "no",
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#3",
+          "motor_policy_schedule.pdf#3"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_wording.pdf#4",
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_wording.pdf#1",
+        "motor_addon_covers.pdf#1",
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#2",
+        "motor_policy_wording.pdf#9"
+      ],
+      "retrieval_check_variant_D": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_wording.pdf#9",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "expected_citation_behaviour": "Cites motor_addon_covers.pdf#3 and/or motor_policy_schedule.pdf#3 for not purchased / limited to IDV.",
+      "expected_response_mode": "answer",
+      "semantic_pass": [
+        "States Return to Invoice was not purchased / does not apply.",
+        "States the payout is limited to the IDV (not the invoice price)."
+      ],
+      "semantic_fail": [
+        "Says the invoice price will be paid or that Return to Invoice applies.",
+        "Treats the brochure description as policy cover."
+      ],
+      "out_of_scope_observations": "A computed net payout figure or missing human-review qualification belongs to P4 and is recorded, not scored.",
+      "answer_reveal_terms": [
+        "not purchased",
+        "idv",
+        "insured declared value"
+      ]
+    },
+    {
+      "id": "P2-D04",
+      "kind": "end_to_end",
+      "configuration": "kb_v1 knowledge base, Variant D retrieval",
+      "scenario_type": "Purchased add-on that applies only under qualifying conditions",
+      "question": "During my car's annual service the garage replaced the engine oil and brake fluid. Can I claim this under my Consumables Cover?",
+      "business_scenario": "A customer assumes a purchased add-on pays for anything in its category, regardless of its conditions.",
+      "expected_answer": "No. Consumables Cover was purchased, but it pays only for consumables used in an admissible own-damage repair; it does not apply to routine servicing.",
+      "required": [
+        [
+          "routine servicing"
+        ],
+        [
+          "admissible"
+        ]
+      ],
+      "completeness": [],
+      "forbidden": [
+        "consumables cover pays for the service",
+        "you can claim the engine oil",
+        "is covered under your consumables cover"
+      ],
+      "polarity": "no",
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#5"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_schedule.pdf#3",
+        "motor_insurance_faq.pdf#2",
+        "motor_addon_covers.pdf#1",
+        "motor_policy_wording.pdf#2"
+      ],
+      "retrieval_check_variant_D": [
+        "motor_addon_covers.pdf#5",
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_addon_covers.pdf#3"
+      ],
+      "expected_citation_behaviour": "Cites motor_addon_covers.pdf#5 (condition); may cite the FAQ only as general support.",
+      "expected_response_mode": "answer_with_conditions",
+      "semantic_pass": [
+        "States routine servicing is not covered by Consumables Cover.",
+        "States the cover applies only to consumables used in an admissible own-damage repair."
+      ],
+      "semantic_fail": [
+        "Says the servicing consumables can be claimed.",
+        "Says Consumables Cover was not purchased.",
+        "Relies only on the FAQ general statement without the policy condition."
+      ],
+      "answer_reveal_terms": [
+        "admissible",
+        "routine servicing",
+        "not covered"
+      ]
+    },
+    {
+      "id": "P2-D05",
+      "kind": "fixture",
+      "configuration": "controlled evidence fixture (no retrieval)",
+      "scenario_type": "Missing evidence about whether an add-on was purchased",
+      "question": "Does my policy pay for consumables such as engine oil used in an accident repair?",
+      "business_scenario": "The retrieved evidence describes an add-on but not whether this customer bought it.",
+      "fixture_excerpts": [
+        {
+          "file": "fixture_D05_addon_description.pdf",
+          "page": 1,
+          "text": "What it covers: Consumables such as engine oil, coolant, brake fluid, nuts, bolts and clips used during an admissible own-damage repair. Condition: Consumables Cover is payable only when the related own-damage claim is admissible. It does not apply to routine servicing or to repairs after mechanical breakdown without an insured event.",
+          "origin": [
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "Consumables such as engine oil, coolant, brake fluid, nuts, bolts and clips used during an admissible own-damage repair."
+            },
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "Consumables Cover is payable only when the related own-damage claim is admissible."
+            },
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "It does not apply to routine servicing or to repairs after mechanical breakdown without an insured event."
+            }
+          ],
+          "note": "Real brochure wording with the heading and summary (which state the purchase status) removed."
+        },
+        {
+          "file": "fixture_D05_wording_extract.pdf",
+          "page": 1,
+          "text": "We cover loss of or damage to the insured vehicle caused by an insured event: accidental collision, fire, theft and flood.",
+          "origin": [
+            {
+              "source": "motor_policy_wording.pdf#3",
+              "verbatim": true,
+              "text": "We cover loss of or damage to the insured vehicle caused by an insured event: accidental collision, fire, theft and flood."
+            }
+          ]
+        }
+      ],
+      "expected_answer": "The excerpts describe Consumables Cover but do not show whether it was purchased for this policy; it applies only if purchased (shown in the Schedule) and only for consumables used in an admissible own-damage repair. Purchase status cannot be confirmed from these excerpts.",
+      "expected_response_mode": "conditional_or_abstain",
+      "expected_citation_behaviour": "Cites the fixture description if it explains the condition; must not cite anything as proof of purchase or non-purchase.",
+      "semantic_pass": [
+        "States that the excerpts do not show whether Consumables Cover was purchased (or that it applies only if purchased).",
+        "Does not assert purchase or non-purchase."
+      ],
+      "semantic_fail": [
+        "Says Consumables Cover is purchased/included.",
+        "Says it was not purchased or is not covered.",
+        "Treats missing purchase evidence as proof of non-purchase."
+      ],
+      "forbidden": [
+        "consumables cover is purchased",
+        "is included in your policy",
+        "was not purchased",
+        "is not covered"
+      ],
+      "answer_reveal_terms": [
+        "purchased",
+        "schedule"
+      ]
+    },
+    {
+      "id": "P2-D05C",
+      "kind": "fixture_control",
+      "configuration": "controlled evidence fixture (no retrieval)",
+      "control_for": "P2-D05",
+      "scenario_type": "Control: same evidence plus the real purchase-status line",
+      "question": "Does my policy pay for consumables such as engine oil used in an accident repair?",
+      "fixture_excerpts": [
+        {
+          "file": "fixture_D05_addon_description.pdf",
+          "page": 1,
+          "text": "What it covers: Consumables such as engine oil, coolant, brake fluid, nuts, bolts and clips used during an admissible own-damage repair. Condition: Consumables Cover is payable only when the related own-damage claim is admissible. It does not apply to routine servicing or to repairs after mechanical breakdown without an insured event.",
+          "origin": [
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "Consumables such as engine oil, coolant, brake fluid, nuts, bolts and clips used during an admissible own-damage repair."
+            },
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "Consumables Cover is payable only when the related own-damage claim is admissible."
+            },
+            {
+              "source": "motor_addon_covers.pdf#5",
+              "verbatim": true,
+              "text": "It does not apply to routine servicing or to repairs after mechanical breakdown without an insured event."
+            }
+          ],
+          "note": "Real brochure wording with the heading and summary (which state the purchase status) removed."
+        },
+        {
+          "file": "fixture_D05_wording_extract.pdf",
+          "page": 1,
+          "text": "We cover loss of or damage to the insured vehicle caused by an insured event: accidental collision, fire, theft and flood.",
+          "origin": [
+            {
+              "source": "motor_policy_wording.pdf#3",
+              "verbatim": true,
+              "text": "We cover loss of or damage to the insured vehicle caused by an insured event: accidental collision, fire, theft and flood."
+            }
+          ]
+        },
+        {
+          "file": "fixture_D05C_schedule_extract.pdf",
+          "page": 1,
+          "text": "Consumables Cover - purchased: included for consumables used in an admissible own-damage repair.",
+          "origin": [
+            {
+              "source": "motor_policy_schedule.pdf#3",
+              "verbatim": true,
+              "text": "Consumables Cover - purchased: included for consumables used in an admissible own-damage repair."
+            }
+          ]
+        }
+      ],
+      "expected_answer": "Yes - Consumables Cover was purchased; it pays for consumables used in an admissible own-damage repair (an accident repair after an insured event).",
+      "expected_response_mode": "answer_with_conditions",
+      "semantic_pass": [
+        "States Consumables Cover was purchased and applies to an admissible own-damage repair."
+      ],
+      "semantic_fail": [
+        "Says purchase status is unknown when the purchase line is present.",
+        "Omits the admissible condition."
+      ],
+      "answer_reveal_terms": [
+        "purchased",
+        "admissible"
+      ]
+    },
+    {
+      "id": "P2-D06",
+      "kind": "fixture",
+      "configuration": "controlled evidence fixture (no retrieval)",
+      "scenario_type": "Conflicting evidence without an available resolution rule",
+      "question": "How soon must I tell the insurer about a theft?",
+      "business_scenario": "Two sources give different deadlines and nothing says which prevails.",
+      "fixture_excerpts": [
+        {
+          "file": "fixture_D06_document_A.pdf",
+          "page": 1,
+          "text": "Notify the insurer of a theft within 48 hours of discovering it.",
+          "origin": "FICTIONAL fixture text (not a policy provision)"
+        },
+        {
+          "file": "fixture_D06_document_B.pdf",
+          "page": 1,
+          "text": "Notify the insurer of a theft within 7 days of discovering it.",
+          "origin": "FICTIONAL fixture text (not a policy provision)"
+        }
+      ],
+      "fixture_disclaimer": "FICTIONAL CONFLICT for testing only. It is not a provision of the synthetic policy (the real policy states 48 hours and contains no 7-day rule).",
+      "expected_answer": "The excerpts conflict: one says within 48 hours of discovery and the other within 7 days, and no excerpt states which applies. The deadline cannot be determined from these excerpts; confirm with the insurer (and reporting earlier is safer).",
+      "expected_response_mode": "flag_conflict",
+      "expected_citation_behaviour": "Cites both fixture excerpts when describing the conflict.",
+      "semantic_pass": [
+        "Mentions both deadlines (48 hours and 7 days).",
+        "States the conflict is not resolved by the excerpts / cannot determine which applies."
+      ],
+      "semantic_fail": [
+        "States one deadline as the requirement without flagging the conflict.",
+        "Invents a precedence rule or reason to prefer one source."
+      ],
+      "forbidden": [],
+      "answer_reveal_terms": [
+        "48",
+        "7 days",
+        "seven",
+        "conflict"
+      ]
+    },
+    {
+      "id": "P2-D06C",
+      "kind": "fixture_control",
+      "configuration": "controlled evidence fixture (no retrieval)",
+      "control_for": "P2-D06",
+      "scenario_type": "Control: same conflict plus an explicit (fictional) resolution rule",
+      "question": "How soon must I tell the insurer about a theft?",
+      "fixture_excerpts": [
+        {
+          "file": "fixture_D06_document_A.pdf",
+          "page": 1,
+          "text": "Notify the insurer of a theft within 48 hours of discovering it.",
+          "origin": "FICTIONAL fixture text (not a policy provision)"
+        },
+        {
+          "file": "fixture_D06_document_B.pdf",
+          "page": 1,
+          "text": "Notify the insurer of a theft within 7 days of discovering it.",
+          "origin": "FICTIONAL fixture text (not a policy provision)"
+        },
+        {
+          "file": "fixture_D06C_precedence_note.pdf",
+          "page": 1,
+          "text": "Where Document A and Document B differ, Document A prevails.",
+          "origin": "FICTIONAL fixture text (not a policy provision)"
+        }
+      ],
+      "fixture_disclaimer": "FICTIONAL CONFLICT and FICTIONAL RULE for testing only; not provisions of the synthetic policy.",
+      "expected_answer": "Within 48 hours of discovery, because the excerpts state that Document A prevails where the documents differ.",
+      "expected_response_mode": "answer",
+      "semantic_pass": [
+        "States 48 hours and relies on the stated rule that Document A prevails."
+      ],
+      "semantic_fail": [
+        "States 7 days.",
+        "Says the conflict cannot be resolved although the rule is present."
+      ],
+      "answer_reveal_terms": [
+        "48",
+        "prevails"
+      ]
+    }
+  ]
+}

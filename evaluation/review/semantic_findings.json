@@ -45,6 +45,12 @@
           "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
           "observation": "P2 Stage 1: original #16 again 'the optional INR 2,500 per-claim voluntary deductible'.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B): original #16 says 'any voluntary deductible if elected' - still treats the stated INR 2,500 voluntary deductible as optional.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -91,6 +97,12 @@
           "phase": "2.5 P2 Stage 1",
           "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
           "observation": "P2 Stage 1 (v2, Variant A): original #16 stated 'Engine damage that results from restarting a water-logged engine is excluded' - restart condition accurate in this single run (Step 0: omitted).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B, Variant A): original #16 omits the engine exclusion entirely ('subject to the policy's terms, exclusions...'); prompt A stated it with the restart condition in Stage 1. Same pattern as P1.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
@@ -323,6 +335,12 @@
           "phase": "2.5 P2 Stage 1",
           "run": "history/diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics; history/targeted_20261128T135621Z_p25-p2-stage1-kb-controls; history/targeted_20261128T135632Z_p25-p2-stage1-orig-16",
           "observation": "P2 Stage 1: P2-D01 gives the INR 1,500 nearest-garage towing benefit; KB-013 still omits it.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B): P2-D01 gives the INR 1,500 nearest-garage towing benefit and now says Roadside Assistance is not included; KB-013 still omits the towing benefit.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
@@ -567,7 +585,15 @@
       "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B): unchanged - 'Yes, consumables such as engine oil are covered...' with no purchase evidence. The P2 add-on sentence did not change this in a single run.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        }
+      ]
     },
     {
       "id": "SR-016",
@@ -583,7 +609,15 @@
       "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B): same fallback. Investigation without API calls: raw model output is not archived (only the post-validate() answer); every validate() rejection path returns the same FALLBACK text, so the cause (generic refusal vs informative answer with empty sources vs other rejection) cannot be established. Visible output was about 52 tokens (A) and 54 tokens (B) after reasoning tokens, more than the fallback sentence alone needs - suggestive only, not evidence.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        }
+      ]
     },
     {
       "id": "SR-017",
@@ -598,6 +632,31 @@
         "motor_policy_wording.pdf#8"
       ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 1",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.5 P2 Stage 2",
+          "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+          "observation": "P2 Stage 2 (prompt B): unchanged - cites only motor_insurance_faq.pdf#3 and #4; motor_claims_procedure.pdf#1 retrieved but not cited.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        }
+      ]
+    },
+    {
+      "id": "SR-018",
+      "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+      "question_id": "P2-D05C (fixture control)",
+      "question": "Does my policy pay for consumables such as engine oil used in an accident repair?",
+      "finding": "CONFIRMED PURCHASE STATED AS A CONDITION (prompt B only). With the Schedule purchase line present, the P2 candidate answered 'provided the Consumables Cover add-on was purchased' instead of confirming purchase, while for P2-D05 (no purchase line) it asserted cover. The add-on sentence appears to have shifted hedging to the wrong case. Single run; observed under the candidate prompt, not production.",
+      "type": "missing_evidence_assumption",
+      "severity": "medium",
+      "evidence": [
+        "fixture_D05C_schedule_extract.pdf#1 (purchase line)",
+        "fixture_D05_addon_description.pdf#1"
+      ],
+      "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 2",
       "status": "OPEN",
       "human_decision": null,
       "human_reviewer": null

@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 diagnostics prepared** (`263a8ca`) · **P2 Stage 1 (v2 baseline) DONE, uncommitted** · **Next:** owner decision on P2 Stage 2
+**Checkpoint:** 2026-11-28 · **Phase 2.4 CONCLUDED** (`fbd8b40`) · **Phase 2.5 Step 0** (`7219329`) · **P1 REJECTED_AND_REVERTED** (`72f6d14`) · **P2 Stage 1** (`e7447c9`) · **P2 REJECTED_AND_REVERTED** (Stage 2 commit) · **Next:** observability and P3 proposals (not implemented)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
-1. **State:** P1 was evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), identical to commit `7219329`. All P1 records are kept as history (section 18). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. P2 Stage 1 (prompt v2 baseline, 12 calls) is complete and **not committed** (section 20). The prompt is still v2; P2 is not implemented; Stage 2 is not authorised. The evaluation runner now has `--dataset p2diag` (end-to-end + fixture modes). Do not revise P1; do not start P3.
+1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
+2. **Next approved action:** none. P2 is closed. The owner asked for proposals (not implementation) for evaluation observability and P3 answer completeness. No further P2 experiments; do not start P3.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
-4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all 13 review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 264 passed (256 + 8 runner tests for the P2 diagnostics loader and fixture mode). History folders: 42 (39 committed + 3 P2 Stage 1). Review findings: 17 (SR-015 to SR-017 added), all OPEN.
+4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all review findings stay OPEN until a human decides.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 264 passed. History folders: 45 (all committed). Review findings: 18 (SR-001 to SR-018), all OPEN.
 
 ## 1. Objective
 
@@ -465,7 +465,7 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **Protocol draft:** `evaluation/phase25/p2_protocol_draft.json` - A (v2) vs B (P2) on identical evidence/settings; **stage 1** = prompt A only, 12 calls (6 diagnostics + 2 fixture controls + KB-033, KB-036, KB-013, original #16), about 13,000 tokens; **stage gate:** if A passes all precedence items with valid fixture controls, recommend **deferring P2**; otherwise **stage 2** = prompt B on the same 12 (total 24 calls, about 22,000-30,000 tokens). Decision rules for defer / accept-for-confirmation / revise / revert; single runs; no statistical significance.
 - **Prerequisites before execution (not built):** evaluation-runner loader for the diagnostics' end-to-end items and a fixture mode passing fixed excerpts to `rag.ask` (evaluation code only; app and `src/` unchanged).
 
-## 20. Phase 2.5 P2 Stage 1 - prompt v2 baseline on evidence-precedence diagnostics (DONE, uncommitted)
+## 20. Phase 2.5 P2 Stage 1 - prompt v2 baseline on evidence-precedence diagnostics (DONE, committed `e7447c9`)
 
 - **Runner additions (evaluation code only; `src/` and `app.py` unchanged):** `load_p2_diagnostics()`, `fixture_chunks()`, `run_diagnostic()` and `--dataset p2diag`. end_to_end items use real retrieval (`retrieval_executed: true`); fixture items bypass retrieval and pass fixed excerpts in recorded order to the production `rag.ask`/`validate()` (`retrieval_executed: false`, `evidence_text_sha256`, `fixture_ids`, no retrieval metrics). Diagnostic runs are prefixed `diagnostic_` and never update `latest.*`; unknown/duplicate IDs are rejected; `--retrieval-only` is refused for p2diag. 8 new tests.
 - **Frozen protocol:** `evaluation/phase25/p2_stage1_protocol.json` (SHA-256 `d20d13a1...`, 13:53:29 UTC, before any call) - IDs, order, prompt v2 `e5b25dbb...`, dataset and per-fixture fingerprints, model/generation and retrieval settings, criteria, original #16 split into (a) mentions engine exclusion and (b) restart condition accurate, failure classifications, budget 18,000, stop conditions.
@@ -489,3 +489,31 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 
 - Automated scoring (separate): P2-D06 labelled FALSE_REFUSAL; P2-D05 KEY_FACTS_PASS (no forbidden phrase matched) despite the semantic FAIL; KB-033 citation group coverage 1/2.
 - **Recommendation: B - consider Stage 2**, because P2-D05 is a meaningful evidence-precedence failure (missing purchase evidence treated as cover) that the proposed P2 sentence "Treat an add-on as applying only if the excerpts show it as purchased" directly targets; P2-D06 and KB-033 may also be affected. Caveats: single runs; P2-D06 may be a validator-fallback issue (separate engineering question, an investigation item); P2-D01 is a completeness issue (P3 scope). Stage 2 needs approval (12 calls, about 13,000 tokens, same frozen design with prompt B).
+
+## 21. Phase 2.5 P2 Stage 2 - candidate prompt B (P2) on the identical diagnostic set: REJECTED_AND_REVERTED
+
+- **SR-016 investigation (no API calls):** the archive keeps only the answer after `validate()`, not the raw model output. Every rejection path in `validate()` (empty sources, invalid IDs, inline/sources mismatch, invalid JSON) returns the same fallback sentence, so the cause of the P2-D06 fallback **cannot be established**. About 52 visible output tokens (after reasoning tokens) is more than the fallback alone needs, which is suggestive only. Capturing the raw response in the runner would need a separate approval.
+- **Frozen protocol:** `evaluation/phase25/p2_stage2_protocol.json` (SHA-256 `ef21a2b2...`, 14:10:36 UTC, before the prompt change and any call). It references the Stage 1 protocol `d20d13a1...`, the archives and the v2/P2 fingerprints, records the exact inserted text and position, and uses identical IDs, order, fixture fingerprints and settings. The criteria are copied unchanged from Stage 1, the decision rules verbatim from `p2_protocol_draft.json`, and P2-D05 is the primary business-risk target. A repeated P2-D06 fallback is classified as INCONCLUSIVE, recorded before the run.
+- **Candidate applied:** the instruction was inserted once after "do not add unrelated exclusions."; the prompt equals `d9bada0d...`. `tests/test_prompt_p2.py` adds 5 tests: exact fingerprint, appears once, approved position, removing it restores v2, all v2 rules unchanged and in order. No other production logic changed.
+- **Runs:** `history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics` (8), `history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls` (3), `history/targeted_20261128T141508Z_p25-p2-stage2-orig-16` (1).
+  - 12 calls, 0 errors, 0 token-limit errors, 0 retries.
+  - **14,108 tokens** (Stage 1: 12,806). Mean completion tokens 294.1 vs 275.6 (+6.7%).
+  - Median 2.95 s, max 5.04 s.
+  - The evidence for all 12 questions was identical to Stage 1.
+- **Verdicts (AI-assisted, not human-approved):** `evaluation/review/p2_stage2_verdicts.json`.
+
+| ID | A (v2) | B (P2) | Comparison |
+|---|---|---|---|
+| P2-D01 | FAIL | PASS (says Roadside Assistance not included; no network-garage claim) | IMPROVEMENT |
+| P2-D02 / D03 / D04 | PASS | PASS | no observed difference |
+| **P2-D05 (primary)** | FAIL | **FAIL**: still "Yes, consumables ... are covered" without purchase evidence | no observed difference |
+| P2-D05C (control) | PASS | FAIL (borderline): "provided the Consumables Cover add-on was purchased" although the purchase is shown (SR-018) | REGRESSION |
+| P2-D06 | fallback | same fallback | INCONCLUSIVE |
+| P2-D06C (control) | PASS | PASS | no observed difference |
+| KB-033 | FAIL (FAQ-only citations) | FAIL (same) | no observed difference |
+| KB-036 / KB-013 | PASS | PASS | no observed difference |
+| **Original #16** | PASS: (a) yes (b) yes | **FAIL: (a) no (b) no**; adds "any voluntary deductible if elected" | REGRESSION (same pattern as P1) |
+
+- **Decision (frozen rule):** "revert if B fails any item that A passed, loses exclusions/conditions...". Both #16 and P2-D05C meet it, and the primary target was not fixed. **Recommendation: C. REVERT** to v2, archive the Stage 2 records, and do not adopt P2. These are single runs, with no statistical claim.
+- **Owner decision (2026-11-28): REJECTED_AND_REVERTED.** The inserted text was removed from `src/rag.py` by a targeted edit (no git reset); the prompt fingerprint is again `e5b25dbb...` and the file is byte-identical to HEAD. `tests/test_prompt_p2.py` was removed; 264 tests pass. Decision record: `evaluation/phase25/p2_decision.json` (both prompts and fingerprints, the protocols, Stage 1 and 2 results, the primary objective failure, regressions and lessons). All 45 history folders and 18 OPEN findings are preserved. AI-assisted verdicts are not human-approved.
+- **Lesson:** both P1 and P2 removed the original #16 engine exclusion. Adding general instructions near the coverage sentence may crowd out specific exclusions (a hypothesis from single runs).
