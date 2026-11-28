@@ -1,0 +1,154 @@
+# InsureAI Motor Copilot - Project Status
+
+**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (with documented limitations) · **Next:** Phase 2.4 - retrieval optimization (not started)
+
+> Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
+
+## 1. Objective
+
+A motor insurance document-intelligence RAG application: answer policy questions from PDFs with page citations, refuse when evidence is missing, and measure quality with a reproducible evaluation framework.
+
+## 2. Architecture
+
+```
+PDF(s) -> src/documents.py extract_chunks (PyMuPDF, 180-word windows, 35 overlap, page-local)
+       -> src/retrieval.py VectorIndex (MiniLM all-MiniLM-L6-v2 via ChromaDB DefaultEmbeddingFunction,
+          ephemeral ChromaDB, to_float_lists() conversion) -> search(k=4)
+       -> src/rag.py ask(): SYSTEM prompt v2 + numbered excerpts -> Groq openai/gpt-oss-120b
+          (temperature 0, max_completion_tokens 700, JSON mode) -> validate() citation check
+       -> app.py Streamlit UI (answer + "[n] file - page N" sources)
+
+evaluation/run_eval.py reuses the same pipeline (no copies) and adds scoring, history and reports.
+```
+
+| Item | Value |
+|---|---|
+| Python | 3.11.9 in `.venv` (system default 3.14 untouched) |
+| Key packages | streamlit 1.67.0, chromadb 1.5.9, groq 1.7.0, PyMuPDF 1.28.2 (ranges in requirements.txt, not pinned) |
+| Model | `openai/gpt-oss-120b` via `GROQ_MODEL` in `.env` (`llama-3.3-70b-versatile` was retired on 2026-08-16) |
+| Prompt | v2, SHA-256 `e5b25dbb72f6...` (adds "state directly relevant exclusions, conditions, limits or deductibles") |
+
+## 3. Completed phases
+
+| Phase | Outcome |
+|---|---|
+| 0 Setup | Python 3.11 venv, dependencies, tests; .env excluded from Git; app launches on localhost |
+| 1 Blockers | Fixed numpy.float32 -> ChromaDB `ValueError` (`src/retrieval.py to_float_lists`); model switched to gpt-oss-120b |
+| 2.1 Citation validation | `validate()` accepts valid sources without inline markers and appends visible `[n]`; contradictions still rejected |
+| 2.2 Evaluation framework | `evaluation/run_eval.py`: deterministic key-fact, completeness, citation-page, refusal, retrieval, latency, token and finish checks; retries; JSON/CSV/MD reports |
+| 2.2.1 Calibration | Timestamped history + fingerprints, `--archive-existing`, `--rescore`; criteria v2; prompt v2 |
+| 2.3 Knowledge base | criteria v3; 5-document synthetic knowledge base; 50-question kb_v1 dataset (dev/test); multi-document evidence scoring; retrieval-only benchmark; live dev run |
+
+## 4. Tests
+
+**167 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 61, test_knowledge_base 11, test_kb_dataset 54. No test calls Groq.
+
+## 5. Knowledge bases
+
+| | Original | Expanded (Phase 2.3) |
+|---|---|---|
+| Location | `data/synthetic_motor_policy.pdf` (unchanged, SHA-256 `d68b36dd...`) | `data/knowledge_base/` (built by `scripts/build_knowledge_base.py`, byte-identical rebuilds, `manifest.json`) |
+| Documents / pages | 1 / 3 | 5 / 27: Schedule 4, Wording 9, Add-on Covers 5, Claims Procedure 5, FAQ 4 |
+| Chunks / vectors | 3 / 3 | 31 / 31 |
+| Used by | `app.py` UI and the 16-question benchmark | Evaluation runner only (`--dataset kb`) |
+
+Precedence: Schedule (policy-specific values) > Wording (cover/exclusions/conditions) > Claims Procedure > Add-on brochure > FAQ (general only). Purchased add-ons: Zero Depreciation, Consumables Cover. Not purchased: Engine Protection, Roadside Assistance, Return to Invoice, Key Replacement.
+
+## 6. Evaluation datasets
+
+| Dataset | Files | Size |
+|---|---|---|
+| Original benchmark | `evaluation/questions.csv` + `evaluation/criteria.json` (v3) | 15 core + 1 supplementary (flood) |
+| kb_v1 | `evaluation/kb_v1/questions.json` (v1) | 50: factual 10, coverage/exclusion 10, scenario 10, cross-document 10, unsupported 5, prompt injection 5 |
+
+- Each kb_v1 question: id, split, category, type, expected answer/refusal, required key facts, completeness (conditions/exclusions), forbidden claims, polarity, evidence groups (`<file>#<page>`, alternatives), acceptable evidence, `require_all_evidence_groups`, human-review requirement, absence patterns (unsupported).
+- **Dev split: 25** (may be run and inspected). **Test split: 25, FROZEN held-out**, `test_split_sha256 = 8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35`. The runner refuses `--split test` without `--allow-test-split` and aborts on fingerprint mismatch. **No test-split question has ever been executed** (verified 2026-11-28 across all history).
+- Do not modify criteria or dev questions after seeing answers without recording a new version.
+
+## 7. Evaluation history (`evaluation/results/history/`)
+
+| Entry | What |
+|---|---|
+| `20261128T005211Z_baseline` | Phase 2.2 original run (A), criteria v1, prompt v1 |
+| `20261128T010217Z_rescored-baseline` | A answers rescored with criteria v2 (B) |
+| `20261128T010501Z_prompt-v2` | Live run with prompt v2 (C) |
+| `20261128T011628Z_rescored-B-v3`, `...011629Z_rescored-C-v3` | B and C rescored with criteria v3 (no Groq calls) |
+| `20261128T012806Z_kb-dev-retrieval-baseline` | **Retrieval baseline for Phase 2.4** (dev, no Groq calls) |
+| `20261128T013104Z_legacy-regression-p23` | Original 16 questions, current prompt (also in `evaluation/results/latest.*`) |
+| `20261128T013708Z_kb-dev-live` | kb_v1 dev, live RAG |
+
+## 8. Current metrics (scores from different question sets are NOT comparable)
+
+**Original 16 questions** (`legacy-regression-p23`): key facts 14/14 · completeness 6/7 · citation page match 15/15 · Top-1 13/15 · correct refusal 1/1 · false refusal 0/14 · injection 1/1 · truncated 0 · total latency median 1.66 s · 16,834 tokens.
+
+**kb_v1 dev retrieval baseline** (k=4, 22 questions with evidence): Top-1 77.3% (17/22) · Hit@4 95.5% (21/22) · MRR 0.856 · Recall@4 0.932 · full evidence coverage (multi-group) 5/6 · retrieval latency median 0.24 s.
+
+**kb_v1 dev live RAG** (`kb-dev-live`, 25 questions): key facts 15/20 · completeness 11/14 · citation page match 18/22 · citations cover all groups 5/6 · correct refusal 2/3 · false refusal 0/20 · injection 2/2 · truncated 0 · errors 0 · median latency 4.45 s (retrieval 2.39 s, generation 2.06 s) · max completion 464/700 tokens · 37,722 tokens. Semantic correctness: NOT assessed automatically.
+
+## 9. Known limitations
+
+- Deterministic keyword/page checks are evidence, not proof of correctness; 5 of 13 dev flags were checker false alarms (SR-010).
+- Dataset, documents and rules were written by the same author (AI-assisted); held out from tuning, not from authorship.
+- Small samples (dev: 3 unsupported, 2 injection questions).
+- Header/footer text repeats on every page and is embedded with the content (suspected cause of SR-005).
+- Retrieval latency is much higher during live runs with idle pauses (2.39 s) than in retrieval-only runs (0.24 s); cause not verified.
+- Document-embedded (indirect) prompt injection not tested.
+- `requirements.txt` uses version ranges (no lock file); `pytest` not listed.
+- The UI shows only the error type (e.g. `NotFoundError`); Streamlit should be started with `--server.address localhost`.
+
+## 10. Open semantic review findings (`evaluation/review/semantic_findings.json`)
+
+All **OPEN, not human-approved** (`human_decision: null`).
+
+| ID | Question | Finding | Severity |
+|---|---|---|---|
+| SR-001 | #16 flood (original) | Unsupported word "optional" for the voluntary deductible | - |
+| SR-002 | #16 flood (original) | Exclusion omits the "restarting" condition | - |
+| SR-003 | #4 theft (original) | Omits "zero depreciation does not apply to theft" | - |
+| SR-004 | KB-036 consumables | **Incorrect answer**: denies purchased Consumables Cover | high |
+| SR-005 | KB-001 policy period | Retrieval failure (Schedule p1 not in top 4); safe non-answer | medium |
+| SR-006 | KB-043 windscreen | Answered unsupported question with coverage assumptions | medium |
+| SR-007 | KB-011 direct flood | Omits restart exclusion | medium |
+| SR-008 | KB-013 roadside | Omits INR 1,500 towing benefit | low |
+| SR-009 | KB-031, KB-047 | Derived payout "INR 596,500" without qualification | medium |
+| SR-010 | KB-019/025/029/033/034 | Evaluation checker false alarms (dataset v2 candidates) | low |
+
+## 11. Pending UI integration verification
+
+The expanded knowledge base has **not** been tested through `app.py`. The UI currently indexes only `data/*.pdf` (the original policy); the 5 knowledge-base PDFs sit in a subfolder and are not loaded automatically. Uploading them manually (5 PDFs = the UI limit) is untested. To verify in a later approved step: launch with `--server.address localhost`, upload the 5 PDFs, ask a few dev questions, confirm document-name citations render.
+
+## 12. Next development task - Phase 2.4 retrieval optimization (NOT started)
+
+**Experiment 1 (first): remove repeated header/footer text before embedding.**
+1. Archive current state (history already holds the baseline `20261128T012806Z_kb-dev-retrieval-baseline`).
+2. Strip the per-page header (`SYNTHETIC DOCUMENT - Sample Insurer (Fictional) - ...`), title line and footer (`<title> | Policy MTR-DEMO-001 (fictional) | Page X of Y`, `SYNTHETIC - fictional data - not insurance advice`) from text used for embedding, keeping document/page metadata unchanged. Keep the change minimal, backward compatible and covered by regression tests (original 3-page PDF must still extract correctly).
+3. Re-run `--dataset kb --split dev --retrieval-only` and compare Top-1, Hit@4, MRR, Recall@4, full evidence coverage against the baseline, especially KB-001 and KB-036.
+4. Only then consider: same-page duplicate chunks in top K, k=4 vs k=6 within the 700-token limit, and live dev RAG re-run.
+
+Constraints carried forward: do not touch the frozen test split; do not change model, embedding model or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
+
+## 13. How to resume
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q                                   # expect 167 passed
+.\.venv\Scripts\python.exe -m evaluation.run_eval --dataset kb --split dev --retrieval-only --label <name>
+.\.venv\Scripts\python.exe -m evaluation.run_eval --dataset legacy --label <name>   # 16 Groq calls
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
+```
+
+## 14. Security verification (2026-11-28) - RESOLVED
+
+An actual Groq API key had been added to `.env.example` by accident; the owner removed it. Verified without displaying any secret value:
+
+| Check | Result |
+|---|---|
+| `.env` exists, `GROQ_API_KEY` set and in Groq key format, `GROQ_MODEL=openai/gpt-oss-120b` | Pass |
+| `.env.example` `GROQ_API_KEY` is empty and does not contain the actual key | Pass |
+| `.env` excluded by `.gitignore` (rule `.gitignore:1:.env`) | Pass |
+| Scan of all 98 project files (except `.env` and `.venv/`) for the actual key value and for any `gsk_...` key pattern | Pass - none found (includes evaluation history, reports, caches) |
+| Key ever committed or pushed | No - the project is not a Git repository |
+
+- `.env.example` is a template that **is** committed: keep its values empty.
+- Optional: the key was only ever stored in local files and never committed, so rotation is not strictly required. Rotate it at console.groq.com if `.env.example` was ever copied, synced or shared.
+- Before the first commit: re-run the secret scan and check `git status` shows no `.env` or `.venv/`.
+- `.gitignore` excludes `.env`, `.venv/`, `__pycache__/`, `.pytest_cache/`, `.streamlit/secrets.toml`.
