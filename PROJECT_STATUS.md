@@ -1,16 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **P1/P2 REJECTED_AND_REVERTED** (`72f6d14`, `7185669`) · **Observability** (`c3f4364`) · **SR-016 live diagnostic + P3 Step 0 offline analysis DONE, uncommitted** · **Next:** owner decision on the P3 qualifier-check shadow analysis
+**Checkpoint:** 2026-11-28 · **P1/P2 REJECTED_AND_REVERTED** · **Observability** (`c3f4364`) · **SR-016 + P3 Step 0** (`0c41f68`) · **P3 Step 1 iteration 1: accepted as evaluation-only experiment; precision criterion FAILED; NOT approved for production** · **Next:** see RESUME TOMORROW
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## Resume here (read first after a break or context compaction)
 
 1. **State:** P1 and P2 were both evaluated and **REJECTED_AND_REVERTED**. The production prompt is **v2** (SHA-256 `e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906`), byte-identical to commit `7219329`. Decision records: `evaluation/phase25/p1_decision.json`, `evaluation/phase25/p2_decision.json` (sections 18, 21). Nothing is running; no API calls are pending.
-2. **Next approved action:** none. Uncommitted: the SR-016 diagnostic (1 call, history 46) and P3 Step 0 offline analysis (section 24). Recommended next (needs approval): an offline shadow-mode "cited-evidence qualifier check" on the 55 reconstructed records (no API calls). No P3 implementation; prompt v2 and validate() unchanged.
+2. **Next approved action:** none. P3 Step 1 iteration 1 (section 25) was accepted by the owner as an **evaluation-only experiment**. The precision criterion failed (24.9% vs >= 80%), so it is **not approved for production integration**. Iteration 2 and the SR-016 response-status design are pending approval.
 3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
 4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all review findings stay OPEN until a human decides.
-5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 366 passed. History folders: 46 (45 committed + 1 SR-016 diagnostic). Review findings: 18 (SR-001 to SR-018), all OPEN.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 387 passed (366 + 21 in `tests/test_qualifier_check.py`). History folders: 46 (all committed). Review findings: 18, all OPEN.
 
 ## 1. Objective
 
@@ -586,4 +586,22 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **P3 Step 0:** `evaluation/phase25/p3_step0_offline_analysis.md` plus `.json`. Covers 55 archived records for #16, #4, KB-011, KB-013, KB-021 (dev) and P2-D01. Exact excerpt text was recovered by matching fingerprints against offline re-chunking.
   - **0 retrieval gaps, 41 generation omissions, 14 present, 0 validation issues.** The missing fact was always supplied and almost always cited.
   - **Recommendation (not implemented):** a deterministic cited-evidence qualifier check. It quotes verbatim qualifier sentences from the cited excerpts that are missing from the answer. Step 1 would measure it offline in shadow mode on the 55 records, with no API calls and no app change.
+
+## 25. P3 Step 1 - offline shadow-mode qualifier detection (2026-11-28; zero API calls) - EVALUATION-ONLY, PRECISION CRITERION FAILED, NOT FOR PRODUCTION
+
+- **Checkpoint commit:** `0c41f68` (SR-016 diagnostic + P3 Step 0).
+- **Frozen before the engine was written:**
+  - protocol `evaluation/phase25/p3_step1_protocol.json` (`9bafb59f...`)
+  - records `evaluation/phase25/p3_step1_records.json` (`8758118d...`): 55 targets (41 omissions, 14 complete; 41 exact-fingerprint, 13 page-level single-chunk, 1 page-level ambiguous) and 36 dev-only negative controls
+- **Engine:** `evaluation/qualifier_check.py` (iteration 1, `8120d8c5...`). It is deterministic and evaluation-only, is not imported by `src/` or `app.py`, never edits the answer, and quotes exact excerpt text with its citation ID. Flags are `POTENTIAL_MISSING_QUALIFIER`, and the rules are documented in the report.
+- **Tests:** `tests/test_qualifier_check.py` (21 tests, synthetic sentences only). A bug in condition-phrase extraction was found by a synthetic test and fixed before the evaluation run.
+- **Iteration 1** (one run, cited scope): `evaluation/phase25/p3_step1_shadow_results.json`; report `evaluation/phase25/p3_step1_shadow_report.md`.
+  - Recall 40/41 (97.6%); high-risk exclusions 26/27.
+  - Precision strict 24.9% / lenient 30.9%; F1 0.40.
+  - 6/14 complete records wrongly flagged on their target fact.
+  - 4.0 flags per record; controls 3.4 flags per record.
+  - About 5 ms per record.
+  - Labels are AI-assisted, not human-approved.
+- **Recommendation: B. Revise.** Main false-positive causes: section relevance on pages without headings, headers glued to sentences, a presence check that is too strict, and the "001" amount bug. Iteration 2 needs approval, and its score on these 55 records is not independent; confirmation needs new dev-only records.
+- **SR-016 design proposal:** `evaluation/phase25/sr016_response_status_proposal.md` (ANSWERED / INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE / REQUIRES_HUMAN_REVIEW / VALIDATION_ERROR). The empty-sources rule is unchanged; nothing implemented.
 

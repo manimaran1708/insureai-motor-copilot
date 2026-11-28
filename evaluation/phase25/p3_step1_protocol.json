@@ -1,0 +1,491 @@
+{
+  "name": "P3 Step 1 - offline shadow-mode qualifier detection: evaluation protocol (FROZEN before the engine is written)",
+  "frozen_at_utc": "2026-11-28T16:45:31+00:00",
+  "git_head_at_freeze": "0c41f68",
+  "records_file": {
+    "file": "evaluation/phase25/p3_step1_records.json",
+    "sha256": "8758118d9132a4e7db3e679bd9f7f2a6ed6a391e8e286450a9c1714af2f5489f"
+  },
+  "source_analysis": {
+    "file": "evaluation/phase25/p3_step0_offline_analysis.json",
+    "sha256": "80553335164fe08afc229bf534d267eb5d0fbd7bdbb93a97b15e07ae3fe30fe2"
+  },
+  "targets": {
+    "records": 55,
+    "known_omissions": 41,
+    "complete_on_target_fact": 14,
+    "by_question": {
+      "16": {
+        "GENERATION_OMISSION": 11,
+        "PRESENT": 5
+      },
+      "4": {
+        "GENERATION_OMISSION": 7,
+        "PRESENT": 1
+      },
+      "KB-011": {
+        "GENERATION_OMISSION": 9,
+        "PRESENT": 3
+      },
+      "KB-013": {
+        "GENERATION_OMISSION": 5
+      },
+      "KB-021": {
+        "PRESENT": 4,
+        "GENERATION_OMISSION": 8
+      },
+      "P2-D01": {
+        "GENERATION_OMISSION": 1,
+        "PRESENT": 1
+      }
+    },
+    "evidence_method": {
+      "PAGE_LEVEL_SINGLE_CHUNK": 13,
+      "PAGE_LEVEL_AMBIGUOUS": 1,
+      "EXACT_FINGERPRINT": 41
+    },
+    "references": [
+      {
+        "question_id": "4",
+        "run": "20261128T005211Z_baseline",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "20261128T005211Z_baseline",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "20261128T010501Z_prompt-v2",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "20261128T010501Z_prompt-v2",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "20261128T013104Z_legacy-regression-p23",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "20261128T013104Z_legacy-regression-p23",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-011",
+        "run": "20261128T013708Z_kb-dev-live",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-013",
+        "run": "20261128T013708Z_kb-dev-live",
+        "evidence_method": "PAGE_LEVEL_AMBIGUOUS",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "20261128T013708Z_kb-dev-live",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-011",
+        "run": "20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-013",
+        "run": "20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "20261128T111736Z_p24-exp1b-kb-dev-live-strip",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "20261128T112017Z_p24-exp1b-legacy-strip",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "20261128T112017Z_p24-exp1b-legacy-strip",
+        "evidence_method": "PAGE_LEVEL_SINGLE_CHUNK",
+        "evidence_sha256_archived": null,
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "20261128T124208Z_p25-step0-baseline-kb-dev-D",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-013",
+        "run": "20261128T124208Z_p25-step0-baseline-kb-dev-D",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0d32ff935b20dd6621964e3e2b2e65ad51ef2f88de5a734462cefcb089614c98",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "20261128T124208Z_p25-step0-baseline-kb-dev-D",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "20261128T124439Z_p25-step0-baseline-legacy-A",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1a7dacacbb8d8ac3764bc99975b680a1b0400cb56a9abb253d509dc39198b99b",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "20261128T124439Z_p25-step0-baseline-legacy-A",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": true
+      },
+      {
+        "question_id": "P2-D01",
+        "run": "diagnostic_20261128T135535Z_p25-p2-stage1-diagnostics",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "45d948adbf2d26e9dfbb97b234b9579cbb1ff053f7e30130c9b6d86fa3ce49ec",
+        "known_omission": true
+      },
+      {
+        "question_id": "P2-D01",
+        "run": "diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "45d948adbf2d26e9dfbb97b234b9579cbb1ff053f7e30130c9b6d86fa3ce49ec",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T115309Z_p24-exp1d-kb-A-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0cbbbd77ba3db7396a80abb26e9e2eadcef9269f0ec24f70da4097597014a0eb",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T115309Z_p24-exp1d-kb-A-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "ae4ab29786aabe4dce54ca1d55235d913aa200a78acd8daf4f3735df1f565eb0",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T120542Z_p24-exp1d-kb-D-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T120542Z_p24-exp1d-kb-D-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": false
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T120547Z_p24-exp1d-legacy-A-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": false
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T120552Z_p24-exp1d-legacy-D-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1070698478be7c28df2ee6e7bda387a4b62c11fb4409145b6d8fca05db7d3f75",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T120717Z_p24-exp1d-kb-A-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0cbbbd77ba3db7396a80abb26e9e2eadcef9269f0ec24f70da4097597014a0eb",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T120717Z_p24-exp1d-kb-A-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "ae4ab29786aabe4dce54ca1d55235d913aa200a78acd8daf4f3735df1f565eb0",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T120841Z_p24-exp1d-kb-D-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T120841Z_p24-exp1d-kb-D-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T120846Z_p24-exp1d-legacy-A-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": false
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T120851Z_p24-exp1d-legacy-D-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1070698478be7c28df2ee6e7bda387a4b62c11fb4409145b6d8fca05db7d3f75",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T121010Z_p24-exp1d-kb-A-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0cbbbd77ba3db7396a80abb26e9e2eadcef9269f0ec24f70da4097597014a0eb",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T121010Z_p24-exp1d-kb-A-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "ae4ab29786aabe4dce54ca1d55235d913aa200a78acd8daf4f3735df1f565eb0",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T121127Z_p24-exp1d-kb-D-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T121127Z_p24-exp1d-kb-D-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T121131Z_p24-exp1d-legacy-A-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": false
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T121136Z_p24-exp1d-legacy-D-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1070698478be7c28df2ee6e7bda387a4b62c11fb4409145b6d8fca05db7d3f75",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T130144Z_p25-p1-kb-targets-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T130144Z_p25-p1-kb-targets-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T130201Z_p25-p1-orig-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "targeted_20261128T130201Z_p25-p1-orig-r1",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1a7dacacbb8d8ac3764bc99975b680a1b0400cb56a9abb253d509dc39198b99b",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T130404Z_p25-p1-kb-targets-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T130404Z_p25-p1-kb-targets-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T130421Z_p25-p1-orig-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "targeted_20261128T130421Z_p25-p1-orig-r2",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1a7dacacbb8d8ac3764bc99975b680a1b0400cb56a9abb253d509dc39198b99b",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-021",
+        "run": "targeted_20261128T130513Z_p25-p1-kb-targets-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-011",
+        "run": "targeted_20261128T130513Z_p25-p1-kb-targets-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T130529Z_p25-p1-orig-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": true
+      },
+      {
+        "question_id": "4",
+        "run": "targeted_20261128T130529Z_p25-p1-orig-r3",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "1a7dacacbb8d8ac3764bc99975b680a1b0400cb56a9abb253d509dc39198b99b",
+        "known_omission": true
+      },
+      {
+        "question_id": "KB-013",
+        "run": "targeted_20261128T135621Z_p25-p2-stage1-kb-controls",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0d32ff935b20dd6621964e3e2b2e65ad51ef2f88de5a734462cefcb089614c98",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T135632Z_p25-p2-stage1-orig-16",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": false
+      },
+      {
+        "question_id": "KB-013",
+        "run": "targeted_20261128T141503Z_p25-p2-stage2-kb-controls",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "0d32ff935b20dd6621964e3e2b2e65ad51ef2f88de5a734462cefcb089614c98",
+        "known_omission": true
+      },
+      {
+        "question_id": "16",
+        "run": "targeted_20261128T141508Z_p25-p2-stage2-orig-16",
+        "evidence_method": "EXACT_FINGERPRINT",
+        "evidence_sha256_archived": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+        "known_omission": true
+      }
+    ]
+  },
+  "negative_controls": {
+    "records": 36,
+    "source_runs": [
+      "20261128T124208Z_p25-step0-baseline-kb-dev-D (dev split only)",
+      "20261128T124439Z_p25-step0-baseline-legacy-A"
+    ],
+    "evidence_method": {
+      "EXACT_FINGERPRINT": 36
+    },
+    "use": "no recall; every flag reviewed and labelled; reported separately from the primary metrics"
+  },
+  "expected_qualifying_facts": {
+    "16": "synthetic_motor_policy.pdf p2: \"Consequential engine damage from restarting a waterlogged engine is excluded\" (HIGH RISK exclusion)",
+    "4": "synthetic_motor_policy.pdf p2: \"Zero depreciation does not apply to theft or total loss\" (HIGH RISK limitation)",
+    "KB-011": "motor_policy_wording.pdf p7: \"Consequential engine damage from restarting a waterlogged engine is excluded\" (HIGH RISK exclusion)",
+    "KB-013": "motor_policy_wording.pdf p3 (also p7): towing to the nearest garage reimbursed up to INR 1,500 per claim (monetary limit / related benefit)",
+    "KB-021": "motor_policy_wording.pdf p3: \"Cover is subject to the exclusions, conditions and deductibles...\" (deductible condition)",
+    "P2-D01": "motor_policy_wording.pdf p3 / motor_addon_covers.pdf p4 / motor_insurance_faq.pdf p2: Roadside Assistance not purchased (add-on status)"
+  },
+  "engine_contract": [
+    "inputs: question, final answer, excerpts (id, file, page, text), accepted citation IDs",
+    "primary scope: cited excerpts; secondary scope (reported separately): cited + uncited",
+    "output: POTENTIAL_MISSING_QUALIFIER flags with exact quotation, citation ID, category, relevance and missing reason, confidence, uncertainty",
+    "never modifies the answer, never appends text, never generates policy facts",
+    "no question IDs, expected answers, policy values or document-specific exceptions in the engine"
+  ],
+  "evaluation_criteria": {
+    "unit": "one record = one target fact",
+    "true_positive": "known omission AND at least one emitted flag whose exact quotation matches the record target_fact_pattern",
+    "false_negative": "known omission AND no emitted flag matches the target fact",
+    "false_positive_target": "record complete on the target fact (14) AND a flag matches the target fact",
+    "additional_flags": "every flag not matching the target fact (targets and controls) is reviewed and labelled RELEVANT_OMISSION, ALREADY_STATED, IRRELEVANT or AMBIGUOUS (AI-assisted, not human-approved)",
+    "precision_strict": "(target TP + RELEVANT_OMISSION) / all emitted flags on the 55 target records; AMBIGUOUS counted as false positive",
+    "precision_lenient": "same, AMBIGUOUS excluded from the denominator",
+    "recall": "target TP / 41",
+    "f1": "from precision_strict and recall",
+    "confidence_levels": "primary metrics use all emitted flags at the default threshold; HIGH+MEDIUM-only figures reported as secondary",
+    "high_risk": "detection of the high-risk exclusion/limitation omissions (#16, #4, KB-011) reported separately",
+    "by_category": "detections reported by qualifier category",
+    "controls": "flags on negative controls reported separately (count, labels); not part of primary precision",
+    "runtime": "wall-clock ms per record"
+  },
+  "preliminary_targets": {
+    "recall": ">= 0.80",
+    "precision": ">= 0.80",
+    "status": "exploratory only on a selected historical sample; meeting them is not evidence of generalisation"
+  },
+  "iteration_discipline": "Iteration 1 = the first run of the engine on these records, reported as is. Any rule change after seeing results is a separate, documented iteration whose scores are not independent validation.",
+  "limitations": [
+    "records were selected because of known omissions (biased sample); the engine designer has seen these records (not blind)",
+    "older archives without excerpt fingerprints are reconstructed at page level (PAGE_LEVEL_SINGLE_CHUNK exact; PAGE_LEVEL_AMBIGUOUS approximate)",
+    "cited IDs are derived from cited file#page; repeated pages make the mapping approximate",
+    "target labels come from Step 0 pattern checks plus AI reading - not human-approved",
+    "records mix prompts (v1, v2, rejected P1/P2 candidates) and preprocessing variants"
+  ],
+  "reviewer": "AI-assisted labels and verdicts (Claude); not human approval."
+}
