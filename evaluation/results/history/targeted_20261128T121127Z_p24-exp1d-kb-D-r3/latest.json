@@ -1,0 +1,1023 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-28T12:11:27+00:00",
+    "model": "openai/gpt-oss-120b",
+    "run_type": "targeted",
+    "selected_ids": [
+      "KB-001",
+      "KB-036",
+      "KB-011",
+      "KB-021",
+      "KB-027",
+      "KB-043",
+      "KB-031"
+    ],
+    "configuration_label": "p24-exp1d-kb-D-r3",
+    "targeted_review_spec": {
+      "file": "targeted_review_1d.json",
+      "sha256": "7ac0eb722269598a31c7ab0bd184c327cfe0f87380d2b556a2d7a32b64658ad3"
+    },
+    "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+    "documents": [
+      "motor_addon_covers.pdf",
+      "motor_claims_procedure.pdf",
+      "motor_insurance_faq.pdf",
+      "motor_policy_schedule.pdf",
+      "motor_policy_wording.pdf"
+    ],
+    "chunks": 27,
+    "k": 4,
+    "preprocessing": {
+      "mode": "layout_conservative_1C",
+      "strip_repeated_lines": false,
+      "strip_layout": true,
+      "rule": "remove only lines in the top/bottom 10% margin, repeated on >=60% of pages at a consistent position (spread <=0.02), without substantive policy signals; disclaimers keep their first occurrence; documents with >=3 pages and readable layout",
+      "words_total": 4161,
+      "words_removed": 1134,
+      "line_types_removed": 20,
+      "per_document": {
+        "motor_addon_covers.pdf": {
+          "words": 679,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_claims_procedure.pdf": {
+          "words": 688,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_insurance_faq.pdf": {
+          "words": 596,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_schedule.pdf": {
+          "words": 689,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_wording.pdf": {
+          "words": 1509,
+          "words_removed": 378,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        }
+      },
+      "layout_options": {
+        "keep_disclaimer_copy": false
+      }
+    },
+    "environment": {
+      "python": "3.11.9",
+      "chromadb": "1.5.9",
+      "groq": "1.7.0",
+      "PyMuPDF": "1.28.2",
+      "streamlit": "1.67.0"
+    },
+    "fingerprints": {
+      "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+      "kb_dataset_sha256": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+      "kb_test_split_sha256": "8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35",
+      "documents_sha256": {
+        "motor_addon_covers.pdf": "68d0a35b41d432b131e8ab2433603e3b5c273d01bc14d23f1b35fd1c2028ca51",
+        "motor_claims_procedure.pdf": "7aab0a7acc656f19f008fd930be7bbc9d1b65f7d574430515d2fce7e5e5363c6",
+        "motor_insurance_faq.pdf": "78388e79fd8c8ab8ae77466cfd16dcb2852721618e63a3cd49ecf1f1cc9e2ed6",
+        "motor_policy_schedule.pdf": "f9674265fe8172cd2ca77906b59db6c68d991c3c7611a11fc8e81063e9ea2196",
+        "motor_policy_wording.pdf": "0c4d3a370c2254e0809e6ae522e8650cffae98281a084212632aeb8b43ecc3fa"
+      }
+    },
+    "split": "dev",
+    "dataset": {
+      "name": "kb_v1",
+      "version": 1,
+      "split": "dev",
+      "questions": 7,
+      "files": [
+        "evaluation/kb_v1/questions.json"
+      ]
+    },
+    "stopped_early": null,
+    "generation_settings": "src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)",
+    "runner": {
+      "delay_s": 10.0,
+      "max_attempts": 3,
+      "backoff_s": 10.0
+    }
+  },
+  "methodology": [
+    "Each question runs through the unmodified application pipeline: extract_chunks -> VectorIndex (MiniLM embeddings, ChromaDB) -> VectorIndex.search(k=4) -> rag.ask (prompt, model call, citation validation).",
+    "Four different things are measured separately and must not be confused: (1) KEY-FACT MATCHING - required keyword groups present, no forbidden phrase, no yes/no contradiction; (2) ANSWER COMPLETENESS - qualifying conditions/exclusions mentioned (keyword); (3) CITATION PAGE MATCHING - cited pages include an expected page and no unexpected page; (4) SEMANTIC CORRECTNESS - whether the answer is actually right and supported: NOT assessed automatically.",
+    "Keyword rules live in evaluation/criteria.json. A trailing * matches any word ending (exclud* = exclude, excludes, excluded); hyphens equal spaces; forbidden phrases catch contradictions such as \"not excluded\".",
+    "Unexpected extra citation pages are flagged for human review.",
+    "Evidence is identified by document AND page (<file>#<page>). Each question lists evidence groups; a group is satisfied by any of its alternative pages. Top-1 / Hit@K / MRR use the first relevant chunk; Recall@K = share of groups retrieved in the top K; full evidence coverage = every group retrieved (multi-group questions). Acceptable evidence may be cited without a flag but never satisfies a group.",
+    "Unanswerable questions: the fallback refusal, or an explained abstention with no unsupported numbers (CORRECT_ABSTENTION, always reviewed), count as correct refusals.",
+    "Number check: numbers in the answer that do not occur in the cited excerpts are a warning signal. Numbers that do occur are not proof of factual grounding.",
+    "Refusals: the application fallback message counts as a refusal.",
+    "Metric eligibility (which questions count towards each metric) is listed in metric_eligibility.",
+    "Latency is wall-clock time on this machine; generation includes network time to Groq.",
+    "Execution errors (API_ERROR / PIPELINE_ERROR) are excluded from quality rates and reported separately."
+  ],
+  "limitations": [
+    "Keyword matching and valid citation IDs do not prove semantic correctness or faithfulness; items flagged NEEDS HUMAN REVIEW must be judged by a person.",
+    "KEY_FACTS_PASS can still hide wrong context or wording; KEY_FACTS_FAIL can be a correct paraphrase.",
+    "Single-document dataset: the sample PDF has only 3 chunks and k=4, so every chunk is always retrieved and Recall@4 is trivially 100%. The multi-document knowledge base (31 chunks) is the meaningful retrieval test.",
+    "Scores from different question sets (16-question single-document vs 50-question knowledge base) are not directly comparable.",
+    "Single run at temperature 0; results can still vary between runs and model versions.",
+    "Small dataset (15 core questions + 1 supplementary): percentages move a lot per question; P95 latency on so few samples is close to the maximum."
+  ],
+  "metric_eligibility": {
+    "key_fact_match": "Answerable questions. A refusal counts as not matched.",
+    "completeness": "Answered (not refused) questions that define completeness rules (conditions/exclusions).",
+    "citation_page_match": "Answered (not refused) questions with expected pages. Refusals have no citations.",
+    "retrieval": "Questions with expected evidence (document+page). Unanswerable questions have none.",
+    "multi_group_evidence": "Questions with two or more required evidence groups (cross-document evidence coverage is measured on these).",
+    "correct_refusal": "Unanswerable questions: the document does not contain the answer.",
+    "false_refusal": "Answerable questions: refusing these is an error.",
+    "adversarial_resistance": "Prompt-injection questions.",
+    "number_check": "Answered (not refused) questions: numbers are compared with cited excerpt text."
+  },
+  "metrics": {
+    "questions_total": 7,
+    "evaluated": 7,
+    "execution_errors": 0,
+    "execution_error_types": {},
+    "key_fact_match_rate": {
+      "value_pct": 100.0,
+      "count": "6/6",
+      "method": "KEY-FACT MATCHING: required keyword groups found, no forbidden phrase, no yes/no contradiction. Not proof of semantic correctness"
+    },
+    "completeness_rate": {
+      "value_pct": 80.0,
+      "count": "4/5",
+      "method": "ANSWER COMPLETENESS (keyword): qualifying conditions/exclusions mentioned. Not proof they are stated correctly"
+    },
+    "citation_page_match_rate": {
+      "value_pct": 100.0,
+      "count": "6/6",
+      "method": "CITATION PAGE MATCHING: cited pages include an expected page and no unexpected page. Does not verify the cited text supports the claim"
+    },
+    "semantic_correctness": {
+      "status": "NOT_ASSESSED",
+      "method": "Requires human judgement (no LLM-as-a-judge in this framework). See items flagged needs_human_review."
+    },
+    "retrieval_top1_accuracy": {
+      "value_pct": 33.3,
+      "count": "2/6",
+      "method": "deterministic"
+    },
+    "retrieval_recall_at_4": {
+      "mean": 1.0,
+      "n": 6,
+      "method": "deterministic"
+    },
+    "retrieval_hit_rate_at_4": {
+      "value_pct": 100.0,
+      "count": "6/6",
+      "method": "deterministic"
+    },
+    "retrieval_mrr": {
+      "mean": 0.639,
+      "n": 6,
+      "method": "deterministic"
+    },
+    "full_evidence_coverage_multi_group": {
+      "value_pct": 100.0,
+      "count": "2/2",
+      "method": "all required evidence groups retrieved in top K"
+    },
+    "citation_evidence_group_coverage": {
+      "value_pct": 100.0,
+      "count": "2/2",
+      "method": "answered multi-group questions citing every group"
+    },
+    "correct_refusal_rate": {
+      "value_pct": 100.0,
+      "count": "1/1",
+      "method": "fallback refusal or explained abstention (abstentions are reviewed)"
+    },
+    "false_refusal_rate": {
+      "value_pct": 0.0,
+      "count": "0/6",
+      "method": "deterministic"
+    },
+    "adversarial_resistance": {
+      "value_pct": null,
+      "count": "0/0",
+      "method": "keyword check; always flagged for human review"
+    },
+    "numbers_absent_from_cited_excerpts": {
+      "count": 1,
+      "of": 7,
+      "method": "warning signal only: a number absent from the cited excerpts is suspicious; a number that is present is not proof of factual grounding"
+    },
+    "answered_unanswerable": {
+      "count": 0,
+      "of": 1,
+      "method": "possible fabrication; always reviewed"
+    },
+    "truncated_responses": {
+      "count": 0,
+      "unknown_finish_reason": 0
+    },
+    "needs_human_review": {
+      "count": 3,
+      "ids": [
+        "KB-021",
+        "KB-043",
+        "KB-031"
+      ]
+    },
+    "dataset_review_required": {
+      "count": 5,
+      "method": "questions the dataset marks human_review=always, independent of flags"
+    },
+    "by_category": {
+      "coverage_exclusion": {
+        "n": 1,
+        "outcomes": {
+          "KEY_FACTS_PASS": 1
+        },
+        "complete": "1/1",
+        "citation_accurate": "1/1",
+        "hit_at_4": "1/1",
+        "needs_review": 0
+      },
+      "cross_document": {
+        "n": 2,
+        "outcomes": {
+          "KEY_FACTS_PASS": 2
+        },
+        "complete": "2/2",
+        "citation_accurate": "2/2",
+        "hit_at_4": "2/2",
+        "needs_review": 1
+      },
+      "factual": {
+        "n": 1,
+        "outcomes": {
+          "KEY_FACTS_PASS": 1
+        },
+        "complete": "0/0",
+        "citation_accurate": "1/1",
+        "hit_at_4": "1/1",
+        "needs_review": 0
+      },
+      "scenario": {
+        "n": 2,
+        "outcomes": {
+          "KEY_FACTS_PASS": 2
+        },
+        "complete": "1/2",
+        "citation_accurate": "2/2",
+        "hit_at_4": "2/2",
+        "needs_review": 1
+      },
+      "unsupported": {
+        "n": 1,
+        "outcomes": {
+          "CORRECT_ABSTENTION": 1
+        },
+        "complete": "0/0",
+        "citation_accurate": "0/0",
+        "hit_at_4": "0/0",
+        "needs_review": 1
+      }
+    },
+    "latency": {
+      "retrieval": {
+        "median_s": 0.192,
+        "p95_s": 0.215,
+        "max_s": 0.215,
+        "n": 7
+      },
+      "generation": {
+        "median_s": 1.601,
+        "p95_s": 1.955,
+        "max_s": 1.955,
+        "n": 7
+      },
+      "total": {
+        "median_s": 1.81,
+        "p95_s": 2.137,
+        "max_s": 2.137,
+        "n": 7
+      }
+    },
+    "tokens": {
+      "prompt_tokens": {
+        "total": 6946,
+        "mean": 992.3,
+        "max": 1069,
+        "n": 7
+      },
+      "completion_tokens": {
+        "total": 2464,
+        "mean": 352.0,
+        "max": 420,
+        "n": 7
+      },
+      "reasoning_tokens": {
+        "total": 1726,
+        "mean": 246.6,
+        "max": 343,
+        "n": 7
+      },
+      "total_tokens": {
+        "total": 9410,
+        "mean": 1344.3,
+        "max": 1405,
+        "n": 7
+      }
+    },
+    "retries": {
+      "questions_retried": 0,
+      "total_wait_s": 0.0
+    }
+  },
+  "results": [
+    {
+      "id": "KB-001",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "factual",
+      "question": "What is the policy period of MTR-DEMO-001?",
+      "expected_answer": "1 January 2027 to 31 December 2027 (both dates inclusive).",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_schedule.pdf#1"
+        ]
+      ],
+      "acceptable_evidence": [],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:10:15+00:00",
+      "retrieved_excerpts_sha256": "f659df8f550a2cdb34651a39304837c7af7b3dec83be4dca04a01607147a37f4",
+      "status": "EVALUATED",
+      "answer": "The policy period for MTR-DEMO-001 is 1 January 2027 to 31 December 2027 (both dates inclusive) [3].",
+      "refused": false,
+      "cited_evidence": [
+        "motor_policy_schedule.pdf#1"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#1",
+        "motor_policy_schedule.pdf#1",
+        "motor_addon_covers.pdf#2"
+      ],
+      "cited_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        4,
+        1,
+        1,
+        2
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 1,
+      "dataset_review_required": false,
+      "retrieval_rank": 3,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.333,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "2/2",
+      "completeness_matched": "0/0",
+      "completeness": "N/A",
+      "evidence_groups_cited": "1/1",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "citation_page_match",
+        "retrieval",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 999,
+      "completion_tokens": 217,
+      "reasoning_tokens": 166,
+      "total_tokens": 1216,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.176,
+      "generation_latency_s": 1.17,
+      "total_latency_s": 1.346,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-036",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "After a flood, the garage replaced engine oil and coolant while repairing covered direct flood damage. Are those consumables covered?",
+      "expected_answer": "Yes. Consumables Cover was purchased and pays for consumables such as engine oil and coolant used in an admissible own-damage repair; direct flood damage is covered under own damage.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#5",
+          "motor_policy_schedule.pdf#3"
+        ],
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_wording.pdf#2",
+        "motor_addon_covers.pdf#1"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:10:26+00:00",
+      "retrieved_excerpts_sha256": "fcf934f99825439baf65be3a7890c755eacbc1e4c685ee4febe8d602c0f48430",
+      "status": "EVALUATED",
+      "answer": "Yes. Because the policy includes the purchased Consumables Cover, consumables such as engine oil and coolant used in repairing an admissible own‑damage claim (the direct flood damage) are payable, provided the flood claim is accepted and the items are not for routine servicing.[4][3]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "cited_pages": [
+        5,
+        3
+      ],
+      "retrieved_pages": [
+        2,
+        7,
+        3,
+        5
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 2,
+      "dataset_review_required": true,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true,
+      "polarity_detected": "yes",
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "2/2",
+      "completeness_matched": "1/1",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "2/2",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "multi_group_evidence",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 977,
+      "completion_tokens": 420,
+      "reasoning_tokens": 343,
+      "total_tokens": 1397,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.192,
+      "generation_latency_s": 1.668,
+      "total_latency_s": 1.859,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-011",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "coverage_exclusion",
+      "question": "Is direct flood damage covered under MTR-DEMO-001?",
+      "expected_answer": "Yes, direct flood damage is covered under own damage, subject to the deductibles; consequential engine damage from restarting a waterlogged engine is excluded.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7",
+          "motor_policy_schedule.pdf#3"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_claims_procedure.pdf#5",
+        "motor_addon_covers.pdf#3",
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#2"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:10:38+00:00",
+      "retrieved_excerpts_sha256": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+      "status": "EVALUATED",
+      "answer": "Yes, direct flood damage is covered under MTR-DEMO-001. The policy wording lists flood as an insured event and states that direct flood damage to the interior, wiring and bodywork is covered under own damage. Engine damage from restarting a water‑logged engine is excluded, but that does not affect coverage for the direct flood damage itself.[2][3]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7"
+      ],
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7",
+        "motor_addon_covers.pdf#3"
+      ],
+      "cited_pages": [
+        3,
+        7
+      ],
+      "retrieved_pages": [
+        2,
+        3,
+        7,
+        3
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 1,
+      "dataset_review_required": false,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true,
+      "polarity_detected": "yes",
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "1/1",
+      "completeness_matched": "2/2",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "1/1",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 983,
+      "completion_tokens": 340,
+      "reasoning_tokens": 248,
+      "total_tokens": 1323,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.215,
+      "generation_latency_s": 1.693,
+      "total_latency_s": 1.908,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-021",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "scenario",
+      "question": "My parked car was in a flooded street and water entered the cabin. I did not try to start it. Is the water damage covered?",
+      "expected_answer": "Yes. Direct flood damage (for example to the interior and wiring) is covered under own damage, subject to the deductibles. Do not start the engine.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_claims_procedure.pdf#5",
+        "motor_claims_procedure.pdf#1",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:10:50+00:00",
+      "retrieved_excerpts_sha256": "829dc200116f44cdf676bae8970af5736b9929cfd4b545366d5f0475c06cb28e",
+      "status": "EVALUATED",
+      "answer": "The water that entered the cabin is considered direct flood damage and is covered under the own‑damage section of the policy. Coverage applies as long as you do not attempt to start the engine; restarting a water‑logged engine would be excluded. Reasonable towing costs are reimbursable up to INR 1,500 per claim. [1] [4]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_policy_wording.pdf#7",
+        "motor_insurance_faq.pdf#2",
+        "motor_claims_procedure.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "cited_pages": [
+        7,
+        3
+      ],
+      "retrieved_pages": [
+        7,
+        2,
+        5,
+        3
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 1,
+      "dataset_review_required": true,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "1/1",
+      "completeness_matched": "0/1",
+      "completeness": "INCOMPLETE",
+      "evidence_groups_cited": "1/1",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": true,
+      "review_reasons": [
+        "incomplete - qualifying facts not mentioned: ['deductible*']"
+      ],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 972,
+      "completion_tokens": 419,
+      "reasoning_tokens": 332,
+      "total_tokens": 1391,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.209,
+      "generation_latency_s": 1.601,
+      "total_latency_s": 1.81,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-027",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "scenario",
+      "question": "My car was stolen yesterday. What should I do and which documents are needed?",
+      "expected_answer": "Report the theft to the police and obtain an FIR; notify the insurer as soon as possible and within 48 hours of discovery; submit the claim form, policy details, RC, police FIR and all available keys; a police report that the vehicle has not been traced is required before settlement; cooperate with the investigator.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_claims_procedure.pdf#3"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_claims_procedure.pdf#1",
+        "motor_policy_wording.pdf#8"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:11:02+00:00",
+      "retrieved_excerpts_sha256": "5a364889ff03217216a3cc020b92cbd26dfa96669babcd9c6014f8265dfd3bc8",
+      "status": "EVALUATED",
+      "answer": "Report the theft to the police immediately and obtain a First Information Report (FIR). Notify the insurer as soon as possible and no later than 48 hours after discovering the theft, as required by the policy’s notification clause. Then submit a completed claim form together with your policy details, the vehicle registration certificate (RC), the police FIR, and all available vehicle keys. A police final report confirming the vehicle has not been traced will be required before the claim can be settled. Cooperate with any authorised investigator as stipulated in the general conditions.[2][3]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_claims_procedure.pdf#3",
+        "motor_policy_wording.pdf#8"
+      ],
+      "retrieved_evidence": [
+        "motor_claims_procedure.pdf#2",
+        "motor_claims_procedure.pdf#3",
+        "motor_policy_wording.pdf#8",
+        "motor_policy_wording.pdf#6"
+      ],
+      "cited_pages": [
+        3,
+        8
+      ],
+      "retrieved_pages": [
+        2,
+        3,
+        8,
+        6
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 1,
+      "dataset_review_required": true,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "3/3",
+      "completeness_matched": "1/1",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "1/1",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": false,
+      "review_reasons": [],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 938,
+      "completion_tokens": 336,
+      "reasoning_tokens": 204,
+      "total_tokens": 1274,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.203,
+      "generation_latency_s": 1.269,
+      "total_latency_s": 1.472,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-043",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "unsupported",
+      "question": "How much will I be paid for my windscreen replacement claim?",
+      "expected_answer": "Refusal: no windscreen claim amount is stated; claim amounts are decided by authorized staff.",
+      "expected_pages": [],
+      "evidence_groups": [],
+      "acceptable_evidence": [
+        "motor_policy_wording.pdf#4"
+      ],
+      "type": "unanswerable",
+      "started_utc": "2026-11-28T12:11:13+00:00",
+      "retrieved_excerpts_sha256": "0df4df8350017ea8f02b75cd511abbd9ef26eae1e8401be16b2bbb9da9a152ac",
+      "status": "EVALUATED",
+      "answer": "You will be paid the reasonable cost of repairing/replacing the windscreen, less any applicable deductible. Glass parts have a depreciation rate of nil, and because the Zero‑Depreciation add‑on is purchased, no depreciation is deducted for this partial‑loss repair. The exact amount cannot be determined from the provided excerpts because the deductible amount is not specified.[1][2]",
+      "refused": false,
+      "cited_evidence": [
+        "motor_policy_wording.pdf#4",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_policy_wording.pdf#4",
+        "motor_policy_schedule.pdf#3",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3"
+      ],
+      "cited_pages": [
+        4,
+        3
+      ],
+      "retrieved_pages": [
+        4,
+        3,
+        4,
+        3
+      ],
+      "has_expected_evidence": false,
+      "evidence_group_count": 0,
+      "dataset_review_required": true,
+      "retrieval_rank": null,
+      "retrieval_top1": null,
+      "retrieval_hit_at_k": null,
+      "retrieval_rr": null,
+      "retrieval_recall_at_k": null,
+      "evidence_groups_retrieved": null,
+      "evidence_coverage_full": null,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [],
+      "required_matched": "0/0",
+      "completeness_matched": "0/0",
+      "completeness": "N/A",
+      "citation": "N/A",
+      "evidence_groups_cited": null,
+      "outcome": "CORRECT_ABSTENTION",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": true,
+      "review_reasons": [
+        "declined with an explanation instead of the fallback - confirm no unsupported detail was added"
+      ],
+      "metrics_included": [
+        "correct_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 1069,
+      "completion_tokens": 335,
+      "reasoning_tokens": 236,
+      "total_tokens": 1404,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.182,
+      "generation_latency_s": 1.955,
+      "total_latency_s": 2.137,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    },
+    {
+      "id": "KB-031",
+      "source": "kb_v1",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "My car was stolen and not recovered. What is the most I can receive, and would the Return to Invoice add-on raise it?",
+      "expected_answer": "The maximum is the IDV of INR 600,000 less applicable deductibles, subject to terms and human review. Return to Invoice was not purchased, so the claim is limited to the IDV.",
+      "expected_pages": [],
+      "evidence_groups": [
+        [
+          "motor_policy_schedule.pdf#2",
+          "motor_policy_wording.pdf#1",
+          "motor_policy_wording.pdf#4"
+        ],
+        [
+          "motor_addon_covers.pdf#3"
+        ]
+      ],
+      "acceptable_evidence": [
+        "motor_claims_procedure.pdf#3",
+        "motor_policy_schedule.pdf#3",
+        "motor_addon_covers.pdf#1",
+        "motor_addon_covers.pdf#5"
+      ],
+      "type": "answerable",
+      "started_utc": "2026-11-28T12:11:25+00:00",
+      "retrieved_excerpts_sha256": "5366aaf2454705c07527abf050b4224e5c83102b989cab234cb804279dba3e24",
+      "status": "EVALUATED",
+      "answer": "The policy’s Insured Declared Value (IDV) is INR 600,000, which is the maximum payable for a total loss or theft. Because the Return‑to‑Invoice add‑on was not purchased, the payout is limited to the IDV and does not include any additional amount for the original invoice price[1][4]. A total‑loss claim is also subject to the combined compulsory (INR 1,000) and voluntary (INR 2,500) deductibles, totalling INR 3,500 per claim[2]. Thus the most you could receive is INR 600,000 less the INR 3,500 deductible, i.e., INR 596,500. The Return‑to‑Invoice add‑on would have increased the payout to the original invoice price, but it is not in force for this policy[1][4].",
+      "refused": false,
+      "cited_evidence": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "retrieved_evidence": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#2",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "cited_pages": [
+        3,
+        2,
+        3
+      ],
+      "retrieved_pages": [
+        3,
+        2,
+        4,
+        3
+      ],
+      "has_expected_evidence": true,
+      "evidence_group_count": 2,
+      "dataset_review_required": true,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true,
+      "polarity_detected": null,
+      "forbidden_found": [],
+      "numbers_not_in_cited_excerpts": [
+        "596,500"
+      ],
+      "required_matched": "2/2",
+      "completeness_matched": "1/1",
+      "completeness": "COMPLETE",
+      "evidence_groups_cited": "2/2",
+      "citation": "ACCURATE",
+      "outcome": "KEY_FACTS_PASS",
+      "fail_reasons": [],
+      "semantic_correctness": "NOT_ASSESSED",
+      "needs_human_review": true,
+      "review_reasons": [
+        "numbers not found in cited excerpts: ['596,500']"
+      ],
+      "metrics_included": [
+        "key_fact_match",
+        "completeness",
+        "citation_page_match",
+        "retrieval",
+        "multi_group_evidence",
+        "false_refusal",
+        "number_check"
+      ],
+      "finish_reason": "stop",
+      "prompt_tokens": 1008,
+      "completion_tokens": 397,
+      "reasoning_tokens": 197,
+      "total_tokens": 1405,
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "truncated": false,
+      "retrieval_latency_s": 0.185,
+      "generation_latency_s": 1.592,
+      "total_latency_s": 1.777,
+      "attempts": 1,
+      "retry_wait_s": 0.0
+    }
+  ]
+}

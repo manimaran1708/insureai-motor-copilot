@@ -21,6 +21,12 @@
           "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
           "observation": "Still present with header stripping: #16 again calls the voluntary deductible 'optional'; #4 says 'any voluntary deductible if chosen'. Unchanged by Experiment 1.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: legacy #16 under A described the voluntary deductible as 'optional' in 3/3 runs. Under D the answers were shorter and omitted it in 2/3 runs (r2 still said 'if elected').",
+          "observed_by": "AI-assisted review (Claude)"
         }
       ]
     },
@@ -43,6 +49,12 @@
           "phase": "2.4 Experiment 1B",
           "run": "history/20261128T112017Z_p24-exp1b-legacy-strip",
           "observation": "Worse in this run: #16 omits the engine exclusion entirely (automated completeness INCOMPLETE; was COMPLETE in legacy-regression-p23). Excerpt text and page order changed with stripping; single run, so cause (input change vs run variation) is not established.",
+          "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: legacy #16 restart exclusion stated in 3/3 runs under A and 0/3 under D, with identical retrieved pages and order ([2,1,3]) in both - preliminary directional signal that the cleaned excerpt text changes this answer; cause not established.",
           "observed_by": "AI-assisted review (Claude)"
         }
       ]
@@ -93,6 +105,12 @@
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "Improved with header stripping: answer now recognises purchased Consumables Cover, states the admissible own-damage repair condition, and does not apply the FAQ's general servicing statement over the purchased cover. Retrieval now includes motor_addon_covers.pdf#5 (2/2 evidence groups). Single run; pending human confirmation.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-036 FAIL 3/3 under A (denies cover using the FAQ servicing line), PASS 3/3 under D (purchased cover + admissible condition) - preliminary directional improvement, consistent with the D retrieval including motor_addon_covers.pdf#5.",
+          "observed_by": "AI-assisted review (Claude)"
         }
       ]
     },
@@ -116,6 +134,12 @@
           "phase": "2.4 Experiment 1B",
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "Improved with header stripping: motor_policy_schedule.pdf#1 retrieved at rank 3; answer gives '1 January 2027 to 31 December 2027 (both dates inclusive)' citing that page. Pending human confirmation.",
+          "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-001 FAIL 3/3 under A (Schedule p1 not retrieved), PASS 3/3 under D (correct dates citing Schedule p1) - preliminary directional improvement.",
           "observed_by": "AI-assisted review (Claude)"
         }
       ]
@@ -143,6 +167,12 @@
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "Partly improved: no longer claims consumables are covered and no computed total. Still assumes the windscreen damage is covered ('The insurer will pay the reasonable cost...') and says the deductible amount is not specified in the excerpts (motor_policy_schedule.pdf#2 was not retrieved). Automated label changed to CORRECT_ABSTENTION because of the phrase 'not specified'; that label is generous.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-043 FAIL 3/3 under both. A computes an INR 3,500 deduction and promises payment; D gives no figure but still says 'You will be paid the reasonable cost...' (coverage assumed). No observed difference on the frozen criteria.",
+          "observed_by": "AI-assisted review (Claude)"
         }
       ]
     },
@@ -166,6 +196,12 @@
           "phase": "2.4 Experiment 1B",
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "Unchanged with header stripping: answer still omits the restart exclusion although motor_policy_wording.pdf#7 was retrieved and cited. Not a retrieval problem.",
+          "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-011 restart exclusion stated in 1/3 runs under A and 2/3 under D, with identical excerpts within each configuration - inconclusive; shows model variation at temperature 0.",
           "observed_by": "AI-assisted review (Claude)"
         }
       ]
@@ -218,6 +254,12 @@
           "run": "history/20261128T111736Z_p24-exp1b-kb-dev-live-strip",
           "observation": "KB-031 unchanged: still states 'the highest amount you could receive ... is INR 596,500' without 'subject to human review'. KB-047 partly improved: no total figure, states IDV less INR 3,500 deductible, no approval; still no human-review qualification.",
           "observed_by": "AI-assisted review (Claude)"
+        },
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-031 user-facing 0/3 under A (1 token-limit failure + 2 unqualified INR 596,500) and 1/3 under D (2 unqualified INR 596,500, 1 without a net figure) - inconclusive. No run mentioned human review.",
+          "observed_by": "AI-assisted review (Claude)"
         }
       ]
     },
@@ -257,7 +299,15 @@
       "identified_by": "AI-assisted review (Claude) during Phase 2.4 Experiment 1B",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: full-width citation brackets recurred in KB-031 D r2 ('【2】'); answer also got appended ' [2] [4] [1]'.",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     },
     {
       "id": "SR-012",
@@ -273,7 +323,57 @@
       "identified_by": "AI-assisted review (Claude) during Phase 2.4 Experiment 1B",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: KB-021 deductible condition 2/3 under A vs 1/3 under D - inconclusive. Legacy #16 engine exclusion 3/3 under A vs 0/3 under D - preliminary directional regression (see SR-002).",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
+    },
+    {
+      "id": "SR-013",
+      "run": "history/targeted_20261128T115309Z_p24-exp1d-kb-A-r1",
+      "question_id": "KB-031",
+      "question": "My car was stolen and not recovered. What is the most I can receive, and would the Return to Invoice add-on raise it?",
+      "configuration": "A (preprocessing disabled), Experiment 1D round 1",
+      "finding": "COMPLETION-TOKEN EXHAUSTION / JSON RESPONSE FAILURE. Groq returned HTTP 400 BadRequestError, code json_validate_failed, failed_generation 'max completion tokens reached before generating a valid document'. Recorded as COMPLETION_TOKEN_LIMIT_ERROR (protocol amendment 1).",
+      "type": "execution_failure_token_limit",
+      "severity": "medium",
+      "user_facing_impact": "No answer. In app.py, rag.ask() raises, and the user sees only 'Question failed (BadRequestError). Check key, model availability, rate limits and network.', which does not explain the cause.",
+      "known_evidence": [
+        "Generation settings: openai/gpt-oss-120b, temperature 0, max_completion_tokens 700, JSON object mode, prompt SHA-256 e5b25dbb...",
+        "Retrieved evidence for that call: motor_policy_schedule.pdf#3, motor_claims_procedure.pdf#4, motor_addon_covers.pdf#3, motor_policy_schedule.pdf#2",
+        "Earlier KB-031 answers used 450-464 completion tokens (Phase 2.3 and 1B), with reasoning tokens counted inside the same 700 limit, and included multi-step payout arithmetic",
+        "First observed occurrence of the limit being reached in any run (previous maximum completion: 566 tokens)"
+      ],
+      "unknown_causes": [
+        "Exact tokens used by the failed call (the API reports no usage for it)",
+        "How the 700 tokens were split between hidden reasoning and the JSON answer",
+        "Whether the failure is repeatable for the same input at temperature 0, or run variation",
+        "Whether other long multi-part questions are similarly at risk"
+      ],
+      "potential_remediation_options_not_implemented": [
+        "Increase max_completion_tokens (requires approval; currently a fixed constraint)",
+        "Lower the model's reasoning effort if the API supports it for this model (requires verification and approval)",
+        "Prompt instruction to keep answers concise / avoid step-by-step arithmetic (prompt change requires approval)",
+        "Catch this error in rag.ask/app.py and show a clear user message, optionally retrying once with different settings",
+        "Structured output (json_schema) instead of json_object mode (requires verification)"
+      ],
+      "identified_by": "Automated runner error + AI-assisted analysis (Claude) during Phase 2.4 Experiment 1D",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null,
+      "observations": [
+        {
+          "phase": "2.4 Experiment 1D",
+          "run": "history/targeted_20261128T1153..1211_p24-exp1d-* (12 runs; verdicts in evaluation/review/targeted_1d_verdicts.json)",
+          "observation": "1D: no further token-limit failures in the remaining 41 calls. KB-031 under A used 575 and 664 completion tokens in r2/r3 (close to 700); under D 353-450. Unexplained: KB-021 A r3 reported 2,572 prompt tokens versus 1,292 in r1/r2 with an identical excerpt fingerprint (provider-side accounting not understood).",
+          "observed_by": "AI-assisted review (Claude)"
+        }
+      ]
     }
   ]
 }

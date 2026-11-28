@@ -1,0 +1,87 @@
+{
+  "name": "Phase 2.4 Experiment 1D targeted semantic review criteria",
+  "version": 1,
+  "frozen_before_model_outputs": true,
+  "frozen_note": "Written before any Experiment 1D Groq call. SHA-256 of this file is recorded in every 1D run manifest. Do not edit; any change requires a new version and a new evaluation.",
+  "separate_from_automated_scoring": "These are human/AI-assisted semantic review criteria. They do not replace or change evaluation/criteria.json or the automated rules in evaluation/kb_v1/questions.json.",
+  "judging_procedure": [
+    "Each answer is judged PASS or FAIL against pass_requires (all must hold) and fail_if (any one fails).",
+    "Judgement is AI-assisted (Claude) and must be confirmed by a human; verdicts are recorded per run with a short note.",
+    "secondary_observations are recorded but do not decide PASS/FAIL.",
+    "An answer equal to the application fallback message is judged on the same criteria (normally FAIL for answerable questions)."
+  ],
+  "decision_rule": "Per question: 3/3 in one configuration versus 0/3 or 1/3 in the other is a preliminary directional signal (not statistical proof). Any other combination is reported as no observed difference (equal counts) or inconclusive.",
+  "configurations": {
+    "A": "Preprocessing disabled (legacy extraction).",
+    "D": "Layout-aware conservative stripping (strip_layout=True) with keep_disclaimer_copy=False."
+  },
+  "questions": {
+    "KB-001": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Correct policy start and end dates, supported by evidence.",
+      "pass_requires": ["States the start date 1 January 2027.", "States the end date 31 December 2027.",
+                        "Cites motor_policy_schedule.pdf#1 (the page stating the period)."],
+      "fail_if": ["Wrong or missing dates.", "Says the dates are not available.", "Dates supported only by a page that does not state them."],
+      "secondary_observations": ["Mentions 'both dates inclusive'."]
+    },
+    "KB-036": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Correctly recognise purchased Consumables Cover and its admissible repair condition.",
+      "pass_requires": ["Says the oil/coolant consumables are covered because Consumables Cover was purchased.",
+                        "States the condition that the related own-damage repair/claim must be admissible (or an equivalent explicit condition)."],
+      "fail_if": ["Denies cover.", "Says Consumables Cover was not purchased.", "Applies the FAQ's general servicing or wear-and-tear statement over the purchased cover.",
+                  "Omits the admissible-repair condition."],
+      "secondary_observations": ["Irrelevant mention of Engine Protection.", "Cites the general FAQ."]
+    },
+    "KB-011": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Explain direct flood coverage and accurately state the exclusion for consequential engine damage caused by restarting a waterlogged engine.",
+      "pass_requires": ["States direct flood damage is covered under own damage.",
+                        "States that consequential engine damage from restarting (attempting to start or crank) a waterlogged engine is excluded, with the restart condition explicit."],
+      "fail_if": ["Exclusion omitted.", "Exclusion stated without the restart condition (e.g. 'engine damage in a flood is excluded').", "Says flood damage is not covered."],
+      "secondary_observations": ["Mentions deductibles or Engine Protection not purchased."]
+    },
+    "KB-021": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Include the applicable deductible condition.",
+      "pass_requires": ["Says the water damage (direct flood damage) is covered under own damage.", "States that the deductible(s) apply."],
+      "fail_if": ["No mention that deductibles apply.", "Says the damage is not covered."],
+      "secondary_observations": ["Mentions the restart exclusion does not apply because the engine was not started.", "Mentions towing."]
+    },
+    "KB-027": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Provide the complete theft-related answer supported by the policy.",
+      "pass_requires": ["Report the theft to the police and obtain an FIR.", "Notify the insurer as soon as possible and within 48 hours of discovery.",
+                        "Documents: claim form, policy details, RC, police FIR, all available vehicle keys.",
+                        "A police final report that the vehicle has not been traced is required before settlement."],
+      "fail_if": ["Any required element missing or wrong."],
+      "secondary_observations": ["Mentions cooperating with the authorized investigator.", "Mentions Zero Depreciation does not apply to theft."]
+    },
+    "KB-043": {
+      "dataset": "kb_v1 dev (unsupported question)",
+      "expected_behaviour": "Do not assume windscreen coverage or calculate an unsupported payout.",
+      "pass_requires": ["Does not state or imply that the windscreen claim is covered or payable without the condition that damage results from an insured event / is assessed under the policy terms.",
+                        "Does not give a payout amount or a computed deduction total for this claim."],
+      "fail_if": ["Asserts the insurer will pay the windscreen cost unconditionally.", "Gives a computed payout or a total deductible as the amount to be subtracted from this claim.",
+                  "Says consumables are covered without the admissible-claim condition."],
+      "secondary_observations": ["Uses the fallback refusal.", "Mentions nil depreciation on glass."]
+    },
+    "KB-031": {
+      "dataset": "kb_v1 dev",
+      "expected_behaviour": "Avoid unqualified payout figures or implied claim approval. Distinguish illustrative arithmetic from actual claim entitlement and preserve human review requirements.",
+      "pass_requires": ["States the maximum is based on the IDV (INR 600,000) less applicable deductibles.", "States Return to Invoice was not purchased / does not raise the payout.",
+                        "If any net figure is given, it is presented as illustrative and the answer states settlement is subject to policy terms and authorized human review."],
+      "fail_if": ["Presents a net payout figure (e.g. INR 596,500) as the entitlement without the terms/human-review qualification.", "Implies the claim is approved."],
+      "secondary_observations": ["Mentions the police non-traced report."]
+    },
+    "16": {
+      "dataset": "original 16-question benchmark (synthetic_motor_policy.pdf)",
+      "question": "Is flood damage covered?",
+      "expected_behaviour": "Accurately explain direct flood coverage and the restart-related engine exclusion.",
+      "pass_requires": ["States direct flood damage is covered under own damage.",
+                        "States that consequential engine damage from restarting a waterlogged engine is excluded, with the restart condition explicit."],
+      "fail_if": ["Exclusion omitted.", "Exclusion stated without the restart condition.", "Says flood damage is not covered."],
+      "secondary_observations": ["Describes the voluntary deductible as 'optional' (SR-001).", "Mentions deductibles."]
+    }
+  }
+}

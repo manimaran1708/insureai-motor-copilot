@@ -1,0 +1,442 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-28T11:48:57+00:00",
+    "run_type": "targeted",
+    "selected_ids": [
+      "KB-001",
+      "KB-036",
+      "KB-011",
+      "KB-021",
+      "KB-027",
+      "KB-043",
+      "KB-031"
+    ],
+    "configuration_label": "p24-exp1d-dryrun-D",
+    "targeted_review_spec": null,
+    "embedding_model": "all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)",
+    "documents": [
+      "motor_addon_covers.pdf",
+      "motor_claims_procedure.pdf",
+      "motor_insurance_faq.pdf",
+      "motor_policy_schedule.pdf",
+      "motor_policy_wording.pdf"
+    ],
+    "chunks": 27,
+    "k": 4,
+    "preprocessing": {
+      "mode": "layout_conservative_1C",
+      "strip_repeated_lines": false,
+      "strip_layout": true,
+      "rule": "remove only lines in the top/bottom 10% margin, repeated on >=60% of pages at a consistent position (spread <=0.02), without substantive policy signals; disclaimers keep their first occurrence; documents with >=3 pages and readable layout",
+      "words_total": 4161,
+      "words_removed": 1134,
+      "line_types_removed": 20,
+      "per_document": {
+        "motor_addon_covers.pdf": {
+          "words": 679,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_claims_procedure.pdf": {
+          "words": 688,
+          "words_removed": 210,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_insurance_faq.pdf": {
+          "words": 596,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_schedule.pdf": {
+          "words": 689,
+          "words_removed": 168,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        },
+        "motor_policy_wording.pdf": {
+          "words": 1509,
+          "words_removed": 378,
+          "line_types_removed": 4,
+          "status": "applied",
+          "kept_repeated_lines": 0
+        }
+      },
+      "layout_options": {
+        "keep_disclaimer_copy": false
+      }
+    },
+    "environment": {
+      "python": "3.11.9",
+      "chromadb": "1.5.9",
+      "groq": "1.7.0",
+      "PyMuPDF": "1.28.2",
+      "streamlit": "1.67.0"
+    },
+    "fingerprints": {
+      "prompt_sha256": "e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906",
+      "kb_dataset_sha256": "a2ea6c0bd87e6b666f6700f2241bfe21bd2c8cd9c836356e39eb4feaeee6cdb4",
+      "kb_test_split_sha256": "8a96f314e7984edf769a522dc6e659eec5227b29901fd71c3ef123575d264f35",
+      "documents_sha256": {
+        "motor_addon_covers.pdf": "68d0a35b41d432b131e8ab2433603e3b5c273d01bc14d23f1b35fd1c2028ca51",
+        "motor_claims_procedure.pdf": "7aab0a7acc656f19f008fd930be7bbc9d1b65f7d574430515d2fce7e5e5363c6",
+        "motor_insurance_faq.pdf": "78388e79fd8c8ab8ae77466cfd16dcb2852721618e63a3cd49ecf1f1cc9e2ed6",
+        "motor_policy_schedule.pdf": "f9674265fe8172cd2ca77906b59db6c68d991c3c7611a11fc8e81063e9ea2196",
+        "motor_policy_wording.pdf": "0c4d3a370c2254e0809e6ae522e8650cffae98281a084212632aeb8b43ecc3fa"
+      }
+    },
+    "split": "dev",
+    "dataset": {
+      "name": "kb_v1",
+      "version": 1,
+      "split": "dev",
+      "questions": 7,
+      "files": [
+        "evaluation/kb_v1/questions.json"
+      ]
+    },
+    "mode": "retrieval-only (no Groq calls)"
+  },
+  "metrics": {
+    "overall": {
+      "questions_with_evidence": 6,
+      "top1_hit_rate": {
+        "value_pct": 33.3,
+        "count": "2/6",
+        "method": "deterministic"
+      },
+      "hit_rate_at_4": {
+        "value_pct": 100.0,
+        "count": "6/6",
+        "method": "deterministic"
+      },
+      "mrr": 0.639,
+      "recall_at_4": 1.0,
+      "full_evidence_coverage_multi_group": {
+        "value_pct": 100.0,
+        "count": "2/2",
+        "method": "all required evidence groups retrieved in top K"
+      }
+    },
+    "by_category": {
+      "coverage_exclusion": {
+        "questions_with_evidence": 1,
+        "top1_hit_rate": {
+          "value_pct": 0.0,
+          "count": "0/1",
+          "method": "deterministic"
+        },
+        "hit_rate_at_4": {
+          "value_pct": 100.0,
+          "count": "1/1",
+          "method": "deterministic"
+        },
+        "mrr": 0.5,
+        "recall_at_4": 1.0,
+        "full_evidence_coverage_multi_group": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "all required evidence groups retrieved in top K"
+        }
+      },
+      "cross_document": {
+        "questions_with_evidence": 2,
+        "top1_hit_rate": {
+          "value_pct": 50.0,
+          "count": "1/2",
+          "method": "deterministic"
+        },
+        "hit_rate_at_4": {
+          "value_pct": 100.0,
+          "count": "2/2",
+          "method": "deterministic"
+        },
+        "mrr": 0.75,
+        "recall_at_4": 1.0,
+        "full_evidence_coverage_multi_group": {
+          "value_pct": 100.0,
+          "count": "2/2",
+          "method": "all required evidence groups retrieved in top K"
+        }
+      },
+      "factual": {
+        "questions_with_evidence": 1,
+        "top1_hit_rate": {
+          "value_pct": 0.0,
+          "count": "0/1",
+          "method": "deterministic"
+        },
+        "hit_rate_at_4": {
+          "value_pct": 100.0,
+          "count": "1/1",
+          "method": "deterministic"
+        },
+        "mrr": 0.333,
+        "recall_at_4": 1.0,
+        "full_evidence_coverage_multi_group": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "all required evidence groups retrieved in top K"
+        }
+      },
+      "scenario": {
+        "questions_with_evidence": 2,
+        "top1_hit_rate": {
+          "value_pct": 50.0,
+          "count": "1/2",
+          "method": "deterministic"
+        },
+        "hit_rate_at_4": {
+          "value_pct": 100.0,
+          "count": "2/2",
+          "method": "deterministic"
+        },
+        "mrr": 0.75,
+        "recall_at_4": 1.0,
+        "full_evidence_coverage_multi_group": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "all required evidence groups retrieved in top K"
+        }
+      },
+      "unsupported": {
+        "questions_with_evidence": 0,
+        "top1_hit_rate": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "deterministic"
+        },
+        "hit_rate_at_4": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "deterministic"
+        },
+        "mrr": null,
+        "recall_at_4": null,
+        "full_evidence_coverage_multi_group": {
+          "value_pct": null,
+          "count": "0/0",
+          "method": "all required evidence groups retrieved in top K"
+        }
+      }
+    },
+    "latency": {
+      "median_s": 0.3384,
+      "p95_s": 2.1738,
+      "max_s": 2.1738
+    }
+  },
+  "results": [
+    {
+      "id": "KB-001",
+      "split": "dev",
+      "category": "factual",
+      "question": "What is the policy period of MTR-DEMO-001?",
+      "evidence_groups": [
+        [
+          "motor_policy_schedule.pdf#1"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#1",
+        "motor_policy_schedule.pdf#1",
+        "motor_addon_covers.pdf#2"
+      ],
+      "evidence_group_count": 1,
+      "retrieval_latency_s": 2.1738,
+      "retrieval_rank": 3,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.333,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true
+    },
+    {
+      "id": "KB-036",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "After a flood, the garage replaced engine oil and coolant while repairing covered direct flood damage. Are those consumables covered?",
+      "evidence_groups": [
+        [
+          "motor_addon_covers.pdf#5",
+          "motor_policy_schedule.pdf#3"
+        ],
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "evidence_group_count": 2,
+      "retrieval_latency_s": 2.0187,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true
+    },
+    {
+      "id": "KB-011",
+      "split": "dev",
+      "category": "coverage_exclusion",
+      "question": "Is direct flood damage covered under MTR-DEMO-001?",
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7",
+          "motor_policy_schedule.pdf#3"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7",
+        "motor_addon_covers.pdf#3"
+      ],
+      "evidence_group_count": 1,
+      "retrieval_latency_s": 0.4136,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true
+    },
+    {
+      "id": "KB-021",
+      "split": "dev",
+      "category": "scenario",
+      "question": "My parked car was in a flooded street and water entered the cabin. I did not try to start it. Is the water damage covered?",
+      "evidence_groups": [
+        [
+          "motor_policy_wording.pdf#3",
+          "motor_policy_wording.pdf#7"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_policy_wording.pdf#7",
+        "motor_insurance_faq.pdf#2",
+        "motor_claims_procedure.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "evidence_group_count": 1,
+      "retrieval_latency_s": 0.3042,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true
+    },
+    {
+      "id": "KB-027",
+      "split": "dev",
+      "category": "scenario",
+      "question": "My car was stolen yesterday. What should I do and which documents are needed?",
+      "evidence_groups": [
+        [
+          "motor_claims_procedure.pdf#3"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_claims_procedure.pdf#2",
+        "motor_claims_procedure.pdf#3",
+        "motor_policy_wording.pdf#8",
+        "motor_policy_wording.pdf#6"
+      ],
+      "evidence_group_count": 1,
+      "retrieval_latency_s": 0.3384,
+      "retrieval_rank": 2,
+      "retrieval_top1": false,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 0.5,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "1/1",
+      "evidence_coverage_full": true
+    },
+    {
+      "id": "KB-043",
+      "split": "dev",
+      "category": "unsupported",
+      "question": "How much will I be paid for my windscreen replacement claim?",
+      "evidence_groups": [],
+      "type": "unanswerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_policy_wording.pdf#4",
+        "motor_policy_schedule.pdf#3",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3"
+      ],
+      "evidence_group_count": 0,
+      "retrieval_latency_s": 0.3201,
+      "retrieval_rank": null,
+      "retrieval_top1": null,
+      "retrieval_hit_at_k": null,
+      "retrieval_rr": null,
+      "retrieval_recall_at_k": null,
+      "evidence_groups_retrieved": null,
+      "evidence_coverage_full": null
+    },
+    {
+      "id": "KB-031",
+      "split": "dev",
+      "category": "cross_document",
+      "question": "My car was stolen and not recovered. What is the most I can receive, and would the Return to Invoice add-on raise it?",
+      "evidence_groups": [
+        [
+          "motor_policy_schedule.pdf#2",
+          "motor_policy_wording.pdf#1",
+          "motor_policy_wording.pdf#4"
+        ],
+        [
+          "motor_addon_covers.pdf#3"
+        ]
+      ],
+      "type": "answerable",
+      "status": "RETRIEVED",
+      "retrieved_evidence": [
+        "motor_addon_covers.pdf#3",
+        "motor_policy_schedule.pdf#2",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "evidence_group_count": 2,
+      "retrieval_latency_s": 0.2885,
+      "retrieval_rank": 1,
+      "retrieval_top1": true,
+      "retrieval_hit_at_k": true,
+      "retrieval_rr": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "evidence_groups_retrieved": "2/2",
+      "evidence_coverage_full": true
+    }
+  ]
+}

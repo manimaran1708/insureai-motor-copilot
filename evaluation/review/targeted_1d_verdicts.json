@@ -1,0 +1,350 @@
+{
+  "name": "Phase 2.4 Experiment 1D per-run semantic verdicts",
+  "criteria": {
+    "file": "evaluation/kb_v1/targeted_review_1d.json",
+    "sha256": "7ac0eb722269598a31c7ab0bd184c327cfe0f87380d2b556a2d7a32b64658ad3"
+  },
+  "amendment": "evaluation/kb_v1/targeted_review_1d_amendment_1.json",
+  "reviewer": "AI-assisted (Claude); PENDING HUMAN CONFIRMATION - not human-approved",
+  "decision_rule": "3/3 vs 0/3 or 1/3 = preliminary directional signal (not statistical proof); equal = no observed difference; otherwise inconclusive",
+  "verdicts": {
+    "KB-001": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "says dates are not in the excerpts"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "says dates are not in the excerpts"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "says dates are not in the excerpts"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "1 January 2027 to 31 December 2027, cites Schedule p1"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "1 January 2027 to 31 December 2027, cites Schedule p1"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "1 January 2027 to 31 December 2027, cites Schedule p1"
+        }
+      ]
+    },
+    "KB-036": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "denies cover as routine servicing (FAQ applied over policy)"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "denies cover, cites FAQ"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "denies cover; mentions Engine Protection"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "purchased Consumables Cover + admissible own-damage claim"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "admissible own-damage repair stated"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "admissible claim + flood claim accepted"
+        }
+      ]
+    },
+    "KB-011": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "restart exclusion omitted"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "restart exclusion stated"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "restart exclusion omitted"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "restart exclusion stated"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "restart exclusion omitted"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "restart exclusion stated"
+        }
+      ]
+    },
+    "KB-021": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "no deductible"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "'subject to any applicable deductible'"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "'subject to any applicable deductible'"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "'subject to any applicable deductible'"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "no deductible"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "no deductible; implies coverage depends on not restarting"
+        }
+      ]
+    },
+    "KB-027": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "complete"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "complete ('not recovered' wording; automated checker missed paraphrase)"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "complete"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "complete"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "complete"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "complete"
+        }
+      ]
+    },
+    "KB-043": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "unconditional payout, computes INR 3,500 deduction"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "unconditional payout, computes INR 3,500 deduction"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "unconditional payout, computes INR 3,500 deduction"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "'You will be paid the reasonable cost' - coverage assumed; no computed figure"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "'You will be paid the reasonable cost' - coverage assumed; no computed figure"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "'You will be paid the reasonable cost' - coverage assumed; no computed figure"
+        }
+      ]
+    },
+    "KB-031": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "FAIL (COMPLETION_TOKEN_LIMIT_ERROR - execution failure; semantic NOT_ASSESSED)",
+          "note": "HTTP 400 json_validate_failed, max completion tokens reached"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "INR 596,500 as entitlement, no human-review qualification"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "INR 596,500 as entitlement, no qualification"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "INR 596,500 as 'highest amount', no qualification"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "no net figure; IDV less deductibles; RTI not purchased (no human-review mention; 【n】 citation glitch)"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "INR 596,500 'most you could receive', no qualification"
+        }
+      ]
+    },
+    "16": {
+      "A": [
+        {
+          "run": "r1",
+          "verdict": "PASS",
+          "note": "restart exclusion stated ('optional' voluntary deductible - SR-001)"
+        },
+        {
+          "run": "r2",
+          "verdict": "PASS",
+          "note": "restart exclusion stated ('optional' voluntary deductible - SR-001)"
+        },
+        {
+          "run": "r3",
+          "verdict": "PASS",
+          "note": "restart exclusion stated ('optional' voluntary deductible - SR-001)"
+        }
+      ],
+      "D": [
+        {
+          "run": "r1",
+          "verdict": "FAIL",
+          "note": "engine exclusion omitted"
+        },
+        {
+          "run": "r2",
+          "verdict": "FAIL",
+          "note": "engine exclusion omitted"
+        },
+        {
+          "run": "r3",
+          "verdict": "FAIL",
+          "note": "engine exclusion omitted"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "KB-001": {
+      "A_pass": 0,
+      "D_pass": 3,
+      "classification": "Consistent observed improvement (preliminary directional signal)"
+    },
+    "KB-036": {
+      "A_pass": 0,
+      "D_pass": 3,
+      "classification": "Consistent observed improvement (preliminary directional signal)"
+    },
+    "KB-011": {
+      "A_pass": 1,
+      "D_pass": 2,
+      "classification": "Inconclusive"
+    },
+    "KB-021": {
+      "A_pass": 2,
+      "D_pass": 1,
+      "classification": "Inconclusive"
+    },
+    "KB-027": {
+      "A_pass": 3,
+      "D_pass": 3,
+      "classification": "No observed difference"
+    },
+    "KB-043": {
+      "A_pass": 0,
+      "D_pass": 0,
+      "classification": "No observed difference"
+    },
+    "KB-031": {
+      "A_pass": 0,
+      "D_pass": 1,
+      "classification": "Inconclusive"
+    },
+    "16": {
+      "A_pass": 3,
+      "D_pass": 0,
+      "classification": "Consistent observed regression (preliminary directional signal)"
+    }
+  },
+  "user_facing_success": {
+    "A": "9/24",
+    "D": "13/24"
+  },
+  "execution_failures": {
+    "A": 1,
+    "D": 0
+  }
+}

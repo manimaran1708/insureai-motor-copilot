@@ -303,6 +303,96 @@ def test_compare_retrieval_refuses_different_question_sets(tmp_path):
                              _retrieval_file(tmp_path / 'c' / 'retrieval.json', two))
 
 
+# ---------------------------------------------------------------- Phase 2.4 Experiment 1D targeted runs (--ids)
+def test_select_items_by_exact_id_in_given_order():
+    dev, spec = ev.load_kb_dataset(split='dev')
+    chosen = ev.select_items(dev, 'KB-036,KB-001', all_ids=[q['id'] for q in spec['questions']],
+                             test_ids=[q['id'] for q in spec['questions'] if q['split'] == 'test'])
+    assert [i['id'] for i in chosen] == ['KB-036', 'KB-001']
+
+def test_select_items_rejects_unknown_duplicate_and_held_out_ids():
+    dev, spec = ev.load_kb_dataset(split='dev')
+    all_ids = [q['id'] for q in spec['questions']]
+    test_ids = [q['id'] for q in spec['questions'] if q['split'] == 'test']
+    with pytest.raises(ev.EvalDataError, match='Unknown'):
+        ev.select_items(dev, 'KB-001,KB-999', all_ids, test_ids)
+    with pytest.raises(ev.EvalDataError, match='Duplicate'):
+        ev.select_items(dev, 'KB-001,KB-001', all_ids, test_ids)
+    with pytest.raises(ev.EvalDataError, match='frozen held-out test split'):
+        ev.select_items(dev, f'KB-001,{test_ids[0]}', all_ids, test_ids)
+    with pytest.raises(ev.EvalDataError, match='No question IDs'):
+        ev.select_items(dev, ' , ', all_ids, test_ids)
+
+def test_select_items_legacy_integer_ids():
+    items = ev.load_dataset()
+    assert [i['id'] for i in ev.select_items(items, '16', [i['id'] for i in items])] == [16]
+
+def test_select_items_without_ids_returns_everything_unchanged():
+    items = ev.load_dataset()
+    assert ev.select_items(items, None, [i['id'] for i in items]) is items
+
+def test_targeted_runs_cannot_overwrite_latest_or_look_like_full_runs(tmp_path):
+    results = [ev.run_question(IDV, search, good_ask, 'k', 'm')]
+    meta = {**META, 'run_type': 'targeted', 'selected_ids': [1]}
+    dest = ev.write_reports(results, ev.aggregate(results), meta, tmp_path, 'unit')
+    assert dest.name.startswith('targeted_') and not (tmp_path / 'latest.json').exists()
+    assert 'TARGETED RUN' in (dest / 'summary.md').read_text(encoding='utf-8')
+    manifest = json.loads((dest / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['run_type'] == 'targeted' and manifest['selected_ids'] == [1]
+
+def test_targeted_retrieval_reports_are_prefixed(tmp_path, monkeypatch):
+    monkeypatch.setattr(ev, 'KB_DATASET', ev.KB_DATASET)
+    rows = [ev.run_retrieval(KB_ITEMS['KB-001'], lambda q: [Chunk('x', SCH, 1)])]
+    meta = {'timestamp_utc': '2026-01-01T00:00:00+00:00', 'run_type': 'targeted', 'selected_ids': ['KB-001'],
+            'split': 'dev', 'documents': [SCH], 'chunks': 1}
+    dest = ev.write_retrieval_report(rows, ev.aggregate_retrieval(rows), meta, tmp_path, 'unit')
+    assert dest.name.startswith('targeted_')
+
+TOKEN_LIMIT_MSG = ("Error code: 400 - {'error': {'message': \"Failed to generate JSON. Please adjust your prompt.\", "
+                   "'type': 'invalid_request_error', 'code': 'json_validate_failed', "
+                   "'failed_generation': 'max completion tokens reached before generating a valid document'}}")
+
+def test_completion_token_exhaustion_is_classified_and_not_retried():
+    sleeps = []
+    def ask(*args):
+        raise FakeAPIError(TOKEN_LIMIT_MSG, status_code=400)
+    r = ev.run_question(IDV, search, ask, 'gsk_fake_test_key_0001', 'm', sleep=sleeps.append)
+    assert r['status'] == 'COMPLETION_TOKEN_LIMIT_ERROR' and r['http_status'] == 400 and r['attempts'] == 1
+    assert 'max completion tokens reached' in r['error'] and sleeps == []
+    assert 'answer' not in r and 'outcome' not in r                     # nothing fabricated
+
+def test_other_400_errors_stay_api_errors():
+    def ask(*args):
+        raise FakeAPIError("Error code: 400 - {'error': {'code': 'json_validate_failed', 'failed_generation': 'bad'}}",
+                           status_code=400)
+    assert ev.run_question(IDV, search, ask, 'k', 'm')['status'] == 'API_ERROR'
+
+def test_aggregate_counts_token_limit_errors_as_execution_errors():
+    ok = ev.run_question(IDV, search, good_ask, 'k', 'm')
+    limit = ev.run_question(IDV, search, lambda *a: (_ for _ in ()).throw(FakeAPIError(TOKEN_LIMIT_MSG, 400)), 'k', 'm')
+    m = ev.aggregate([ok, limit])
+    assert m['evaluated'] == 1 and m['execution_errors'] == 1
+    assert m['execution_error_types'] == {'COMPLETION_TOKEN_LIMIT_ERROR': 1}
+
+def test_runner_refuses_held_out_id_before_indexing():
+    test_id = next(q['id'] for q in json.loads(ev.KB_DATASET.read_text(encoding='utf-8'))['questions']
+                   if q['split'] == 'test')
+    with pytest.raises(ev.EvalDataError, match='frozen held-out'):
+        ev.main(['--dataset', 'kb', '--split', 'dev', '--retrieval-only', '--ids', f'KB-001,{test_id}'])
+
+def test_run_question_records_request_params_timestamp_and_excerpt_fingerprint():
+    recorder = ev.UsageRecorder()
+    def ask(*args):
+        recorder.last = NS(choices=[NS(finish_reason='stop')], usage=None)
+        recorder.last_params = {'model': 'm', 'temperature': 0, 'max_completion_tokens': 700}
+        return good_ask(*args)
+    r = ev.run_question(IDV, search, ask, 'k', 'm', recorder)
+    assert r['request_params'] == {'model': 'm', 'temperature': 0, 'max_completion_tokens': 700}
+    assert r['started_utc'] and len(r['retrieved_excerpts_sha256']) == 64
+    again = ev.run_question(IDV, search, ask, 'k', 'm', recorder)
+    assert again['retrieved_excerpts_sha256'] == r['retrieved_excerpts_sha256']     # same excerpts -> same fingerprint
+
+
 def test_retrieval_rank_and_recall():
     r = scored('What is the IDV?', 'INR 600,000 [1].', [1], retrieved=(2, 1, 3))
     assert r['retrieval_rank'] == 2 and r['retrieval_top1'] is False and r['retrieval_recall_at_k'] == 1.0

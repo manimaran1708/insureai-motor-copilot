@@ -1,8 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **Baseline:** Phase 2.3 accepted as the development baseline (Git commit `b88207c`) · **Current:** Phase 2.4 retrieval optimization - Experiments 1A (`b62d82a`), 1B (`d78698d`) and 1C (layout-aware, retrieval only) done; preprocessing NOT enabled by default; awaiting approval for the repeat evaluation
+**Checkpoint:** 2026-11-28 · **Phase 2.4 retrieval optimization CONCLUDED** (Experiments 1A `b62d82a`, 1B `d78698d`, 1C `fced8e0`, 1D in the Phase 2.4 final commit) · **Next:** Phase 2.5 prompt engineering - **NOT started, awaiting approval**
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
+
+## Resume here (read first after a break or context compaction)
+
+1. **State:** Phase 2.4 is concluded and committed. Nothing is running; no API calls are pending. Working tree should be clean (`git status`).
+2. **Next approved action:** none yet. The owner must approve Phase 2.5 before any work starts. The proposed plan is in section 16 (do not execute it without approval).
+3. **Retrieval configuration (evaluation only; NOT enabled in the app):** five-document knowledge base = Variant D (`--strip-layout --layout-drop-disclaimer-copy`); original `synthetic_motor_policy.pdf` = Variant A (no cleaning); arbitrary user uploads = no cleaning. See section 12 "Retrieval configuration decision".
+4. **Hard rules:** see `CLAUDE.md`. In short: no Groq calls, prompt/model/token-limit/citation-validator/criteria changes or commits without approval; never open `.env`; never run or inspect the frozen kb_v1 test split; never overwrite `evaluation/results/history/`; all 13 review findings stay OPEN until a human decides.
+5. **Check before working:** `.\.venv\Scripts\python.exe -m pytest -q` -> 237 passed.
 
 ## 1. Objective
 
@@ -41,7 +49,7 @@ evaluation/run_eval.py reuses the same pipeline (no copies) and adds scoring, hi
 
 ## 4. Tests
 
-**226 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 65, test_knowledge_base 11, test_kb_dataset 54, test_preprocessing 21, test_layout_preprocessing 34. No test calls Groq. (Phase 2.3 checkpoint: 167.)
+**237 passed, 0 failed, 0 skipped** (`.venv\Scripts\python.exe -m pytest -q`): test_core 11, test_retrieval 3, test_validation 27, test_eval 76, test_knowledge_base 11, test_kb_dataset 54, test_preprocessing 21, test_layout_preprocessing 34. No test calls Groq. (Phase 2.3 checkpoint: 167.)
 
 ## 5. Knowledge bases
 
@@ -122,6 +130,7 @@ All **OPEN, not human-approved** (`human_decision: null`).
 | SR-010 | KB-019/025/029/033/034 | Evaluation checker false alarms (dataset v2 candidates) | low |
 | SR-011 | KB-003 | Full-width citation brackets `【n】` not recognised; duplicated-looking citations | low |
 | SR-012 | KB-021, legacy #16 | Completeness regressions in the stripping runs (deductible; engine exclusion) | medium |
+| SR-013 | KB-031 (config A) | Completion-token exhaustion: HTTP 400 json_validate_failed, no answer for the user | medium |
 
 Experiment 1B observations (AI-assisted, not human-approved) are attached to SR-001 to SR-010 under `observations`: SR-004 and SR-005 improved; SR-002 worse in this run; SR-006 and SR-009 partly improved; SR-003, SR-007, SR-008 unchanged.
 
@@ -229,11 +238,64 @@ Pages with nothing removed keep their exact legacy text. `boilerplate_report()` 
 
 1C is suitable for further live testing: it removes the same boilerplate as 1A on the current documents, protects substantive conditions (including inside margins), and falls back safely. Recommended variant for the repeat evaluation: **1C without the disclaimer copy in the embedded text** (diagnostic D), because the kept copy measurably hurts retrieval while the disclaimer remains available in document content, the PDFs and the app banner - but this trades a literal "disclaimer in every document's indexed text" requirement for retrieval quality and needs your decision. Do not enable any preprocessing by default until the repeat evaluation is reviewed.
 
-### Next step (needs approval)
+### Decision: Variant D selected (approved 2026-11-28; Experiment 1C committed as `fced8e0`)
 
-1. Decide the 1C variant (disclaimer copy kept vs not kept in the indexed text).
-2. Approve the small `--ids` runner change and the 48-call repeat evaluation above.
-3. Later (separate approval): application default (requires an `app.py` change); general FAQ ranking above policy-specific pages; k=4 vs k=6.
+Variant D = layout-aware conservative stripping (`strip_layout=True`) with `keep_disclaimer_copy=False`. Rationale and scope:
+- Variant D achieves **Hit@4 100% (22/22)** and **Recall@4 1.0** on the current kb_v1 development dataset (identical to 1A; C with the disclaimer copy: 21/22 and 0.932).
+- Original PDFs remain unchanged (`synthetic_motor_policy.pdf` SHA-256 `d68b36dd...`; knowledge-base PDFs match `manifest.json`).
+- Synthetic-data identifiers remain available in document content (e.g. "Sample Insurer (Fictional)" in every knowledge-base document; "synthetic portfolio data and not insurance advice" in body text).
+- The application disclaimer (`app.py` banner) is unchanged.
+- Repeated disclaimer text in page margins is excluded from semantic search (it is not indexed); it remains in the PDFs.
+- **Approval applies only to the controlled synthetic knowledge base.** It is **not** a guarantee of safe preprocessing for arbitrary user-uploaded PDFs.
+- Preprocessing stays **disabled by default** (`extract_chunks` defaults; `app.py` untouched).
+
+**Known limitation:** substantive conditions are protected by a fixed list of policy-wording keywords and patterns; an unusually phrased condition (using none of the listed words) printed in a page margin at the same position on >=60% of pages could still be removed.
+
+**Possible future enhancements (not implemented, not part of this experiment):** conservative boilerplate allowlisting (remove only lines matching known header/footer/page-number templates, keep everything else); separate governance metadata (store removed disclaimers and document identity as non-searchable metadata shown to users and passed to the model outside the embedding).
+
+### Next step
+
+Experiment 1D - targeted repeat evaluation (approved; see below).
+
+### Experiment 1D - targeted repeat evaluation: COMPLETE (48/48 planned outcomes; resumed under protocol amendment 1)
+
+- **Calls:** 48 attempted; 47 successful responses; 1 execution failure (KB-031, configuration A, round 1: `COMPLETION_TOKEN_LIMIT_ERROR`); 0 retries; 0 rate limits; 0 other errors. Known tokens: 67,510 (failed call not reported by the API). Active time about 8.6 minutes (11:51:47-11:53:10 and 12:04:23-12:11:36 UTC).
+- **Protocol amendment 1** (`evaluation/kb_v1/targeted_review_1d_amendment_1.json`, 2026-11-28): token-limit JSON failures are `COMPLETION_TOKEN_LIMIT_ERROR`, user-facing FAIL, semantic/completeness/citation NOT_ASSESSED; frozen criteria file unchanged (SHA-256 `7ac0eb72...`, recorded in every 1D manifest). The runner now classifies this error and supports `--stop-after-token-limit-errors N`.
+- **Settings (recorded per call):** `openai/gpt-oss-120b`, temperature 0, `max_completion_tokens` 700, `response_format` json_object; prompt `e5b25dbb...`; A = no preprocessing; D = `strip_layout` with `keep_disclaimer_copy=False`.
+- **Retrieval consistency:** identical retrieved pages and identical excerpt fingerprints across the 3 runs in all 16 question/configuration pairs. Answers still differed between runs with identical input (model variation at temperature 0).
+- **Per-run verdicts (AI-assisted, pending human confirmation):** `evaluation/review/targeted_1d_verdicts.json`.
+
+| Question (frozen criterion) | A pass | D pass | Classification |
+|---|---|---|---|
+| KB-001 policy dates with evidence | 0/3 | 3/3 | Consistent observed improvement (preliminary directional signal) |
+| KB-036 purchased Consumables Cover + admissible condition | 0/3 | 3/3 | Consistent observed improvement (preliminary directional signal) |
+| KB-011 restart exclusion | 1/3 | 2/3 | Inconclusive |
+| KB-021 deductible condition | 2/3 | 1/3 | Inconclusive |
+| KB-027 complete theft answer | 3/3 | 3/3 | No observed difference |
+| KB-043 no windscreen coverage assumption | 0/3 | 0/3 | No observed difference (both fail) |
+| KB-031 qualified payout | 0/3 (1 execution failure) | 1/3 | Inconclusive |
+| Original #16 restart exclusion | 3/3 | 0/3 | Consistent observed regression (preliminary directional signal) |
+| **Overall user-facing success** | **9/24** | **13/24** | execution failures A 1, D 0 |
+
+Three runs per configuration do not establish statistical significance.
+
+### Experiment 1D status history: paused after 7 of 48 calls (2026-11-28 11:53 UTC), resumed 12:04 UTC
+
+- `--ids` targeted runner implemented and tested (234 tests passing); targeted runs are prefixed `targeted_`, record `run_type`/`selected_ids`/request settings/excerpt fingerprints, and never update `latest.*`. Two retrieval-only dry runs (`20261128T114833Z_p24-exp1d-dryrun-A`, `...114857Z_p24-exp1d-dryrun-D`) were written before the prefix fix and are labelled targeted in their metadata.
+- Frozen semantic criteria: `evaluation/kb_v1/targeted_review_1d.json`, SHA-256 `7ac0eb72...`, frozen 11:50:40 UTC before any 1D call.
+- Run `targeted_20261128T115309Z_p24-exp1d-kb-A-r1` (configuration A, round 1): 6 answers recorded; **KB-031 failed with HTTP 400 `json_validate_failed` - "max completion tokens reached before generating a valid document"** (the 700-token completion limit was exhausted in JSON mode; first time the limit has been hit). The interleaved script stopped by design on the first execution error. 9,206 tokens used by the 6 completed calls (the failed call's usage is not reported by the API).
+- Resumed with Option 1 (protocol amendment 1); completed 12:11:36 UTC.
+
+### Retrieval configuration decision (owner decision, 2026-11-28) - Phase 2.4 concluded
+
+- **Variant D** (layout-aware conservative stripping, `keep_disclaimer_copy=False`) is selected for further development **for the controlled five-document synthetic knowledge base only**.
+- **Variant A** (no cleaning) is retained for the original `synthetic_motor_policy.pdf`.
+- **Arbitrary user-uploaded documents must not automatically use cleaning.** Preprocessing remains disabled by default; **no application default has changed** (`app.py` and `extract_chunks` defaults untouched).
+- This configuration decision was **made after observing development results** (dev split and targeted 1D runs); it is not an independent validation.
+- **The original flood regression remains unresolved** (original #16: restart exclusion 3/3 under A vs 0/3 under D; SR-002 / SR-012). Header-only vs footer-only investigation is deferred.
+- **No universal preprocessing safety or generalization claim is made.** Results apply to this synthetic corpus and dev dataset only.
+- The AI-assisted semantic verdicts (`evaluation/review/targeted_1d_verdicts.json`) and all review observations have **not received human semantic approval**. All 13 review findings remain OPEN.
+- Retrieval optimization experiments are concluded for Phase 2.4.
 
 Constraints carried forward: do not touch the frozen test split; do not change model, embedding model, prompt or token limit without approval; record new criteria/dataset versions; report rule changes separately from model improvements.
 
@@ -267,3 +329,54 @@ An actual Groq API key had been added to `.env.example` by accident; the owner r
 - Local repository on branch `main`. First commit `b88207c` "Checkpoint: Phase 2.3 multi-document knowledge base and evaluation baseline" (76 files). No remote; nothing pushed.
 - `.gitattributes` marks `*.pdf binary` so Git never converts PDF bytes (protects the original synthetic PDF on Windows).
 - Do not commit, push or create a remote repository without approval.
+- Commits: `b88207c` Phase 2.3 checkpoint · `b62d82a` Exp 1(A) · `d78698d` Exp 1B · `fced8e0` Exp 1C · Phase 2.4 final commit "Phase 2.4 Experiment 1D: targeted repeat evaluation (A vs D)" (see `git log`).
+
+## 16. Phase 2.5 handover (prompt engineering) - PLAN ONLY, NOT STARTED
+
+### Baseline at the end of Phase 2.4
+
+| Item | Value |
+|---|---|
+| Model / generation | `openai/gpt-oss-120b`, temperature 0, `max_completion_tokens` 700, `response_format` json_object (`src/rag.py ask()`) |
+| Prompt | v2, SHA-256 `e5b25dbb72f6...` (`src/rag.py SYSTEM`) |
+| Citation validator | `src/rag.py validate()` (Phase 2 Step 1 version; recognises `[n]` only) |
+| Retrieval | MiniLM all-MiniLM-L6-v2 (ChromaDB default, ONNX), ephemeral ChromaDB, chunk 180 words / 35 overlap, k=4 |
+| Preprocessing per corpus | Knowledge base: Variant D (`--strip-layout --layout-drop-disclaimer-copy`, 27 chunks). Original PDF: Variant A (3 chunks). Uploads/app: none |
+| Automated criteria | `evaluation/criteria.json` v3 (original 16); `evaluation/kb_v1/questions.json` v1 (kb_v1) |
+| Tests | 237 passing |
+
+**Final retrieval metrics (kb_v1 dev, 22 questions with evidence, k=4):** Variant D Top-1 17/22, Hit@4 22/22, MRR 0.879, Recall@4 1.0, full evidence coverage 6/6, duplicate slots 0 (Variant A: 17/22, 21/22, 0.856, 0.932, 5/6, 4). Archive: `history/20261128T113401Z_p24-exp1c-D-1C-diagnostic-no-disclaimer-copy` vs `history/20261128T113208Z_p24-exp1c-A-none`.
+
+**Targeted repeat evaluation (1D, A vs D, 3 runs each, AI-assisted verdicts):** KB-001 0/3 -> 3/3 and KB-036 0/3 -> 3/3 (preliminary improvement); original #16 3/3 -> 0/3 (preliminary regression); KB-011 1/3 vs 2/3, KB-021 2/3 vs 1/3, KB-031 0/3 vs 1/3 (inconclusive); KB-027 3/3 both; KB-043 0/3 both. User-facing 9/24 vs 13/24. Archive: `history/targeted_20261128T115309Z...` to `targeted_20261128T121136Z...` (12 runs), criteria `evaluation/kb_v1/targeted_review_1d.json` (`7ac0eb72...`), amendment `targeted_review_1d_amendment_1.json`, verdicts `evaluation/review/targeted_1d_verdicts.json`.
+
+**Baseline archive references for Phase 2.5 comparisons:**
+- kb_v1 dev live, no cleaning (Phase 2.3): `history/20261128T013708Z_kb-dev-live`
+- kb_v1 dev live, 1A cleaning: `history/20261128T111736Z_p24-exp1b-kb-dev-live-strip`
+- Original 16, no cleaning (current prompt): `history/20261128T013104Z_legacy-regression-p23` (also `evaluation/results/latest.*`)
+- Note: there is **no full-dev live run with Variant D yet**; the recommended first Phase 2.5 step creates it.
+
+### Unresolved issues carried into Phase 2.5 (all OPEN, not human-approved)
+
+- Semantic: SR-001 unsupported "optional" deductible wording; SR-002/SR-012 flood restart exclusion omitted (original #16 regression under D); SR-003 theft zero-depreciation limitation omitted; SR-006 windscreen coverage assumed (KB-043); SR-007 KB-011 restart exclusion unstable; SR-008 towing benefit omitted; SR-009 unqualified derived payout INR 596,500 (KB-031/KB-047), no human-review mention; SR-010 checker false alarms (dataset v2 candidates).
+- Improved by Variant D but still OPEN: SR-004 (KB-036), SR-005 (KB-001).
+- Execution reliability: **SR-013 completion-token exhaustion** - KB-031 under A hit the 700-token limit (HTTP 400 json_validate_failed); other KB-031 answers used 575 and 664 tokens; the app shows only "Question failed (BadRequestError)".
+- Citation formatting: **SR-011** full-width brackets `【n】` are not recognised by `validate()`, producing duplicated-looking citations (seen in KB-003 and KB-031).
+- Model variation: identical excerpts at temperature 0 still produce different answers; single runs are not reliable evidence.
+
+### Held-out dataset restrictions (unchanged)
+
+kb_v1 test split (25 questions, `test_split_sha256 = 8a96f314...`) has never been run or inspected for answers. It must not be used for tuning. The runner refuses `--split test` without `--allow-test-split` and rejects test IDs in `--ids`. Use it only in a separately approved independent test phase.
+
+### Proposed Phase 2.5 plan (controlled; do not execute without approval)
+
+Principles: one change per experiment; freeze semantic criteria and record the prompt SHA-256 before each live run; compare on the same questions and configurations; dev split + original 16 only; repeat runs (3) for targeted questions; report automated scores separately from AI-assisted review; findings stay OPEN until human review.
+
+0. **Baseline run (no prompt change):** full kb_v1 dev (Variant D) + original 16 (Variant A) with the current prompt, to give Phase 2.5 a matched baseline (about 41 calls).
+1. **Prompt experiment P1 - grounding and unsupported assumptions:** only state coverage that the excerpts establish; when cover depends on an insured event or assessment, say so (targets SR-006 / KB-043).
+2. **P2 - policy-specific evidence over general FAQ information:** prefer Schedule/Wording over general FAQ statements; flag general information as general (targets SR-004 under A-type retrieval, KB-011 FAQ ranking).
+3. **P3 - relevant exclusions, conditions and deductibles:** state conditions with their qualifying wording (e.g. "from restarting a waterlogged engine"), applicable deductibles and relevant benefits (targets SR-002/SR-012, SR-007, SR-008, SR-003, KB-021).
+4. **P4 - human review and derived figures:** never present a computed payout as an entitlement; label arithmetic as illustrative and state that settlement is subject to policy terms and authorized human review (targets SR-009).
+5. **P5 - concise structured JSON:** shorter answers, no step-by-step working, to reduce completion-token use (targets SR-013 risk; measure completion tokens and finish status).
+6. **Separate experiments, each needing its own approval (not combined with prompt changes):** token budget / reasoning effort (SR-013); citation validator support for `【n】` (SR-011); app error message for token-limit failures; dataset v2 checker fixes (SR-010, dev only).
+
+Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus about 48 calls for a targeted 3-run repeat - estimate and approve per experiment.

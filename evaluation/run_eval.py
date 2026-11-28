@@ -91,8 +91,10 @@ def history_dir_name(timestamp_utc, label):
     return f'{stamp}_{label}' if label else stamp
 
 
-def _new_history_dir(out_dir, timestamp_utc, label):
-    dest = Path(out_dir) / HISTORY / history_dir_name(timestamp_utc, label)
+def _new_history_dir(out_dir, timestamp_utc, label, run_type=None):
+    """Targeted runs get a 'targeted_' prefix so they can never be mistaken for full benchmark runs."""
+    prefix = 'targeted_' if run_type == 'targeted' else ''
+    dest = Path(out_dir) / HISTORY / (prefix + history_dir_name(timestamp_utc, label))
     if dest.exists():
         raise FileExistsError(f'History entry already exists, not overwriting: {dest.name}')
     dest.mkdir(parents=True)
@@ -102,7 +104,8 @@ def _new_history_dir(out_dir, timestamp_utc, label):
 def _manifest(meta, label, extra=None):
     keep = ('timestamp_utc', 'model', 'embedding_model', 'document', 'chunks', 'k', 'generation_settings',
             'dataset', 'fingerprints', 'environment', 'source_run_timestamp_utc', 'rescore_note',
-            'rescore_criteria_sha256', 'documents', 'dataset_name', 'split')
+            'rescore_criteria_sha256', 'documents', 'dataset_name', 'split', 'run_type', 'selected_ids',
+            'preprocessing', 'targeted_review_spec', 'configuration_label')
     return {'label': label, **{k: meta[k] for k in keep if k in meta}, **(extra or {})}
 
 
@@ -221,6 +224,29 @@ def load_kb_dataset(path=KB_DATASET, split=None):
                       'require_all_evidence_groups': bool(q.get('require_all_evidence_groups')),
                       'human_review': q.get('human_review', 'if_flagged')})
     return items, spec
+
+
+def select_items(items, ids, all_ids, test_ids=()):
+    """--ids: pick questions by exact ID, in the order given. None = all items, unchanged.
+    Rejects empty, duplicate, held-out (test split) and unknown IDs."""
+    if ids is None:
+        return items
+    wanted = [x.strip() for x in str(ids).split(',') if x.strip()]
+    if not wanted:
+        raise EvalDataError('No question IDs given to --ids')
+    duplicates = sorted({x for x in wanted if wanted.count(x) > 1})
+    if duplicates:
+        raise EvalDataError(f'Duplicate IDs in --ids: {duplicates}')
+    held_out = [x for x in wanted if x in {str(t) for t in test_ids}]
+    if held_out:
+        raise EvalDataError(f'IDs belong to the frozen held-out test split and cannot be run: {held_out}')
+    by_id = {str(i['id']): i for i in items}
+    unknown = [x for x in wanted if x not in by_id]
+    if unknown:
+        known_elsewhere = [x for x in unknown if x in {str(a) for a in all_ids}]
+        raise EvalDataError(f'Unknown IDs for this dataset/split: {unknown}'
+                            + (f' (exist in another split: {known_elsewhere})' if known_elsewhere else ''))
+    return [by_id[x] for x in wanted]
 
 
 def item_type(item):
@@ -442,6 +468,7 @@ class UsageRecorder:
 
     def __init__(self):
         self.last = None
+        self.last_params = None
 
     @contextmanager
     def patch(self):
@@ -454,6 +481,9 @@ class UsageRecorder:
                 real_create = self.chat.completions.create
 
                 def create(*a, **kw):
+                    # record the actual generation settings sent (not the messages, which hold excerpts)
+                    recorder.last_params = {k: kw[k] for k in ('model', 'temperature', 'max_completion_tokens',
+                                                              'response_format') if k in kw}
                     response = real_create(*a, **kw)
                     recorder.last = response
                     return response
@@ -499,6 +529,14 @@ def retry_delay(exc, attempt, backoff):
     return min(max(delay, 0.0), 60.0)
 
 
+def is_completion_token_limit(exc):
+    """HTTP 400 json_validate_failed because the completion-token limit ran out before valid JSON was produced
+    (Experiment 1D protocol amendment 1). Not retried: the same request would exhaust the same limit."""
+    text = str(exc)
+    return (getattr(exc, 'status_code', None) == 400 and 'json_validate_failed' in text
+            and 'max completion tokens' in text)
+
+
 def scrub(text, secret):
     return text.replace(secret, '***') if secret else text
 
@@ -510,10 +548,14 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
     record = {k: item.get(k) for k in ('id', 'source', 'split', 'category', 'question', 'expected_answer',
                                        'expected_pages', 'evidence_groups', 'acceptable_evidence')}
     record['type'] = item_type(item)
+    record['started_utc'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
     try:
         start = time.perf_counter()
         retrieved = search_fn(item['question'])
         retrieval_s = time.perf_counter() - start
+        # fingerprint of the exact excerpt text sent to the model, in retrieval order
+        record['retrieved_excerpts_sha256'] = hashlib.sha256(
+            '\n\x1e'.join(f'{c.file}#{c.page}\n{c.text}' for c in retrieved).encode('utf-8')).hexdigest()
     except Exception as e:
         return {**record, 'status': 'PIPELINE_ERROR', 'error_type': type(e).__name__,
                 'error': scrub(str(e), key)[:500], 'attempts': 0}
@@ -523,6 +565,7 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
         attempts += 1
         if recorder is not None:
             recorder.last = None
+            recorder.last_params = None
         start = time.perf_counter()
         try:
             answer, sources = ask_fn(item['question'], retrieved, key, model)
@@ -530,7 +573,8 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
             break
         except Exception as e:
             if not (is_retryable(e) and attempts < max_attempts):
-                return {**record, 'status': 'API_ERROR', 'error_type': type(e).__name__,
+                status = 'COMPLETION_TOKEN_LIMIT_ERROR' if is_completion_token_limit(e) else 'API_ERROR'
+                return {**record, 'status': status, 'error_type': type(e).__name__,
                         'http_status': getattr(e, 'status_code', None), 'error': scrub(str(e), key)[:500],
                         'attempts': attempts, 'retry_wait_s': round(waited, 1),
                         'retrieved_evidence': [evidence_id(c.file, c.page) for c in retrieved],
@@ -544,6 +588,7 @@ def run_question(item, search_fn, ask_fn, key, model, recorder=None,
     scored = score(item, answer, [(evidence_id(c.file, c.page), c.text) for _, c in sources],
                    [evidence_id(c.file, c.page) for c in retrieved])
     return {**record, 'status': 'EVALUATED', 'answer': answer, **scored, **usage,
+            'request_params': getattr(recorder, 'last_params', None) if recorder is not None else None,
             'truncated': usage['finish_reason'] == 'length',
             'retrieval_latency_s': round(retrieval_s, 3), 'generation_latency_s': round(generation_s, 3),
             'total_latency_s': round(retrieval_s + generation_s, 3),
@@ -683,7 +728,7 @@ def compare_retrieval(baseline_json, candidate_json):
 
 def write_retrieval_report(results, metrics, meta, out_dir, label):
     """History-only retrieval benchmark report (retrieval.json, retrieval.md, manifest, dataset snapshot)."""
-    dest = _new_history_dir(out_dir, meta['timestamp_utc'], label)
+    dest = _new_history_dir(out_dir, meta['timestamp_utc'], label, meta.get('run_type'))
     (dest / 'retrieval.json').write_text(json.dumps({'meta': meta, 'metrics': metrics, 'results': results},
                                                     indent=2, ensure_ascii=False), encoding='utf-8')
     def fmt(m):
@@ -766,6 +811,8 @@ def aggregate(results):
         'questions_total': len(results),
         'evaluated': len(ok),
         'execution_errors': len(results) - len(ok),
+        'execution_error_types': dict(sorted({s: sum(r['status'] == s for r in results)
+                                              for s in {r['status'] for r in results} - {'EVALUATED'}}.items())),
         'key_fact_match_rate': rate(sum(r['outcome'] == 'KEY_FACTS_PASS' for r in answerable), len(answerable),
                                     'KEY-FACT MATCHING: required keyword groups found, no forbidden phrase, no yes/no '
                                     'contradiction. Not proof of semantic correctness'),
@@ -890,8 +937,11 @@ def write_report_files(results, metrics, meta, directory):
 
 def write_reports(results, metrics, meta, out_dir=OUT_DIR, label='run', update_latest=True, snapshots=(CRITERIA,)):
     """Always write a timestamped history entry (reports + dataset/criteria snapshot + manifest);
-    also refresh out_dir/latest.* unless update_latest is False. Returns the history directory."""
-    dest = _new_history_dir(out_dir, meta['timestamp_utc'], label)
+    also refresh out_dir/latest.* unless update_latest is False. Returns the history directory.
+    Targeted (--ids) runs never update latest.* and are prefixed 'targeted_' in history."""
+    if meta.get('run_type') == 'targeted':
+        update_latest = False
+    dest = _new_history_dir(out_dir, meta['timestamp_utc'], label, meta.get('run_type'))
     write_report_files(results, metrics, meta, dest)
     for snapshot in snapshots:
         if Path(snapshot).is_file():
@@ -910,6 +960,9 @@ def render_summary(results, metrics, meta):
     tok = metrics['tokens']
     lines = [
         '# InsureAI Motor Copilot - Evaluation Summary', '',
+        *([f"> **TARGETED RUN** - {len(meta.get('selected_ids') or [])} selected question(s) "
+           f"{meta.get('selected_ids')}. Not a full benchmark; rates below cover only these questions.", '']
+          if meta.get('run_type') == 'targeted' else []),
         f"- **Run (UTC):** {meta['timestamp_utc']}",
         f"- **Model:** `{meta['model']}` | **Embeddings:** {meta['embedding_model']}",
         f"- **Documents:** {meta.get('document') or ', '.join(meta.get('documents', []))} "
@@ -1053,6 +1106,12 @@ def main(argv=None):
     parser.add_argument('--max-attempts', type=int, default=3, help='attempts per question for retryable API errors')
     parser.add_argument('--backoff', type=float, default=10.0, help='first retry wait in seconds (doubles each retry)')
     parser.add_argument('--limit', type=int, default=None, help='only run the first N questions')
+    parser.add_argument('--ids', default=None,
+                        help='targeted run: comma-separated question IDs (e.g. KB-001,KB-036 or 16); never updates latest.*')
+    parser.add_argument('--targeted-review-spec', default=None,
+                        help='frozen targeted review criteria file to fingerprint in the run manifest')
+    parser.add_argument('--stop-after-token-limit-errors', type=int, default=None, metavar='N',
+                        help='stop the run immediately once N COMPLETION_TOKEN_LIMIT_ERROR results occur')
     parser.add_argument('--out', default=str(OUT_DIR), help='output directory')
     parser.add_argument('--label', default='run', help='suffix for the history folder name')
     parser.add_argument('--archive-existing', action='store_true',
@@ -1106,8 +1165,15 @@ def main(argv=None):
             raise EvalDataError(f'No PDFs found in {KB_DIR}')
     else:
         items, spec, documents = load_dataset(), None, [PDF]
+    if args.ids and args.limit:
+        parser.error('--ids and --limit cannot be combined')
+    if args.ids:
+        all_ids = [q['id'] for q in spec['questions']] if spec else [i['id'] for i in items]
+        test_ids = [q['id'] for q in spec['questions'] if q['split'] == 'test'] if spec else []
+        items = select_items(items, args.ids, all_ids, test_ids)
     if args.limit:
         items = items[:args.limit]
+    run_type = 'targeted' if args.ids else 'partial' if args.limit else 'full'
 
     from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
     from src.documents import extract_chunks
@@ -1120,7 +1186,12 @@ def main(argv=None):
     chunks = [c for d in documents                                  # chunk size/overlap unchanged (180/35)
               for c in extract_chunks(d.name, d.read_bytes(), **clean, layout_options=layout_options)]
     index = VectorIndex(chunks, DefaultEmbeddingFunction())
-    base_meta = {'embedding_model': 'all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)',
+    base_meta = {'run_type': run_type, 'selected_ids': [i['id'] for i in items] if run_type == 'targeted' else None,
+                 'configuration_label': args.label,
+                 'targeted_review_spec': ({'file': Path(args.targeted_review_spec).name,
+                                           'sha256': sha256_file(args.targeted_review_spec)}
+                                          if args.targeted_review_spec else None),
+                 'embedding_model': 'all-MiniLM-L6-v2 (ChromaDB DefaultEmbeddingFunction, ONNX, local)',
                  'documents': [d.name for d in documents], 'chunks': len(chunks), 'k': K,
                  'preprocessing': {**preprocessing_summary(documents, **clean, layout_options=layout_options),
                                    'layout_options': layout_options or 'defaults'},
@@ -1159,7 +1230,7 @@ def main(argv=None):
 
     print(f'Model: {model} | documents: {len(documents)} | chunks: {len(chunks)} | questions: {len(items)} | '
           f'delay: {args.delay}s')
-    results = []
+    results, stopped_early = [], None
     try:
         with UsageRecorder().patch() as recorder:
             for n, item in enumerate(items):
@@ -1174,18 +1245,30 @@ def main(argv=None):
                           f"{r['total_latency_s']:.2f}s tok={r['completion_tokens']} {r['finish_reason']}")
                 else:
                     print(f"#{r['id']:>2} {r['status']} {r.get('error_type')}")
+                limit_errors = sum(x['status'] == 'COMPLETION_TOKEN_LIMIT_ERROR' for x in results)
+                if args.stop_after_token_limit_errors is not None and limit_errors >= args.stop_after_token_limit_errors:
+                    not_run = [i['id'] for i in items[n + 1:]]
+                    stopped_early = {'reason': f'{limit_errors} COMPLETION_TOKEN_LIMIT_ERROR result(s) reached the stop '
+                                               f'threshold {args.stop_after_token_limit_errors}',
+                                     'not_executed_ids': not_run}
+                    print(f'STOP CONDITION: {stopped_early["reason"]}; not executed: {not_run}')
+                    break
     finally:
         index.close()
 
     metrics = aggregate(results)
     meta = {'timestamp_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'model': model, **base_meta,
+            'stopped_early': stopped_early,
             'generation_settings': 'src/rag.py ask(): temperature=0, max_completion_tokens=700, JSON mode (unchanged)',
             'runner': {'delay_s': args.delay, 'max_attempts': args.max_attempts, 'backoff_s': args.backoff}}
     snapshots = (KB_DATASET,) if args.dataset == 'kb' else (CRITERIA,)
     # latest.* stays the convenience copy of the single-document benchmark; kb runs go to history only
+    if args.targeted_review_spec:
+        snapshots = (*snapshots, Path(args.targeted_review_spec))
+    full_legacy = args.dataset == 'legacy' and run_type == 'full'
     dest = write_reports(results, metrics, meta, Path(args.out), args.label,
-                         update_latest=args.dataset == 'legacy', snapshots=snapshots)
-    print(f"\nReports written to {dest}" + (f" and {Path(args.out)} (latest.*)" if args.dataset == 'legacy' else ''))
+                         update_latest=full_legacy, snapshots=snapshots)
+    print(f"\nReports written to {dest}" + (f" and {Path(args.out)} (latest.*)" if full_legacy else ''))
     return 0
 
 

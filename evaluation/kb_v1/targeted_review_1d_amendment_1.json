@@ -1,0 +1,29 @@
+{
+  "name": "Phase 2.4 Experiment 1D protocol amendment 1",
+  "date_utc": "2026-11-28",
+  "approved_by": "project owner (Option 1)",
+  "amends": {"file": "evaluation/kb_v1/targeted_review_1d.json", "sha256": "7ac0eb722269598a31c7ab0bd184c327cfe0f87380d2b556a2d7a32b64658ad3",
+             "note": "The frozen semantic criteria file is NOT modified. This amendment only adds an execution-error handling rule."},
+  "trigger": {"run": "evaluation/results/history/targeted_20261128T115309Z_p24-exp1d-kb-A-r1", "question": "KB-031", "configuration": "A",
+              "error": "HTTP 400 BadRequestError, code json_validate_failed, failed_generation 'max completion tokens reached before generating a valid document'"},
+  "rule": {
+    "applies_to": "Any 1D call that fails with HTTP 400 code json_validate_failed and failed_generation mentioning that max completion tokens were reached.",
+    "execution_status": "COMPLETION_TOKEN_LIMIT_ERROR",
+    "user_facing_outcome": "FAIL",
+    "semantic_correctness": "NOT_ASSESSED",
+    "answer_completeness": "NOT_ASSESSED",
+    "citation_accuracy": "NOT_ASSESSED",
+    "no_fabrication": "No answer, token usage or semantic score is invented for such a call; the original error details are preserved in the archived record.",
+    "reporting": "Execution failures are reported separately from semantic answer failures; both count as failures in overall user-facing success.",
+    "existing_record": "The archived KB-031 record keeps its original status API_ERROR and error text; the classification above is applied in the analysis. Calls made after this amendment are classified by the runner directly."
+  },
+  "resume": {
+    "completed_calls_kept": 7,
+    "remaining_calls": 41,
+    "total_budget_calls": 48,
+    "stop_conditions": ["COMPLETION_TOKEN_LIMIT_ERROR reaches 3 in total across 1D, including the existing one",
+                        "any other execution error (after the existing retry policy: 429/5xx/timeouts up to 3 attempts)",
+                        "unexpected API cost or persistent rate limits"],
+    "unexecuted_calls": "Calls not executed because of a stop condition are reported as NOT EXECUTED, never as failures."
+  }
+}
