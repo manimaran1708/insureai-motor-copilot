@@ -1,20 +1,17 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `7fb81ab` · **M2 release safety preparation COMPLETED for the demo scope** · **M3 UX discovery STARTED - Concept A approved as the visual direction** · **Next:** owner-led Figma design, then design approval
+**Checkpoint:** 2026-11-29 · HEAD `19a6a66` (M3 discovery) · **UX discovery APPROVED - WAITING FOR FIGMA DESIGN APPROVAL** · design decisions + Figma content reference prepared (uncommitted)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **M2 release safety preparation: COMPLETED for the demo scope** (`7fb81ab`).
-  - SR-019 provider-ID redaction (mitigation implemented and offline regression-tested, pending final publishing review; finding stays OPEN)
-  - safety notices in the app; MVP scope frozen; UX handover written
-- **M3 UX discovery: STARTED.** Product owner decision: **Concept A - Enterprise Research Workspace** is the approved visual direction.
-  - **Layout:** left 22% knowledge base / centre 50% research / right 28% evidence.
-  - **Visual:** Navy `#142E45`, Teal `#0F766E`, Background `#F1F5F9`, Surface `#FFFFFF`, Inter, 8-pt spacing, Lucide icons, WCAG 2.2 AA, responsive collapsible panels.
-  - Detailed specifications stay provisional until the Figma review.
-  - Documents: `docs/UX_DESIGN_HANDOVER.md` (committed), `docs/CONCEPT_A_FEASIBILITY.md` and `docs/FIGMA_DESIGN_REQUIREMENTS.md` (new, uncommitted).
-- **No UI implementation until the owner approves the Figma design.** No further prompt experimentation. All 21 findings preserved (OPEN). **Production readiness NOT established.**
+- **UX discovery: APPROVED** (`19a6a66`). Concept A - Enterprise Research Workspace.
+  - **Approved adaptations:** native collapsible sidebar; citation selector; evidence collapse toggle; native stacking; Material Symbols; minimal CSS; no custom JavaScript; no framework migration.
+  - **Pending:** Inter, locally bundled, subject to licence verification and separate approval.
+- **The project is WAITING FOR THE PRODUCT OWNER'S FIGMA DESIGN APPROVAL.** No UI implementation, no `app.py` or theme change before that.
+- **Prepared, uncommitted, for review:** `docs/UX_DESIGN_DECISIONS.md` (decisions, provisional specification, screen priority 01-04, frames 1440x900 / 1280x800 / 768x1024 / 390x844, preserved behaviours) and `docs/FIGMA_CONTENT_REFERENCE.md` (exact UI strings and archived KB-003 content, generated from the real sources).
+- **Committed safety and evaluation state:** M2 safety prep (`7fb81ab`). No further prompt experimentation. All 21 findings OPEN. **Production readiness NOT established.**
 - **Tests:** 579 passed. **History:** 48. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
@@ -897,4 +894,13 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - Lucide is not built in (Material Symbols equivalent, or inline SVG); 8-pt spacing is a guideline
 - **AppTests** select sidebar widgets by position. The redesign should add stable widget keys and update `tests/test_app_m1.py` and `evaluation/app_smoke_harness.py`.
 - **Figma requirements** (`docs/FIGMA_DESIGN_REQUIREMENTS.md`): 11 screens and states, component inventory, 7 journeys, verbatim safety notices, evidence-panel behaviour, breakpoints, 9 acceptance criteria, existing vs proposed.
+
+## 36. Design decisions and Figma content reference (2026-11-29; documents only)
+
+- **`docs/UX_DESIGN_DECISIONS.md`:** decisions D1-D8 (D7 Inter pending), the provisional visual specification with computed contrast, screen priority, design and testing viewports (not Streamlit breakpoints), and non-negotiable behaviours.
+  - Evidence selection must be keyed by (answer, citation ID), because every answer numbers its citations from [1].
+  - Long answers and notices must stay accessible without all fitting in one viewport.
+- **`docs/FIGMA_CONTENT_REFERENCE.md`:** generated from `app.py` constants (parsed, not executed), `src/knowledge_base.py`, the manifest and the archived Step 0 KB-003 record.
+  - The answer is verbatim, including U+2011/U+202F characters; both accepted excerpts are byte-identical to the real chunks (verified).
+  - No new answers were generated; EXISTING vs PROPOSED content is labelled.
 
