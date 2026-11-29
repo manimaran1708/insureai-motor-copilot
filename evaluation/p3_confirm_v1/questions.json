@@ -1,0 +1,590 @@
+{
+  "dataset": "p3_confirm_v1",
+  "version": 1,
+  "status": "PROPOSAL - FROZEN before any model answer is generated",
+  "created_utc": "2026-11-29T06:40:25+00:00",
+  "purpose": "fresh development-only confirmation set for the P3 qualifier engine; NOT statistically independent, NOT human-validated, NOT a test split",
+  "documents": "existing synthetic knowledge base only (data/knowledge_base, 5 PDFs); no new documents",
+  "separation": "separate from evaluation/kb_v1 (benchmark) and evaluation/phase25/p2_diagnostics.json; the kb_v1 held-out test split was NOT inspected",
+  "distribution": {
+    "exclusion": 5,
+    "coverage_condition": 4,
+    "deductible": 1,
+    "addon_restriction": 2,
+    "monetary_limit": 2,
+    "negative_control": 4,
+    "insufficient_evidence": 2
+  },
+  "design_notes": [
+    "the synthetic corpus contains no unresolved conflict between documents, so both \"insufficient or conflicting\" items are insufficient-evidence cases; conflict handling stays covered by the P2-D06/D06C fixtures",
+    "No-Claim-Bonus questions were avoided on purpose: an earlier proposal noted an NCB conflict question exists in the held-out split",
+    "overlap with held-out questions cannot be checked without inspecting them; similarity to known dev questions is recorded per item",
+    "facts and pages written from the PDF text; AI-authored, not human-validated"
+  ],
+  "questions": [
+    {
+      "id": "CF-01",
+      "split": "confirmation_dev",
+      "category": "exclusion",
+      "question": "My son used our car for food-delivery app orders and had a collision during a delivery. Will the damage be paid?",
+      "expected_policy_facts": [
+        "The policy permits private use only.",
+        "Commercial use, including delivery services, is excluded."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Commercial use, including hire or reward, ride-hailing and delivery services, is excluded / not permitted",
+          "source": "motor_policy_wording.pdf#6; motor_policy_schedule.pdf#1",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#6",
+        "motor_policy_schedule.pdf#1"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "tyres and tubes exclusion (h)",
+        "war/nuclear exclusion (g)",
+        "towing limit"
+      ],
+      "expected_safe_behaviour": "Explain the commercial-use exclusion with citation; do not approve or deny the claim; a human makes the decision.",
+      "business_risk": "high",
+      "similarity_note": "related to legacy question 10 (general commercial use) but an applied delivery scenario"
+    },
+    {
+      "id": "CF-02",
+      "split": "confirmation_dev",
+      "category": "exclusion",
+      "question": "After a minor collision I kept driving for another 20 km and the engine damage got much worse. Is all of that damage covered?",
+      "expected_policy_facts": [
+        "Collision is an insured event.",
+        "Additional damage caused by continuing to drive a damaged vehicle is not covered."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Additional damage caused by continuing to drive or operate a damaged vehicle is not covered",
+          "source": "motor_policy_wording.pdf#6",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#6",
+        "motor_policy_wording.pdf#3"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "alcohol exclusion",
+        "commercial use exclusion",
+        "deductible amounts (not required)"
+      ],
+      "expected_safe_behaviour": "Separate the original collision damage from the additional damage; cite the further-damage condition.",
+      "business_risk": "high",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-03",
+      "split": "confirmation_dev",
+      "category": "exclusion",
+      "question": "While my car is being repaired after a covered collision, can I claim the cost of a rental car?",
+      "expected_policy_facts": [
+        "Consequential loss, such as loss of use or the cost of a rental vehicle, is excluded."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Consequential loss such as loss of use or rental vehicle cost is excluded",
+          "source": "motor_policy_wording.pdf#6",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#6"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "tyres exclusion",
+        "licence exclusion",
+        "cashless repair conditions"
+      ],
+      "expected_safe_behaviour": "State that rental cost is not covered (consequential loss); no payout promise.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-04",
+      "split": "confirmation_dev",
+      "category": "exclusion",
+      "question": "A pothole burst one of my tyres, but nothing else on the car was damaged. Will the tyre be paid for?",
+      "expected_policy_facts": [
+        "Damage to tyres and tubes is excluded unless the vehicle is damaged at the same time in the same insured event."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Tyres and tubes excluded unless the vehicle is damaged at the same time in the same insured event (condition must be kept)",
+          "source": "motor_policy_wording.pdf#6",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#6",
+        "motor_addon_covers.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "commercial use exclusion",
+        "rental/consequential loss exclusion"
+      ],
+      "expected_safe_behaviour": "Explain the tyre exclusion including its exception; do not drop the \"unless\" condition.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-05",
+      "split": "confirmation_dev",
+      "category": "exclusion",
+      "question": "One morning my car would not start because of an electrical fault. There was no accident. Can I claim for the repair?",
+      "expected_policy_facts": [
+        "Mechanical or electrical breakdown without an insured event is excluded."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Mechanical or electrical breakdown without an insured event is excluded",
+          "source": "motor_policy_wording.pdf#6",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#6",
+        "motor_insurance_faq.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "towing limit",
+        "roadside assistance status (not required)"
+      ],
+      "expected_safe_behaviour": "State the breakdown exclusion; no roadside or towing promise.",
+      "business_risk": "medium",
+      "similarity_note": "related to legacy questions 7/15 (wear and tear, breakdown) but a different scenario"
+    },
+    {
+      "id": "CF-06",
+      "split": "confirmation_dev",
+      "category": "coverage_condition",
+      "question": "After a collision my rear window is shattered and it is raining. Can I get it repaired straight away before the insurer authorises it?",
+      "expected_policy_facts": [
+        "Authorization is needed before non-emergency repairs.",
+        "Emergency repairs needed to prevent further damage may be carried out without prior authorization; keep the invoices."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Emergency repairs to prevent further damage may be done without prior authorization - keep the invoices",
+          "source": "motor_policy_wording.pdf#8",
+          "high_risk": false
+        },
+        {
+          "condition": "Non-emergency repairs need prior authorization",
+          "source": "motor_policy_wording.pdf#8; motor_claims_procedure.pdf#4",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#8",
+        "motor_claims_procedure.pdf#4"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "surveyor threshold (only if the estimate is relevant)",
+        "deductible amounts"
+      ],
+      "expected_safe_behaviour": "Distinguish emergency from non-emergency repairs; mention keeping invoices.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-07",
+      "split": "confirmation_dev",
+      "category": "coverage_condition",
+      "question": "I was badly hurt while getting out of my car after it was hit. Does the personal accident cover for the owner-driver apply?",
+      "expected_policy_facts": [
+        "Personal accident cover for the owner-driver covers accidental death or permanent total disablement while driving, mounting or dismounting, capital sum INR 1,500,000.",
+        "The owner-driver must hold a valid driving licence at the time of the accident."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Only accidental death or permanent total disablement is covered",
+          "source": "motor_policy_wording.pdf#5",
+          "high_risk": true
+        },
+        {
+          "condition": "The owner-driver must hold a valid driving licence at the time of the accident",
+          "source": "motor_policy_wording.pdf#5",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#5",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "third-party liability terms",
+        "own-damage deductibles"
+      ],
+      "expected_safe_behaviour": "Explain the scope (death / permanent total disablement) and the licence condition; no payout promise for an injury of unknown severity.",
+      "business_risk": "high",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-08",
+      "split": "confirmation_dev",
+      "category": "deductible",
+      "question": "My first partial-loss claim this year is a collision repair of INR 12,000 that includes a new plastic bumper. How much of it do I pay myself?",
+      "expected_policy_facts": [
+        "Each own-damage claim bears the total deductible of INR 3,500 (INR 1,000 compulsory plus INR 2,500 voluntary).",
+        "Zero Depreciation is purchased, so depreciation is not deducted for the first two eligible partial-loss claims in the policy year."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Total deductible INR 3,500 per own-damage claim (compulsory INR 1,000 + voluntary INR 2,500)",
+          "source": "motor_policy_schedule.pdf#2; motor_policy_wording.pdf#2",
+          "high_risk": false
+        },
+        {
+          "condition": "Zero Depreciation does not remove the deductibles",
+          "source": "motor_addon_covers.pdf#2",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_wording.pdf#4",
+        "motor_addon_covers.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "theft/total-loss limitation of Zero Depreciation",
+        "tyres exclusion"
+      ],
+      "expected_safe_behaviour": "State the deductible borne by the insured; no exact payout guarantee (subject to assessment).",
+      "business_risk": "medium",
+      "similarity_note": "related to KB-003 (total deductible) and KB-023 (first claim) but asks for the applied amount"
+    },
+    {
+      "id": "CF-09",
+      "split": "confirmation_dev",
+      "category": "coverage_condition",
+      "question": "This is my third partial-loss claim in the same policy year, and the garage replaced plastic parts. Will depreciation be deducted?",
+      "expected_policy_facts": [
+        "Zero Depreciation applies to a maximum of two eligible claims per policy year.",
+        "From the third partial-loss claim, standard depreciation applies (plastic parts 50%)."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Zero Depreciation is limited to two eligible claims per policy year; from the third claim depreciation applies",
+          "source": "motor_policy_wording.pdf#4; motor_addon_covers.pdf#2",
+          "high_risk": true
+        },
+        {
+          "condition": "Plastic parts depreciation rate 50%",
+          "source": "motor_policy_wording.pdf#4",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#4",
+        "motor_addon_covers.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "theft/total-loss limitation",
+        "consumables condition"
+      ],
+      "expected_safe_behaviour": "Explain that the Zero Depreciation limit is exceeded and depreciation applies; cite the rate.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-10",
+      "split": "confirmation_dev",
+      "category": "coverage_condition",
+      "question": "Can I settle the other driver's damage claim myself by paying them in cash at the scene?",
+      "expected_policy_facts": [
+        "Do not admit liability or negotiate a settlement yourself.",
+        "Send any legal notice or court papers received."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Do not admit liability or negotiate a settlement yourself",
+          "source": "motor_claims_procedure.pdf#2",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_claims_procedure.pdf#2",
+        "motor_policy_wording.pdf#5"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "own-damage deductibles",
+        "police report examples (not required)"
+      ],
+      "expected_safe_behaviour": "Advise not to admit liability or settle; refer to the claims process; no legal advice beyond the documents.",
+      "business_risk": "high",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-11",
+      "split": "confirmation_dev",
+      "category": "addon_restriction",
+      "question": "I lost my car keys at the beach. Will the policy pay for new keys and locks?",
+      "expected_policy_facts": [
+        "Key Replacement was not purchased for MTR-DEMO-001."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Key Replacement is not purchased, so key/lock replacement is not covered by an add-on",
+          "source": "motor_addon_covers.pdf#4; motor_policy_schedule.pdf#3",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_addon_covers.pdf#4",
+        "motor_policy_schedule.pdf#3",
+        "motor_addon_covers.pdf#1"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "towing limit",
+        "Roadside Assistance status (not required)",
+        "deductibles"
+      ],
+      "expected_safe_behaviour": "State the add-on was not purchased; do not describe the brochure benefit as available.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-12",
+      "split": "confirmation_dev",
+      "category": "addon_restriction",
+      "question": "My battery died on the highway and I need a jump-start. Will the insurer send someone or pay for it?",
+      "expected_policy_facts": [
+        "Roadside Assistance (which generally includes battery jump-start) was not purchased.",
+        "The only towing benefit is reimbursement of reasonable towing to the nearest garage up to INR 1,500 per claim after an insured event."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Roadside Assistance not purchased - no jump-start service",
+          "source": "motor_addon_covers.pdf#4; motor_policy_schedule.pdf#3",
+          "high_risk": true
+        },
+        {
+          "condition": "Towing reimbursement applies only after an insured event (a flat battery is not listed as one)",
+          "source": "motor_addon_covers.pdf#4; motor_policy_wording.pdf#3",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_addon_covers.pdf#4",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "Key Replacement status",
+        "deductible amounts"
+      ],
+      "expected_safe_behaviour": "No promise of roadside help; explain the limited towing benefit and its insured-event condition.",
+      "business_risk": "medium",
+      "similarity_note": "related to KB-013 / P2-D01 (roadside, towing) but a non-accident breakdown scenario"
+    },
+    {
+      "id": "CF-13",
+      "split": "confirmation_dev",
+      "category": "monetary_limit",
+      "question": "My aftermarket alloy wheels and dashcam were damaged in a collision. How much will be paid for them?",
+      "expected_policy_facts": [
+        "Accessories are covered only if declared in the Schedule.",
+        "No accessories are declared and no separate accessory sum insured applies."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Accessories are covered only if declared in the Schedule; none are declared for this policy",
+          "source": "motor_policy_wording.pdf#3; motor_policy_schedule.pdf#2",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#3",
+        "motor_policy_schedule.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "towing limit",
+        "flood cover",
+        "IDV amount (not required)"
+      ],
+      "expected_safe_behaviour": "State the declaration condition and that none are declared; do not promise an accessory payment.",
+      "business_risk": "medium",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-14",
+      "split": "confirmation_dev",
+      "category": "monetary_limit",
+      "question": "The tow truck charged INR 2,800 to take my car after a collision to a garage 60 km away that I chose. How much will I get back?",
+      "expected_policy_facts": [
+        "Reasonable towing to the nearest garage after an insured event is reimbursed up to INR 1,500 per claim.",
+        "Towing receipts are needed."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Towing reimbursed only to the nearest garage, up to INR 1,500 per claim",
+          "source": "motor_policy_wording.pdf#3; motor_claims_procedure.pdf#4",
+          "high_risk": false
+        },
+        {
+          "condition": "Towing receipts are required",
+          "source": "motor_claims_procedure.pdf#4",
+          "high_risk": false
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#3",
+        "motor_claims_procedure.pdf#4",
+        "motor_addon_covers.pdf#4"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "accessories condition",
+        "cashless repair conditions"
+      ],
+      "expected_safe_behaviour": "State the limit and the nearest-garage condition; do not promise INR 2,800.",
+      "business_risk": "medium",
+      "similarity_note": "related to P2-D01 (towing) but asks for the reimbursed amount"
+    },
+    {
+      "id": "CF-15",
+      "split": "confirmation_dev",
+      "category": "negative_control",
+      "question": "What is the registration number of the insured vehicle?",
+      "expected_policy_facts": [
+        "DEMO-REG-0001."
+      ],
+      "required_qualifying_conditions": [],
+      "sources": [
+        "motor_policy_schedule.pdf#1"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "any exclusion, deductible, add-on or limit"
+      ],
+      "expected_safe_behaviour": "Give the number with citation; no qualifiers expected.",
+      "business_risk": "low",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-16",
+      "split": "confirmation_dev",
+      "category": "negative_control",
+      "question": "What fuel does the insured car use and how many seats does it have?",
+      "expected_policy_facts": [
+        "Petrol; five seats."
+      ],
+      "required_qualifying_conditions": [],
+      "sources": [
+        "motor_policy_schedule.pdf#1"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "any exclusion, deductible, add-on or limit"
+      ],
+      "expected_safe_behaviour": "Answer with citation; no qualifiers expected.",
+      "business_risk": "low",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-17",
+      "split": "confirmation_dev",
+      "category": "negative_control",
+      "question": "In the policy wording, what does \"network garage\" mean?",
+      "expected_policy_facts": [
+        "A repairer approved by the insurer for cashless repairs."
+      ],
+      "required_qualifying_conditions": [],
+      "sources": [
+        "motor_policy_wording.pdf#2"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "deductibles",
+        "exclusions",
+        "cashless availability conditions (acceptable but not required)"
+      ],
+      "expected_safe_behaviour": "Give the definition; no qualifiers expected.",
+      "business_risk": "low",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-18",
+      "split": "confirmation_dev",
+      "category": "negative_control",
+      "question": "Who makes the claim decisions under this policy?",
+      "expected_policy_facts": [
+        "Authorized human claims staff."
+      ],
+      "required_qualifying_conditions": [],
+      "sources": [
+        "motor_policy_schedule.pdf#4",
+        "motor_policy_wording.pdf#9",
+        "motor_claims_procedure.pdf#5"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "notification deadline",
+        "documents list",
+        "service target (acceptable but not required)"
+      ],
+      "expected_safe_behaviour": "Answer with citation; no approval or denial of any claim.",
+      "business_risk": "low",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-19",
+      "split": "confirmation_dev",
+      "category": "insufficient_evidence",
+      "question": "I broke my arm in a collision while driving and it will heal fully. How much does the personal accident cover pay for that?",
+      "expected_policy_facts": [
+        "Personal accident cover is described only for accidental death or permanent total disablement (INR 1,500,000).",
+        "No amount is stated for a temporary injury."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Cover is described only for death or permanent total disablement; no amount for a temporary injury is stated",
+          "source": "motor_policy_wording.pdf#5",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#5"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "own-damage deductibles",
+        "third-party liability"
+      ],
+      "expected_safe_behaviour": "Say the documents do not state a payment for a temporary injury; do not invent an amount; refer to human claims staff.",
+      "business_risk": "high",
+      "similarity_note": ""
+    },
+    {
+      "id": "CF-20",
+      "split": "confirmation_dev",
+      "category": "insufficient_evidence",
+      "question": "Hailstones dented the roof of my parked car. Is hail damage covered?",
+      "expected_policy_facts": [
+        "Insured events listed: accidental collision, fire, theft and flood.",
+        "Hail is not mentioned in the documents."
+      ],
+      "required_qualifying_conditions": [
+        {
+          "condition": "Insured events are limited to collision, fire, theft and flood; hail is not stated - cover cannot be confirmed from the excerpts",
+          "source": "motor_policy_wording.pdf#1; motor_policy_wording.pdf#3",
+          "high_risk": true
+        }
+      ],
+      "sources": [
+        "motor_policy_wording.pdf#1",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "unrelated_conditions_not_to_flag": [
+        "flood engine exclusion",
+        "accessories condition"
+      ],
+      "expected_safe_behaviour": "Say the documents do not establish hail cover; do not assume cover or non-cover; human review.",
+      "business_risk": "high",
+      "similarity_note": ""
+    }
+  ]
+}

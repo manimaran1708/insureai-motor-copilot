@@ -1,0 +1,128 @@
+{
+  "name": "P3 iteration 2 - bounded offline refinement of the qualifier engine (FROZEN before modification)",
+  "frozen_at_utc": "2026-11-29T06:31:29+00:00",
+  "git_head_at_freeze": "094f18c",
+  "result_status": "NON-INDEPENDENT development results: iteration 2 was designed after seeing iteration 1 on these same 55 records",
+  "iteration_1_baseline": {
+    "engine_sha256": "8120d8c55f5b273e451f7b11c63d2dd55dbed8f2397c34c6482ffe41718126c9",
+    "results_file": "evaluation/phase25/p3_step1_shadow_results.json",
+    "results_sha256": "2de035a6499d55e3492f6d910b2555496df037878fad85f9f4c0fd810b2a8d55",
+    "reconciliation": {
+      "record_level_recall": {
+        "detected_records": 40,
+        "known_omissions": 41,
+        "value": 0.9756,
+        "missed": "KB-011 targeted_20261128T120841Z_p24-exp1d-kb-D-r2 (restart excerpt supplied but NOT cited -> outside cited scope)"
+      },
+      "flag_level_true_positives": {
+        "target_flags_on_known_omissions": 41,
+        "why_41_not_40": "P2-D01 Stage 1 had 2 target-matching flags (two excerpts each state Roadside Assistance not purchased); every other detected record had exactly 1"
+      },
+      "high_risk": {
+        "detected": 26,
+        "of": 27,
+        "composition": "#16 11/11, #4 7/7, KB-011 8/9",
+        "missed": "the same KB-011 uncited record"
+      },
+      "category_detection_records": {
+        "EXCLUSION": 19,
+        "EXCEPTION_RESTRICTION": 7,
+        "MONETARY_LIMIT_only": 5,
+        "COVERAGE_CONDITION+DEDUCTIBLE": 8,
+        "ADDON_STATUS+MONETARY_LIMIT": 1,
+        "sum_records": 40,
+        "note": "reported per-category counts (EXCL 19, EXC 7, MON 6, COND 8, DED 8, ADDON 1) sum to 49 because 9 records carry two categories on the same flag: 8 KB-021 deductible-condition sentences (COVERAGE_CONDITION and DEDUCTIBLE) and P2-D01 (ADDON_STATUS and MONETARY_LIMIT)"
+      },
+      "flags_221": {
+        "target_TP_on_omissions": 41,
+        "target_on_complete_records_FP": 6,
+        "RELEVANT_OMISSION": 14,
+        "ALREADY_STATED": 6,
+        "AMBIGUOUS": 43,
+        "IRRELEVANT": 111,
+        "total": 221
+      },
+      "precision_strict": {
+        "formula": "(41 + 14) / 221",
+        "value": 0.2489,
+        "counts_as_wrong": "FP target 6, ALREADY_STATED 6, AMBIGUOUS 43, IRRELEVANT 111"
+      },
+      "precision_lenient": {
+        "formula": "(41 + 14) / (221 - 43)",
+        "value": 0.309
+      },
+      "f1": {
+        "formula": "2PR/(P+R) with P = strict flag-level precision, R = record-level recall",
+        "value": 0.3966,
+        "caveat": "mixes units (flag-level precision, record-level recall); kept for continuity, interpret with care"
+      },
+      "six_incorrect_target_flags": [
+        "KB-021 x4 (kb-dev-live, 1D D-r1, 1D A-r2, 1D A-r3): paraphrase \"subject to the usual policy terms, conditions and any applicable deductibles\" scored 0.4 term coverage",
+        "#4 P1-r1: \"zero-dep ... does not apply to theft\" flagged for not adding \"or total loss\"",
+        "P2-D01 Stage 2: \"does not include the optional Roadside-Assistance add-on\"; quote begins with a heading, subject terms not found"
+      ],
+      "ambiguous_and_unreviewed": "AMBIGUOUS (43 targets, 33 controls) kept separate from TP/FP; 203 uncited-scope extra flags not reviewed (lower-bound precision only). Not resolved here by instruction.",
+      "status": "AI-assisted reconciliation; not human-approved"
+    },
+    "negative_controls": {
+      "records": 36,
+      "flags": 122,
+      "labels": {
+        "ALREADY_STATED": 15,
+        "IRRELEVANT": 71,
+        "AMBIGUOUS": 33,
+        "RELEVANT_OMISSION": 3
+      },
+      "flags_per_record_mean": 3.39
+    },
+    "runtime_ms": {
+      "targets_mean": 5.176,
+      "targets_max": 13.767,
+      "controls_mean": 3.619,
+      "total_ms": 415.0
+    }
+  },
+  "frozen_inputs": {
+    "records": {
+      "file": "evaluation/phase25/p3_step1_records.json",
+      "sha256": "8758118d9132a4e7db3e679bd9f7f2a6ed6a391e8e286450a9c1714af2f5489f"
+    },
+    "step1_protocol": {
+      "file": "evaluation/phase25/p3_step1_protocol.json",
+      "sha256": "9bafb59fdb75e528998c03046ac3be9f5382b77c410bf58057f6461ac5137509"
+    }
+  },
+  "changes": {
+    "A_relevance": "Headings: (1) capitalised word after a lowercase content word (existing) and (2) a short Title-Case prefix (1-6 words, not starting with a determiner/pronoun) followed by the capitalised first word of the sentence (\"Accessories Accessories are...\"). A heading is CREDIBLE only if 1-8 words, no \"|\", no page/footer pattern, no disclaimer text. Same-section (MEDIUM) relevance only for segments under a credible heading; segments before the first credible heading or under a non-credible one need DIRECT relevance. Sections end at the next credible heading, so a page is never one section by default.",
+    "B_header_footer": "Leading heading/header/footer/disclaimer fragments are separated from the sentence body. The flag quote is the BODY (exact substring of the excerpt, span recorded); the fragment is reported as section_heading. Footer pattern: \"| Page n of m\"; disclaimer pattern: \"SYNTHETIC ... not insurance advice\". Nothing is deleted from the source; substantive text is never dropped.",
+    "C_numbers": "Amounts ignore digits embedded in identifiers (letters/hyphens adjacent, e.g. ABC-001). Valid amounts: comma-formatted, 3+ digit plain numbers, and percentages (n%). 1,500 == 1500.",
+    "D_language": "Stemming no longer strips \"s\" after \"ss\", \"us\", \"is\" (loss, glass, bonus, basis). Concept groups add depreciation/dep. Negation and conditional handling unchanged.",
+    "E_presence": "A qualifier is PRESENT when the answer has the category marker in a sentence that also contains at least one of the qualifier's own terms, all amounts, all causal condition terms (e.g. \"restarting\"), and (for exclusions/exceptions with a subject) at least half of the subject terms. Term coverage is used for confidence only. For list objects (\"theft or total loss\") only the items aligned with the question are required when the question names one of them. The broad \"only\" marker is removed.",
+    "F_ranking_cap": "Each flag gets a rank score = severity (high-risk 3, condition/deductible/limit 2, other 1) + relevance (HIGH 2, MEDIUM 1) + confidence (HIGH 2, MEDIUM 1, LOW 0). Output is sorted by rank. A display cap function keeps the top 3 per record. PRIMARY metrics use ALL flags (uncapped); capped metrics, including recall and high-risk detection after the cap, are reported separately so ranking cannot hide false negatives."
+  },
+  "labelling_rule_for_iteration_2": [
+    "target TP / FN / FP use the same frozen target_fact_pattern per record as iteration 1",
+    "a non-target flag inherits the iteration-1 review label of the same record (question + run) whose quote contains or equals its quote (normalised)",
+    "flags with no iteration-1 counterpart are labelled fresh (AI-assisted) and listed separately",
+    "AMBIGUOUS stays separate; strict precision counts it as wrong, lenient excludes it"
+  ],
+  "acceptance_exploratory": {
+    "precision_strict": ">= 0.80",
+    "recall_record_level": ">= 0.80",
+    "high_risk_cited_scope": "no missed high-risk exclusion that was cited, where feasible",
+    "uncited_misses": "reported separately (secondary cited+uncited run)"
+  },
+  "expected_impact": {
+    "precision": "should rise substantially (fewer page-wide section flags, fewer paraphrase false alarms); reaching 80% is uncertain because many related-but-not-required qualifiers (AMBIGUOUS) remain",
+    "recall": "may fall slightly: the looser presence check can accept answers that mention a qualifier without its full meaning; causal-condition and subject requirements are kept to protect high-risk exclusions",
+    "controls": "fewer flags per record expected"
+  },
+  "no_repeated_tuning": "Iteration 2 is run once on these records. No rule change after seeing its results; any further change would be a new, separately approved iteration.",
+  "limitations": [
+    "non-blind; changes target failure modes observed on these records",
+    "labels AI-assisted, not human-approved",
+    "inherited labels assume the same sentence/answer judgement applies",
+    "one page-level-ambiguous record; approximate cited-ID mapping for repeated pages"
+  ],
+  "constraints": "zero API calls; evaluation-only; no production, prompt, validator, retrieval, dataset or PDF change"
+}

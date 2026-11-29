@@ -1,10 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-28 · **P1/P2 REJECTED_AND_REVERTED** · **Observability** (`c3f4364`) · **SR-016 + P3 Step 0** (`0c41f68`) · **P3 Step 1 iteration 1: accepted as evaluation-only experiment; precision criterion FAILED; NOT approved for production** · **Next:** see RESUME TOMORROW
+**Checkpoint:** 2026-11-29 · **P3 CLOSED as evaluation-only diagnostic (precision criterion failed; no production integration)** · **Next:** SR-016 structured response architecture (offline) and application development
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
-## RESUME TOMORROW (end of day 2026-11-28)
+## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
+
+- **P3 is CLOSED** (owner decision 2026-11-29) as an **evaluation-only diagnostic experiment**. Section 27 has the details. No iteration 3. **Not approved for production or app integration.**
+- **Tests:** 406 passed. **History:** 46 folders. **Findings:** 18, all OPEN. **Prompt:** v2 `e5b25dbb...`. **App / `src/`:** unchanged.
+- **Current work:** SR-016 structured response architecture preparation and an offline prototype (evaluation-only; zero API calls). Then the application development roadmap.
+
+## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
 **Latest code checkpoint:** `a1b99ac` "Phase 2.5: P3 Step 1 offline qualifier detection (iteration 1)", followed by one documentation-only commit containing this section. HEAD is in `git log -1`. **Tests:** `.\.venv\Scripts\python.exe -m pytest -q` -> **387 passed**. **History:** 46 folders. **Findings:** 18 (SR-001..SR-018), all OPEN. **Prompt:** v2 `e5b25dbb...` (unchanged). **App / `src/`:** unchanged. No remote; nothing pushed.
 
@@ -662,4 +668,49 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - Labels are AI-assisted, not human-approved.
 - **Recommendation: B. Revise.** Main false-positive causes: section relevance on pages without headings, headers glued to sentences, a presence check that is too strict, and the "001" amount bug. Iteration 2 needs approval, and its score on these 55 records is not independent; confirmation needs new dev-only records.
 - **SR-016 design proposal:** `evaluation/phase25/sr016_response_status_proposal.md` (ANSWERED / INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE / REQUIRES_HUMAN_REVIEW / VALIDATION_ERROR). The empty-sources rule is unchanged; nothing implemented.
+
+## 26. P3 iteration 2 and confirmation-dataset design (2026-11-29, uncommitted; zero API calls)
+
+- **Reconciled iteration 1** (frozen results unchanged):
+  - record-level recall 40/41; 41 flag-level TPs (P2-D01 Stage 1 had 2 matching flags); high-risk 26/27
+  - category counts sum to 49 because 9 records carry two categories
+  - 221 flags = 41 TP + 6 wrong target + 14 R + 6 AS + 43 A + 111 I
+  - strict 24.9%, lenient 30.9%, F1 0.397 (the F1 mixes flag-level precision with record-level recall)
+- **Iteration 2 protocol:** `evaluation/phase25/p3_iter2_protocol.json` (`2fad6ab1...`), frozen before modification. Changes A-F: credible-heading sections, header/footer separation, identifier-safe amounts, stemming, anchored presence check, ranking with a top-3 cap.
+- **Iteration 2 results** (`p3_iter2_results.json`, report `p3_iter2_report.md`), run once:
+  - recall 40/41; high-risk 26/27
+  - strict precision 50.0%, lenient 69.4%, F1 0.66; capped top 3: 52.6% / 74.6%
+  - 1/14 complete records flagged; 1.82 flags per record; controls 2.22 per record
+  - secondary uncited scope: recall 41/41, precision lower bound 30%
+- **Remaining errors:**
+  - 1 FN: uncited KB-011
+  - 1 wrong target flag: P2-D01 Stage 2, heading-led description
+  - 28 AMBIGUOUS + 21 IRRELEVANT target flags; about half come from the `mtrdemo001` identifier-token bug
+- **Recommendation: B.** Retain the engine as an evaluation-only diagnostic and move on to application development. A live confirmation is not justified at 50% precision.
+- **Confirmation dataset proposal:** `evaluation/p3_confirm_v1/questions.json` (`806c2ea4...`), 20 new dev-only questions (5 exclusion, 5 condition/deductible, 4 add-on/limit, 4 negative controls, 2 insufficient evidence), 22 required qualifiers, frozen before any model answer.
+  - No NCB questions (to avoid overlap with held-out data); the corpus has no unresolved conflict, so both "insufficient or conflicting" items test insufficient evidence.
+  - Not statistically independent and not human-validated.
+- **Live confirmation protocol proposal (NOT executed):** `evaluation/phase25/p3_confirm_live_protocol_proposal.json`.
+  - 20 calls, about 26,000 tokens, hard budget 35,000; prompt v2, Variant D, capture on.
+  - Answers are labelled before the engine is run.
+  - Prerequisites: runner dataset support and an addition to the capture allow-list (separate approval).
+
+## 27. P3 FINAL DECISION (owner, 2026-11-29): CLOSED - evaluation-only diagnostic
+
+| | Iteration 1 | Iteration 2 |
+|---|---|---|
+| Recall (records) | 40/41 | 40/41 |
+| Strict precision | 24.9% | 50.0% |
+| Lenient precision | 30.9% | 69.4% |
+| F1 | 0.40 | 0.66 |
+| High-risk exclusions | 26/27 | 26/27 |
+| Complete records wrongly flagged | 6/14 | 1/14 |
+| Warnings per record (targets / controls) | 4.0 / 3.4 | 1.8 / 2.2 |
+
+- **The precision acceptance criterion (>= 80%) FAILED** in both iterations.
+- **Non-independent:** iteration 2 was designed after seeing the same 55 records. Labels are AI-assisted, not human-approved.
+- **Remaining bug, not fixed by decision:** the policy identifier in a question becomes a topic token (`mtrdemo001`), which causes about half of the remaining iteration-2 noise.
+- **Uncited-evidence limitation:** the one missed omission (KB-011) was supplied but not cited. The cited-only scope cannot see it; the uncited pass finds it but is noisy (precision lower bound 30%).
+- **No production or app integration approval.** No iteration 3.
+- **The confirmation dataset** `evaluation/p3_confirm_v1/questions.json` (20 questions, `806c2ea4...`) is **preserved but not executed**. Its live protocol proposal is deferred.
 

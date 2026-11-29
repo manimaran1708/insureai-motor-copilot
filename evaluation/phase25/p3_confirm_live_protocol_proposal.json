@@ -1,0 +1,52 @@
+{
+  "name": "P3 live confirmation protocol (PROPOSAL - NOT EXECUTED; needs separate approval)",
+  "created_utc": "2026-11-29T06:40:25+00:00",
+  "dataset": {
+    "file": "evaluation/p3_confirm_v1/questions.json",
+    "sha256": "806c2ea42218ce25eae8623d1a969bdfdbf47c9ebd1cd9d7fae707ccd381248a",
+    "questions": 20,
+    "required_qualifiers": 22
+  },
+  "prerequisites_needing_approval": [
+    "runner support for this dataset (e.g. --dataset p3confirm loading evaluation/p3_confirm_v1/questions.json; end-to-end retrieval only) with tests",
+    "adding p3confirm to the observability capture allow-list (synthetic dev data) with a test",
+    "freezing the qualifier engine at the iteration-2 (or an approved later) fingerprint before any call"
+  ],
+  "api_calls": {
+    "exact": 20,
+    "retries": "existing runner policy for transient errors only (max 3 attempts); any retry is counted and reported"
+  },
+  "token_estimate": {
+    "per_call": "about 1,300 (knowledge-base calls in earlier runs: about 1,100-1,500)",
+    "total": "about 26,000",
+    "hard_budget": 35000
+  },
+  "model_settings": {
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0,
+    "max_completion_tokens": 700,
+    "response_format": "json_object",
+    "prompt": "v2 e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906 (unchanged)",
+    "validator": "src/rag.py validate() unchanged",
+    "retrieval": "five-document KB, Variant D (--strip-layout --layout-drop-disclaimer-copy), MiniLM, chunk 180/35, k=4"
+  },
+  "capture": "--capture-raw-responses ON (raw pre-validation content, redacted, size-capped; no reasoning or request messages)",
+  "labelling_before_engine": "After answers are generated and BEFORE the qualifier engine is run, a reviewer marks for each required qualifier whether the answer states it (PRESENT / OMITTED / PARTIAL), using only the frozen required_qualifying_conditions. Labels are frozen with a SHA-256. The engine output is then compared to these labels.",
+  "acceptance_criteria": {
+    "recall": ">= 0.80 of OMITTED/PARTIAL required qualifiers detected (record level, cited scope)",
+    "precision_strict": ">= 0.80 (AMBIGUOUS counts as wrong; unrelated_conditions_not_to_flag flagged = wrong)",
+    "high_risk": "no missed OMITTED high-risk qualifier whose source excerpt was cited",
+    "negative_controls": "<= 0.5 flags per negative-control question",
+    "reporting": "uncited-evidence misses reported separately; retrieval gaps (required source not retrieved) reported separately and excluded from engine recall",
+    "answer_quality": "model answer completeness reported descriptively (not an acceptance criterion)"
+  },
+  "stop_conditions": [
+    "known tokens reach 35,000",
+    "3 COMPLETION_TOKEN_LIMIT_ERROR",
+    "persistent API errors or rate limits after the retry policy",
+    "prompt fingerprint differs from v2",
+    "any held-out ID or test split selected (runner refuses)"
+  ],
+  "statistics": "20 questions, single run; descriptive only; not statistically independent; AI-assisted labels unless a human reviews them",
+  "not_executed": true
+}
