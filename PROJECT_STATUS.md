@@ -1,18 +1,18 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · **M1 demo-ready core committed** (see git log) · **Next:** 6-call live application-path smoke test (approved)
+**Checkpoint:** 2026-11-29 · **M1 committed** (`f8c24d7`) · **M1 live app-path smoke test DONE: 6 calls, 7,482 tokens, 6/6 gates passed (uncommitted)** · **Next:** owner manual UI check (docs/M1_MANUAL_UI_CHECK.md) and decision on the next milestone
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **Committed:** P3 closed (`1bd7c8c`); SR-016 contract v2 Stage A offline prototype (`1b5c329`). Stage B deferred.
-- **M1 demo-ready core: accepted and committed** as the functional demo checkpoint (section 29). It changes `app.py` and adds `src/knowledge_base.py`.
-  - `src/rag.py` (prompt v2, `ask()`, `validate()`), retrieval and evaluation code are unchanged.
-  - The qualifier engine and the response prototype are not integrated.
-- **Tests:** 527 passed (473 + 37 `tests/test_knowledge_base_mode.py` + 17 `tests/test_app_m1.py`). CLAUDE.md updated to 527.
-- **Zero live API calls.** Live smoke test proposed: 12 calls, about 16,000 tokens (not run).
-- **History:** 46 folders. **Findings:** 18, all OPEN.
+- **Committed:** P3 closed (`1bd7c8c`); SR-016 Stage A (`1b5c329`); **M1 demo-ready core (`f8c24d7`)**. Tests 527 (CLAUDE.md updated).
+- **M1 live application-path smoke test: done, uncommitted** (section 30).
+  - **Inputs:** frozen protocol `evaluation/phase25/m1_live_smoke_protocol.json`; isolated harness `evaluation/app_smoke_harness.py`.
+  - **Outputs:** results `evaluation/results/history/appsmoke_20261129T073420Z_m1-live-smoke/`; verdicts `evaluation/review/m1_live_smoke_verdicts.json`.
+  - **Usage:** 6 calls, 7,482 tokens.
+- **History:** 47 folders (46 + the new appsmoke folder). **Findings:** 18, all OPEN (observations added to SR-007/011/016/017; no new findings).
+- **Not production-ready.** Pending: the owner's manual browser check, `docs/M1_MANUAL_UI_CHECK.md`.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -770,4 +770,25 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - upload-mode UI is not covered by AppTest (no file-uploader support); covered by helper tests instead
   - the 10 MB upload limit relies on `.streamlit/config.toml` plus the validator
   - answers can still omit qualifiers (P3, SR-002/007/008)
+
+## 30. M1 live application-path smoke test (2026-11-29; 6 live calls; uncommitted)
+
+- **Type:** APPLICATION-PATH INTEGRATION TEST. Streamlit AppTest drives the real `app.py` (built-in knowledge base, the app's own loading, indexing, retrieval and `src.rag.ask`). It is not a browser UI test.
+- **Protocol:** `evaluation/phase25/m1_live_smoke_protocol.json` (`7e1c8e07...`), frozen before any call. Questions: KB-003, KB-011, KB-009, KB-033, KB-036, KB-041 (dev, exact wording).
+- **Harness:** `evaluation/app_smoke_harness.py` (observation only: a pass-through spy, UsageRecorder, observability sanitise/diagnose; budget checked before each call; stops on auth/model/credential/unexpected/mixed-KB problems). A dry run with a fake `ask` came first (zero calls).
+- **Execution:**
+  - 6 logical calls, 7,482 tokens (estimate 8,000, cap 10,000), latency 1.6-2.4 s
+  - all `stop`; request params as frozen; 0 errors; no runner retries (a possible internal SDK retry cannot be observed)
+- **Integration checks (all passed):**
+  - index builtin_kb with 5 documents / 27 pages / 27 chunks
+  - retrieved chunks only from the 5 manifest files
+  - source cards equal the accepted sources and come from the retrieved evidence
+  - no credential exposure in rendered text or stored results; no app exception
+- **Answer quality (AI-assisted, not human-approved): 6/6 gates passed.** Known limitations observed again:
+  - **KB-003:** duplicated citation markers from full-width 【n】 (SR-011)
+  - **KB-011:** restart exclusion omitted (SR-007)
+  - **KB-033:** FAQ-only citations (SR-017)
+  - **KB-041:** honest abstention shown as the generic fallback (SR-016 mechanism)
+  - **No new integration defects or new findings.**
+- **Manual browser checklist:** `docs/M1_MANUAL_UI_CHECK.md`.
 

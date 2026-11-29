@@ -299,6 +299,12 @@
           "run": "history/targeted_20261128T1301..1305_p25-p1-* (7 runs, prompt d42660cd); verdicts evaluation/review/p1_verdicts.json",
           "observation": "P1: KB-011 restart exclusion 0/3 (prompt v2 repeated control 2/3); r1 incorrectly states 'no specific flood exclusions are noted in the provided excerpts' (see SR-014).",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "M1 live application-path smoke test",
+          "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
+          "observation": "M1 live smoke (app path): KB-011 again omits the restart-waterlogged-engine exclusion although Wording p7 was cited.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -462,6 +468,12 @@
           "run": "history/targeted_20261128T1301..1305_p25-p1-* (7 runs, prompt d42660cd); verdicts evaluation/review/p1_verdicts.json",
           "observation": "P1: no full-width citation brackets in the 24 P1 answers (KB-021 r1 used '(See [1] and [4])').",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "M1 live application-path smoke test",
+          "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
+          "observation": "M1 live smoke (app path): KB-003 used full-width markers 【2】【1】; validate() appended [2] [1], so the displayed answer shows duplicated markers.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -622,6 +634,12 @@
           "run": "history/diagnostic_20261128T163231Z_p25-sr016-raw-capture",
           "observation": "Raw model text: \"The provided excerpts give conflicting time frames (48 hours vs 7 days), so the required notification period cannot be determined from the available information.\" with sources []. validate() replaced it with FALLBACK (EMPTY_SOURCES); classifier agreed; model did not write the fallback itself. Classification A (informative conflict explanation rejected because sources were empty). Cannot establish the Stage 1/Stage 2 historical raw responses.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "M1 live application-path smoke test",
+          "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
+          "observation": "M1 live smoke (app path): KB-041 raw reply \"the excerpts do not contain the annual premium\" with empty sources was shown as the generic FALLBACK (safe; same mechanism).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -646,6 +664,12 @@
           "phase": "2.5 P2 Stage 2",
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B): unchanged - cites only motor_insurance_faq.pdf#3 and #4; motor_claims_procedure.pdf#1 retrieved but not cited.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "M1 live application-path smoke test",
+          "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
+          "observation": "M1 live smoke (app path): KB-033 again cites only FAQ p3/p4; Claims Procedure p1 retrieved but not cited.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]

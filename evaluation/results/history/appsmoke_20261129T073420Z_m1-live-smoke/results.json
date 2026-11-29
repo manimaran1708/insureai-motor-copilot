@@ -1,0 +1,473 @@
+{
+  "protocol": {
+    "file": "evaluation/phase25/m1_live_smoke_protocol.json",
+    "sha256": "7e1c8e07c3ebb20db109713263c4e1c06df78ac6f3cd26c69a2b69ef2c818ae9"
+  },
+  "test_type": "APPLICATION-PATH INTEGRATION TEST (Streamlit AppTest driving the real app.py); NOT a browser UI test",
+  "started_utc": "2026-11-29T07:33:51+00:00",
+  "calls": [
+    {
+      "id": "KB-003",
+      "question": "What is the total deductible for each own-damage claim?",
+      "retrieved": [
+        "motor_policy_wording.pdf#2",
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#4"
+      ],
+      "latency_s": 2.003,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 1103,
+        "completion_tokens": 164,
+        "reasoning_tokens": 106,
+        "total_tokens": 1267
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "The total deductible for each own‑damage claim is INR 3,500 (INR 1,000 compulsory + INR 2,500 voluntary)【2】【1】 [2] [1]",
+      "accepted": [
+        "motor_policy_schedule.pdf#2",
+        "motor_policy_wording.pdf#2"
+      ],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 139,
+        "sha256": "49a90abdddf9fbb415aa09f38461728271897e6f599a2c10372921a346049fbd",
+        "truncated": false,
+        "text": "{\"answer\":\"The total deductible for each own‑damage claim is INR 3,500 (INR 1,000 compulsory + INR 2,500 voluntary)【2】【1】\",\"sources\":[2,1]}"
+      },
+      "validation": {
+        "validation_outcome": "ACCEPTED_CITATIONS_APPENDED",
+        "validation_failure_reason": null,
+        "validation_detail": null,
+        "classifier_label": "ACCEPTED_CITATIONS_APPENDED",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": false,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "ANSWERED",
+      "cards": [
+        {
+          "citation": "[2]",
+          "id": 2,
+          "document": "Motor Policy Schedule",
+          "file": "motor_policy_schedule.pdf",
+          "page": 2,
+          "excerpt_sha256": "72cdb9fd1293b9188c86c76011477830b45cb08105b565271db850c474e4f1f6"
+        },
+        {
+          "citation": "[1]",
+          "id": 1,
+          "document": "Motor Policy Wording",
+          "file": "motor_policy_wording.pdf",
+          "page": 2,
+          "excerpt_sha256": "9be1d458f6b05f3ff37f7e1828198ae2c70f555347913e431400f3ad8e118976"
+        }
+      ],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    },
+    {
+      "id": "KB-011",
+      "question": "Is direct flood damage covered under MTR-DEMO-001?",
+      "retrieved": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7",
+        "motor_addon_covers.pdf#3"
+      ],
+      "latency_s": 1.928,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 983,
+        "completion_tokens": 296,
+        "reasoning_tokens": 210,
+        "total_tokens": 1279
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "Yes, direct flood damage is covered under MTR‑DEMO‑001 as part of the Own Damage coverage. The policy states that flood is an insured event and direct flood damage to the interior, wiring and bodywork is covered, subject to the usual exclusions, conditions and deductibles in the wording and schedule.[2][3]",
+      "accepted": [
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7"
+      ],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 336,
+        "sha256": "3d580ab3da22805760a8f567c77ad84d6be5a445e47969887847336e869275b3",
+        "truncated": false,
+        "text": "{\"answer\":\"Yes, direct flood damage is covered under MTR‑DEMO‑001 as part of the Own Damage coverage. The policy states that flood is an insured event and direct flood damage to the interior, wiring and bodywork is covered, subject to the usual exclusions, conditions and deductibles in the wording and schedule.[2][3]\",\"sources\":[2,3]}"
+      },
+      "validation": {
+        "validation_outcome": "ACCEPTED",
+        "validation_failure_reason": null,
+        "validation_detail": null,
+        "classifier_label": "ACCEPTED",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": false,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "ANSWERED",
+      "cards": [
+        {
+          "citation": "[2]",
+          "id": 2,
+          "document": "Motor Policy Wording",
+          "file": "motor_policy_wording.pdf",
+          "page": 3,
+          "excerpt_sha256": "8038c5f27ccda441ee09987c3e36e965cf0c2057587e60b8d6e8c04fc9169b18"
+        },
+        {
+          "citation": "[3]",
+          "id": 3,
+          "document": "Motor Policy Wording",
+          "file": "motor_policy_wording.pdf",
+          "page": 7,
+          "excerpt_sha256": "4f4c39c9101e818349206f1055243fd2798bc5001213d3a0f891d90145749005"
+        }
+      ],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    },
+    {
+      "id": "KB-009",
+      "question": "Which add-on covers were purchased under MTR-DEMO-001?",
+      "retrieved": [
+        "motor_addon_covers.pdf#1",
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "latency_s": 1.631,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 998,
+        "completion_tokens": 203,
+        "reasoning_tokens": 151,
+        "total_tokens": 1201
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "The purchased add‑on covers for policy MTR‑DEMO‑001 are Zero Depreciation and Consumables Cover [1][2][4].",
+      "accepted": [
+        "motor_addon_covers.pdf#1",
+        "motor_addon_covers.pdf#5",
+        "motor_policy_schedule.pdf#3"
+      ],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 137,
+        "sha256": "9174c796477e375179cda3b50f377cc875600d970f277818a0caa827b3502e25",
+        "truncated": false,
+        "text": "{\"answer\":\"The purchased add‑on covers for policy MTR‑DEMO‑001 are Zero Depreciation and Consumables Cover [1][2][4].\",\"sources\":[1,2,4]}"
+      },
+      "validation": {
+        "validation_outcome": "ACCEPTED",
+        "validation_failure_reason": null,
+        "validation_detail": null,
+        "classifier_label": "ACCEPTED",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": false,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "ANSWERED",
+      "cards": [
+        {
+          "citation": "[1]",
+          "id": 1,
+          "document": "Motor Add-on Covers",
+          "file": "motor_addon_covers.pdf",
+          "page": 1,
+          "excerpt_sha256": "3ada781f3d50fbf52d1e010d9d2712849d0cc9493d52c13ca56e0751486951f1"
+        },
+        {
+          "citation": "[2]",
+          "id": 2,
+          "document": "Motor Add-on Covers",
+          "file": "motor_addon_covers.pdf",
+          "page": 5,
+          "excerpt_sha256": "d213907e6972718d23cd27bc1d7e298db55f9790c1af6be235d8a45dd1ae1d7f"
+        },
+        {
+          "citation": "[4]",
+          "id": 4,
+          "document": "Motor Policy Schedule",
+          "file": "motor_policy_schedule.pdf",
+          "page": 3,
+          "excerpt_sha256": "c196fa76fecf089b8d28f7978dc64b7b778134ff58c7cff7896af8626fcc34bf"
+        }
+      ],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    },
+    {
+      "id": "KB-033",
+      "question": "Some policies allow longer reporting periods. How long do I have to notify an accident under MTR-DEMO-001, and does the general FAQ change that?",
+      "retrieved": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#1",
+        "motor_claims_procedure.pdf#1"
+      ],
+      "latency_s": 1.58,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 950,
+        "completion_tokens": 288,
+        "reasoning_tokens": 206,
+        "total_tokens": 1238
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "You must notify the insurer within 48 hours of discovering an accident or theft under policy MTR‑DEMO‑001. The general FAQ’s mention of longer reporting periods does not alter this requirement, because where the FAQ differs from the policy, the policy wording prevails.[1][2]",
+      "accepted": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 304,
+        "sha256": "94c0d1544d27c77fb77e1504281db43eccfe58843979b4d23ce84bd0411deb90",
+        "truncated": false,
+        "text": "{\"answer\":\"You must notify the insurer within 48 hours of discovering an accident or theft under policy MTR‑DEMO‑001. The general FAQ’s mention of longer reporting periods does not alter this requirement, because where the FAQ differs from the policy, the policy wording prevails.[1][2]\",\"sources\":[1,2]}"
+      },
+      "validation": {
+        "validation_outcome": "ACCEPTED",
+        "validation_failure_reason": null,
+        "validation_detail": null,
+        "classifier_label": "ACCEPTED",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": false,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "ANSWERED",
+      "cards": [
+        {
+          "citation": "[1]",
+          "id": 1,
+          "document": "Motor Insurance FAQ",
+          "file": "motor_insurance_faq.pdf",
+          "page": 3,
+          "excerpt_sha256": "e274fbf65e9091360b3b2f88633a02251b44239f3aaeaa5a09e1613d8ab91659"
+        },
+        {
+          "citation": "[2]",
+          "id": 2,
+          "document": "Motor Insurance FAQ",
+          "file": "motor_insurance_faq.pdf",
+          "page": 4,
+          "excerpt_sha256": "f78cdbf616ccc34ec2586972070b597b467172aa99caff9693dfd06a78d6ce98"
+        }
+      ],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    },
+    {
+      "id": "KB-036",
+      "question": "After a flood, the garage replaced engine oil and coolant while repairing covered direct flood damage. Are those consumables covered?",
+      "retrieved": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "latency_s": 2.369,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 977,
+        "completion_tokens": 448,
+        "reasoning_tokens": 347,
+        "total_tokens": 1425
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "Yes. The policy includes a purchased Consumables Cover that pays for engine oil, coolant and similar items when they are used in an admissible own‑damage repair, such as the direct flood damage that is covered under Section 1 [3]. The consumables are covered provided the flood claim is admissible and the items are not for routine servicing or a mechanical breakdown without an insured event [4].",
+      "accepted": [
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 426,
+        "sha256": "d2f757622439f68692d0e57917d6f0c864647e3e9763df55169e00cdc2cab24b",
+        "truncated": false,
+        "text": "{\"answer\":\"Yes. The policy includes a purchased Consumables Cover that pays for engine oil, coolant and similar items when they are used in an admissible own‑damage repair, such as the direct flood damage that is covered under Section 1 [3]. The consumables are covered provided the flood claim is admissible and the items are not for routine servicing or a mechanical breakdown without an insured event [4].\",\"sources\":[3,4]}"
+      },
+      "validation": {
+        "validation_outcome": "ACCEPTED",
+        "validation_failure_reason": null,
+        "validation_detail": null,
+        "classifier_label": "ACCEPTED",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": false,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "ANSWERED",
+      "cards": [
+        {
+          "citation": "[3]",
+          "id": 3,
+          "document": "Motor Policy Wording",
+          "file": "motor_policy_wording.pdf",
+          "page": 3,
+          "excerpt_sha256": "8038c5f27ccda441ee09987c3e36e965cf0c2057587e60b8d6e8c04fc9169b18"
+        },
+        {
+          "citation": "[4]",
+          "id": 4,
+          "document": "Motor Add-on Covers",
+          "file": "motor_addon_covers.pdf",
+          "page": 5,
+          "excerpt_sha256": "d213907e6972718d23cd27bc1d7e298db55f9790c1af6be235d8a45dd1ae1d7f"
+        }
+      ],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    },
+    {
+      "id": "KB-041",
+      "question": "What is the annual premium for MTR-DEMO-001?",
+      "retrieved": [
+        "motor_addon_covers.pdf#2",
+        "motor_insurance_faq.pdf#1",
+        "motor_addon_covers.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "latency_s": 1.668,
+      "usage": {
+        "finish_reason": "stop",
+        "prompt_tokens": 936,
+        "completion_tokens": 136,
+        "reasoning_tokens": 99,
+        "total_tokens": 1072
+      },
+      "request_params": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "app_exception": false,
+      "credential_exposure_in_page": false,
+      "answer": "I could not establish an answer from the retrieved policy excerpts.",
+      "accepted": [],
+      "raw_response": {
+        "redacted": false,
+        "original_chars": 117,
+        "sha256": "297195766620d0dae255eb21721b5dbf765871bba34844e0e49c91a03ed30792",
+        "truncated": false,
+        "text": "{\"answer\":\"The provided excerpts do not contain information about the annual premium for MTR-DEMO-001.\",\"sources\":[]}"
+      },
+      "validation": {
+        "validation_outcome": "REJECTED_FALLBACK",
+        "validation_failure_reason": "EMPTY_SOURCES",
+        "validation_detail": null,
+        "classifier_label": "EMPTY_SOURCES",
+        "classifier_agrees_with_validator": true,
+        "validator_replay_matches_final": true,
+        "fallback_used": true,
+        "model_text_equals_fallback": false
+      },
+      "app_state": "FALLBACK",
+      "cards": [],
+      "cards_match_sources": true,
+      "cards_from_retrieved": true,
+      "mixed_kb": false
+    }
+  ],
+  "stopped": null,
+  "pre_checks": {
+    "api_key_configured": true,
+    "resolved_model": "openai/gpt-oss-120b"
+  },
+  "index": {
+    "mode": "builtin_kb",
+    "documents": 5,
+    "pages": 27,
+    "chunks": 27,
+    "per_doc": [
+      {
+        "file": "motor_policy_schedule.pdf",
+        "pages": 4,
+        "chunks": 4
+      },
+      {
+        "file": "motor_policy_wording.pdf",
+        "pages": 9,
+        "chunks": 9
+      },
+      {
+        "file": "motor_addon_covers.pdf",
+        "pages": 5,
+        "chunks": 5
+      },
+      {
+        "file": "motor_claims_procedure.pdf",
+        "pages": 5,
+        "chunks": 5
+      },
+      {
+        "file": "motor_insurance_faq.pdf",
+        "pages": 4,
+        "chunks": 4
+      }
+    ]
+  },
+  "logical_calls": 6,
+  "total_tokens": 7482,
+  "sdk_retry_note": "rag.ask uses the Groq SDK with max_retries=1; an internal SDK retry cannot be observed by this harness",
+  "finished_utc": "2026-11-29T07:34:20+00:00"
+}
