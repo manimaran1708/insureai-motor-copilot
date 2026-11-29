@@ -7,7 +7,7 @@
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
 - **Committed:** M1 (`f8c24d7`), smoke test (`87ff3f4`), M2 plans (`a88fe2e`), Stage B tooling and frozen protocol (`653134d`). Tests 558. **Not production-ready.**
-- **SR-016 Stage B live run: done once, uncommitted** (section 33).
+- **SR-016 Stage B live run: done once; candidate REJECTED by the owner** (section 33; decision `evaluation/phase25/sr016_stage_b_decision.json`).
   - **Results:** `evaluation/results/history/stageb_20261129T083102Z_sr016-stage-b/`; verdicts `evaluation/review/sr016_stage_b_verdicts.json`.
   - **Calls:** 11 of 12 attempted, 10 completed, 11,805 known tokens. Stopped on a rate limit (HTTP 429) at KB-043 per the frozen rule; not rerun.
   - **Decision gate:** a critical regression on question 16 (restart exclusion lost) prevents acceptance. **Recommendation: C. Reject the candidate prompt; keep the offline structured-response architecture.**
@@ -844,7 +844,7 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - tokens are known only after a call
   - the live command checks the protocol fingerprint but not the implementation fingerprints recorded in it (pre-run checklist item)
 
-## 33. SR-016 Stage B live run (2026-11-29; evaluation only; uncommitted)
+## 33. SR-016 Stage B live run (2026-11-29; evaluation only) - candidate REJECTED
 
 - **Preflight:** 31/31 checks passed before any call (protocol `0b8b6584...`, candidate prompt, 3 implementation fingerprints, production prompt and `src/rag.py`, knowledge base, 4 fixtures, settings, resolved model, order, budget, 12 evidence fingerprints, held-out protection).
 - **Execution:**
