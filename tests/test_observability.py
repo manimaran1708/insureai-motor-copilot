@@ -374,4 +374,9 @@ def test_diagnostic_file_is_never_overwritten(tmp_path):
 def test_production_files_unchanged():
     assert hashlib.sha256(rag.SYSTEM.encode()).hexdigest() == 'e5b25dbb72f6b899e88539d90a7f0825d72497ba8cbcad4bda3d762a1722d906'
     assert hashlib.sha256((ROOT / 'src' / 'rag.py').read_bytes()).hexdigest() == 'f5235d4be32174cb5bdac77ebd57c0b1d23adc21bc85fb89024a897a384b2e77'
-    assert hashlib.sha256((ROOT / 'app.py').read_bytes()).hexdigest() == 'a0eb25e66a4839b7c0031e47dfc33535e426e29629593a492a604aa1f99f156a'
+    # M1 (2026-11-29, owner-approved app change): the historical app.py byte pin (a0eb25e6...) is replaced by isolation checks.
+    # The app must keep generating through the unchanged production rag.ask() and must not use evaluation/observability code.
+    app_src = (ROOT / 'app.py').read_text(encoding='utf-8')
+    assert 'from src.rag import ask' in app_src
+    for forbidden in ('observability', 'run_eval', 'qualifier_check', 'response_contract_prototype', 'capture_raw'):
+        assert forbidden not in app_src, forbidden

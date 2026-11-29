@@ -1,19 +1,18 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `1bd7c8c` (P3 closed) · **SR-016 contract v2 Stage A (offline prototype) DONE, uncommitted** · **Next:** owner decision - commit Stage A, then Milestone 1 of docs/APP_ROADMAP.md and/or SR-016 Stage B
+**Checkpoint:** 2026-11-29 · **M1 demo-ready core committed** (see git log) · **Next:** 6-call live application-path smoke test (approved)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **P3 is CLOSED** (owner decision 2026-11-29) as an **evaluation-only diagnostic experiment**. Section 27 has the details. No iteration 3. **Not approved for production or app integration.**
-- **Tests:** 406 passed. **History:** 46 folders. **Findings:** 18, all OPEN. **Prompt:** v2 `e5b25dbb...`. **App / `src/`:** unchanged.
-- **SR-016 Stage A done (uncommitted, zero API calls):**
-  - contract design `evaluation/phase25/sr016_response_contract_v2.md`
-  - prototype `evaluation/response_contract_prototype.py` (evaluation-only, not connected to the app)
-  - 67 tests in `tests/test_response_contract_prototype.py` -> **473 passed**
-  - staged plan `evaluation/phase25/sr016_staged_integration_plan.md` (Stages B-E not executed)
-- **Application roadmap:** `docs/APP_ROADMAP.md` (MVP-first). Section 28 has the details.
+- **Committed:** P3 closed (`1bd7c8c`); SR-016 contract v2 Stage A offline prototype (`1b5c329`). Stage B deferred.
+- **M1 demo-ready core: accepted and committed** as the functional demo checkpoint (section 29). It changes `app.py` and adds `src/knowledge_base.py`.
+  - `src/rag.py` (prompt v2, `ask()`, `validate()`), retrieval and evaluation code are unchanged.
+  - The qualifier engine and the response prototype are not integrated.
+- **Tests:** 527 passed (473 + 37 `tests/test_knowledge_base_mode.py` + 17 `tests/test_app_m1.py`). CLAUDE.md updated to 527.
+- **Zero live API calls.** Live smoke test proposed: 12 calls, about 16,000 tokens (not run).
+- **History:** 46 folders. **Findings:** 18, all OPEN.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -741,4 +740,34 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - Stages C-E: production beside the legacy functions, then observability parity, then UI states.
   - Each stage needs separate approval.
 - **Roadmap:** `docs/APP_ROADMAP.md`. M1: knowledge-base indexing in Streamlit, model default, source cards, loading/error states, human-review notice. M2: response-state UI, key protection, reliability. M3: enterprise UX, README, GitHub/deploy. M4: management demo script.
+
+## 29. M1 - demo-ready core application (2026-11-29, committed; zero live API calls during implementation)
+
+- **Plan recorded first:** `docs/M1_IMPLEMENTATION_PLAN.md`.
+- **New `src/knowledge_base.py`** (Streamlit-free helpers):
+  - **three separate modes:** `builtin_kb` (5 synthetic documents, verified against the manifest SHA-256, Variant D cleaning), `original` (single synthetic PDF, no cleaning) and `upload` (user PDFs only, no cleaning, never mixed)
+  - **uploads:** validation (`.pdf`, `%PDF-` header, non-empty, at most 10 MB, 1-5 files, unique names)
+  - **indexing:** `index_signature()` prevents duplicate indexing and detects stale indexes; per-document page and chunk counts
+  - **model:** `resolve_model()` uses the `GROQ_MODEL` override or the default `openai/gpt-oss-120b` (the retired llama default is removed; no auto-switching)
+  - **errors:** `classify_error()` gives safe messages for timeout, rate limit, model unavailable, auth, connection, format and unexpected errors (type, status and code only; never the exception text)
+  - **answers:** `answer_state()` (existing semantics: ANSWERED / FALLBACK / NO_EVIDENCE), `source_cards()` (citation, document title, file, page, exact excerpt), and `safe_markdown()` (model text cannot inject links or formatting)
+- **`app.py`:**
+  - **notices:** the required oversight notice, synthetic labels, and "MVP (not production)"
+  - **knowledge base:** a mode selector with the uploader only in upload mode; the index is reused when unchanged and invalidated (closed, history cleared) on a mode change; questions are disabled while uploads are stale; answers from another index are never shown
+  - **model:** the ID is shown read-only (env override); no model text field
+  - **states:** indexing, ready, processing, empty question, missing key, no evidence, the existing fallback, and safe error messages
+  - **sources:** expandable source cards with the disclaimer "a citation does not guarantee the answer is correct or complete"; retrieved-evidence debug behind a toggle (default off)
+  - **generation:** `ask()` is called exactly as before
+- **Test pins changed:** in `tests/test_observability.py` and `tests/test_response_contract_prototype.py`, the obsolete `app.py` byte pin (`a0eb25e6...`) was replaced by isolation tests (the app uses `from src.rag import ask` and imports no evaluation, observability, qualifier or prototype module). The `src/rag.py` and prompt pins are unchanged.
+- **Smoke test** (real local MiniLM, mocked `ask`, `.env` not read):
+  - built-in KB indexed in 3.7 s: 5 documents, 27 pages, 27 chunks (matches the evaluated Variant D)
+  - duplicate indexing avoided; single-document mode works (3 pages); history cleared on mode switch
+  - retrieval for the flood question equals the archived KB-011 Variant D excerpts
+  - the Streamlit server started on localhost (page HTTP 200) and was stopped; there was no browser-level interaction
+- **Live smoke-test proposal:** `docs/M1_LIVE_SMOKE_TEST_PLAN.md` (6 dev questions; 12 calls including the manual UI check; about 16,000 tokens; not run).
+- **Limitations:**
+  - no authentication; the index is per session (each new session indexes once)
+  - upload-mode UI is not covered by AppTest (no file-uploader support); covered by helper tests instead
+  - the 10 MB upload limit relies on `.streamlit/config.toml` plus the validator
+  - answers can still omit qualifiers (P3, SR-002/007/008)
 

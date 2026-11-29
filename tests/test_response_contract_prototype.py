@@ -159,7 +159,12 @@ def test_prototype_is_not_connected_to_production():
     for p in [ROOT / 'app.py', *(ROOT / 'src').glob('*.py')]:
         assert 'response_contract_prototype' not in p.read_text(encoding='utf-8')
     assert hashlib.sha256((ROOT / 'src' / 'rag.py').read_bytes()).hexdigest() == 'f5235d4be32174cb5bdac77ebd57c0b1d23adc21bc85fb89024a897a384b2e77'
-    assert hashlib.sha256((ROOT / 'app.py').read_bytes()).hexdigest() == 'a0eb25e66a4839b7c0031e47dfc33535e426e29629593a492a604aa1f99f156a'
+    # M1 (2026-11-29, owner-approved app change): the historical app.py byte pin (a0eb25e6...) is replaced by isolation checks:
+    # the app still answers through the legacy rag.ask() contract and imports no prototype or evaluation module.
+    app_src = (ROOT / 'app.py').read_text(encoding='utf-8')
+    assert 'from src.rag import ask' in app_src and 'validate_response' not in app_src
+    for forbidden in ('evaluation', 'qualifier_check', 'response_contract_prototype'):
+        assert forbidden not in app_src, forbidden
 
 
 def test_inputs_not_mutated():

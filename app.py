@@ -3,13 +3,23 @@ import os
 import time
 import streamlit as st
 from dotenv import load_dotenv
-from src.documents import extract_chunks
 from src.retrieval import VectorIndex
-from src.rag import ask
+from src.rag import ask, FALLBACK
+from src import knowledge_base as kb
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / '.env')
 st.set_page_config(page_title='InsureAI Motor Copilot', page_icon='🛡️', layout='wide')
-ROOT = Path(__file__).parent
+
+NOTICE = 'AI-assisted policy research using synthetic documents. Final claim decisions require authorized human review.'
+SYNTHETIC_LABEL = 'Synthetic demonstration data - fictional policy MTR-DEMO-001. Not a real insurance contract.'
+SUGGESTIONS = {
+    'builtin_kb': ['What is the IDV of the insured vehicle?', 'Is direct flood damage covered under MTR-DEMO-001?',
+                   'Which add-on covers were purchased?', 'How soon must I notify an accident?', 'What is the annual premium?'],
+    'original': ['What is the compulsory own-damage deductible?', 'What documents are required for a claim?',
+                 'Does the policy cover flood-related engine damage?', 'What is the annual premium?'],
+    'upload': ['Ask about the documents you uploaded.'],
+}
+
 
 @st.cache_resource
 def embedding_model():
@@ -24,86 +34,147 @@ def config(name, default=''):
         return st.secrets.get(name, default)
     except (FileNotFoundError, KeyError):
         return default
+    except Exception:            # malformed secrets file: never show its content
+        return default
 
-st.title('InsureAI Motor Copilot')
-st.caption('DOCUMENT INTELLIGENCE  /  MOTOR INSURANCE RESEARCH  /  MVP')
-st.info('Use synthetic or approved public PDFs only. Retrieved excerpts and questions are sent to Groq when generating answers. Not an insurance decision system.')
-for name, value in [('index',None),('history',[]),('files',[])]:
+
+def reset_index(reason=None):
+    if st.session_state.index is not None:
+        st.session_state.index.close()
+    st.session_state.update(index=None, index_sig=None, index_mode=None, per_doc=[], history=[], notice=reason)
+
+
+for name, value in [('index', None), ('index_sig', None), ('index_mode', None), ('per_doc', []), ('history', []),
+                    ('notice', None), ('titles', {})]:
     if name not in st.session_state:
         st.session_state[name] = value
 
+st.title('InsureAI Motor Copilot')
+st.caption('DOCUMENT INTELLIGENCE  /  MOTOR INSURANCE RESEARCH  /  MVP (not production)')
+st.warning(NOTICE, icon='⚖️')
+
 with st.sidebar:
     st.header('Knowledge base')
-    key = config('GROQ_API_KEY') or st.text_input('Groq API key', type='password')
-    model = st.text_input('Model ID', value=config('GROQ_MODEL','llama-3.3-70b-versatile'))
-    sample = st.checkbox('Use synthetic sample policy', value=True)
-    uploads = st.file_uploader('Add approved PDFs', type=['pdf'], accept_multiple_files=True)
-    approved = st.checkbox('I confirm all documents are safe to send to Groq')
-    if st.button('Index documents', type='primary', disabled=not approved):
+    mode_key = st.radio('Documents', list(kb.MODES), format_func=lambda k: kb.MODES[k].label, key='mode')
+    mode = kb.MODES[mode_key]
+    if mode.synthetic:
+        st.caption(SYNTHETIC_LABEL)
+    uploads = []
+    if mode_key == 'upload':
+        files = st.file_uploader('Approved PDFs (max 5, 10 MB each)', type=['pdf'], accept_multiple_files=True)
+        uploads = [(f.name, f.getvalue()) for f in files or []]
+        st.caption('Uploaded documents are indexed on their own, never mixed with the built-in documents, and are not cleaned.')
+    approved = st.checkbox('I confirm these documents are safe to send to Groq (questions and retrieved excerpts are sent).')
+
+    # --- stale-index protection: a different mode or a different upload set invalidates the current index
+    if st.session_state.index is not None and st.session_state.index_mode != mode_key:
+        reset_index('The knowledge base selection changed, so the previous index and answers were cleared.')
+    current_sig = None
+    try:
+        if mode_key != 'upload' or uploads:
+            current_sig = kb.index_signature(mode_key, kb.files_for(mode_key, uploads))
+    except kb.KnowledgeBaseError as e:
+        st.error(str(e))
+    stale = st.session_state.index is not None and current_sig != st.session_state.index_sig
+
+    if st.button('Load knowledge base' if mode.synthetic else 'Index documents', type='primary', disabled=not approved):
         try:
-            files = [(p.name,p.read_bytes()) for p in sorted((ROOT/'data').glob('*.pdf'))] if sample else []
-            files += [(f.name,f.getvalue()) for f in uploads]
-            if not files or len(files)>5 or len({n for n,b in files})!=len(files):
-                raise ValueError('Select 1–5 PDFs with unique filenames.')
-            with st.spinner('Extracting text and building embeddings…'):
-                chunks = [c for n,b in files for c in extract_chunks(n,b)]
-                index = VectorIndex(chunks, embedding_model())
-                if st.session_state.index is not None:
-                    st.session_state.index.close()
-                st.session_state.index = index
-                st.session_state.files = [n for n,b in files]
-                st.session_state.history = []
-            st.success('Knowledge base ready')
-        except Exception as e:
-            st.error(f'Indexing failed ({type(e).__name__}). Check PDF text, size, dependencies and internet access for model download.')
-    if st.button('Clear indexed documents and chat'):
-        if st.session_state.index is not None:
-            st.session_state.index.close()
-        st.session_state.index = None
-        st.session_state.files = []
-        st.session_state.history = []
+            files = kb.files_for(mode_key, uploads)
+            sig = kb.index_signature(mode_key, files)
+            if st.session_state.index is not None and sig == st.session_state.index_sig:
+                st.info('Already indexed - nothing to rebuild.')
+            else:
+                with st.spinner('Indexing in progress: extracting text and building embeddings...'):
+                    chunks, per_doc = kb.build_chunks(mode_key, files)
+                    index = VectorIndex(chunks, embedding_model())
+                reset_index()
+                st.session_state.update(index=index, index_sig=sig, index_mode=mode_key, per_doc=per_doc,
+                                        titles=kb.titles() if mode_key == 'builtin_kb' else {})
+                stale = False
+                st.success('Knowledge base ready.')
+        except kb.KnowledgeBaseError as e:
+            st.error(str(e))
+        except Exception:
+            st.error('Indexing failed. Check that the PDFs contain selectable text and that the embedding model can be loaded.')
+    if st.button('Clear index and answers'):
+        reset_index()
+    if st.session_state.notice:
+        st.info(st.session_state.notice)
     st.divider()
-    for name in st.session_state.files:
-        st.write('📄', name)
+    for d in st.session_state.per_doc:
+        st.write('📄', st.session_state.titles.get(d['file'], d['file']), f"- {d['pages']} pages")
+    show_debug = st.toggle('Show retrieved evidence (debug)', value=False)
+    key = config('GROQ_API_KEY') or st.text_input('Groq API key', type='password')
+    try:
+        model = kb.resolve_model(config('GROQ_MODEL'))
+        st.caption(f'Model: {model} (set GROQ_MODEL to override)')
+    except kb.KnowledgeBaseError as e:
+        model = None
+        st.error(str(e))
 
 index = st.session_state.index
-c1,c2,c3 = st.columns(3)
-c1.metric('Indexed PDFs',len(st.session_state.files))
-c2.metric('Text chunks',index.count if index else 0)
-c3.metric('Questions answered',len(st.session_state.history))
-left,right = st.columns([3,1])
+ready = index is not None and not stale
+c1, c2, c3, c4 = st.columns(4)
+c1.metric('Documents', len(st.session_state.per_doc))
+c2.metric('Pages', sum(d['pages'] for d in st.session_state.per_doc))
+c3.metric('Text chunks', index.count if index else 0)
+c4.metric('Questions answered', len(st.session_state.history))
+left, right = st.columns([3, 1])
 with right:
     st.subheader('Try asking')
-    st.write('What is the compulsory own-damage deductible?')
-    st.write('What documents are required for a claim?')
-    st.write('Does the policy cover flood-related engine damage?')
-    st.write('What is the annual premium?')
+    for s in SUGGESTIONS[mode_key]:
+        st.write(s)
     st.caption('Each question is independent. Sources can be inspected below each answer.')
 with left:
     st.subheader('Policy assistant')
-    if not index:
-        st.write('Index the sample policy from the sidebar to begin.')
-    question = st.chat_input('Ask a policy question', disabled=not index or not key or not approved, max_chars=1500)
-    if index and not key:
-        st.warning('Enter a Groq API key to generate answers.')
-    if question and question.strip() and index and key and approved:
-        try:
-            with st.spinner('Retrieving evidence and generating answer…'):
-                start = time.perf_counter()
-                retrieved = index.search(question)
-                answer,sources = ask(question,retrieved,key,model)
-                st.session_state.history.append((question,answer,sources,retrieved,time.perf_counter()-start))
-        except Exception as e:
-            st.error(f'Question failed ({type(e).__name__}). Check key, model availability, rate limits and network.')
-    for q,a,sources,retrieved,elapsed in st.session_state.history:
+    if index is None:
+        st.info('Select a knowledge base in the sidebar, confirm, and load it to begin.')
+    elif stale:
+        st.warning('The selected documents changed. Index them again before asking questions.')
+    elif not key:
+        st.warning('Enter a Groq API key (or set GROQ_API_KEY) to generate answers.')
+    can_ask = ready and bool(key) and approved and model is not None
+    question = st.chat_input('Ask a policy question', disabled=not can_ask, max_chars=kb.MAX_QUESTION_CHARS)
+    if question is not None and can_ask:
+        q = question.strip()
+        if not q:
+            st.warning('Please enter a question.')
+        elif len(q) > kb.MAX_QUESTION_CHARS:
+            st.warning(f'Questions are limited to {kb.MAX_QUESTION_CHARS} characters.')
+        else:
+            try:
+                with st.spinner('Retrieving evidence and generating answer...'):
+                    start = time.perf_counter()
+                    retrieved = index.search(q)
+                    answer, sources = ask(q, retrieved, key, model) if retrieved else (FALLBACK, [])
+                    st.session_state.history.append({
+                        'question': q, 'answer': answer, 'state': kb.answer_state(answer, sources, retrieved),
+                        'cards': kb.source_cards(sources, st.session_state.titles), 'retrieved': retrieved,
+                        'elapsed': time.perf_counter() - start, 'sig': st.session_state.index_sig})
+            except Exception as e:                       # never show raw exceptions, keys or request details
+                st.error(kb.classify_error(e)[1])
+    for h in st.session_state.history:
+        if h['sig'] != st.session_state.index_sig:
+            continue                                     # never show answers from another index
         with st.chat_message('user'):
-            st.text(q)
+            st.text(h['question'])
         with st.chat_message('assistant'):
-            st.text(a)
-            st.caption(f'Retrieval + generation: {elapsed:.2f} seconds')
-            for i,c in sources:
-                with st.expander(f'[{i}] {c.file} — page {c.page}'):
-                    st.text(c.text)
-            with st.expander('Retrieved evidence (debug)'):
-                for i,c in enumerate(retrieved,1):
-                    st.text(f'[{i}] {c.file} / page {c.page}\n{c.text}')
+            if h['state'] == 'ANSWERED':
+                st.markdown(kb.safe_markdown(h['answer']))
+            elif h['state'] == 'NO_EVIDENCE':
+                st.info('No relevant policy excerpts were found for this question.')
+            else:
+                st.info(FALLBACK)
+                st.caption('The assistant only answers when it can cite the policy excerpts.')
+            st.caption(f"AI-assisted research, not a claim decision. Retrieval + generation: {h['elapsed']:.2f} s")
+            if h['cards']:
+                st.caption('Sources show where the cited evidence comes from. A citation does not guarantee that the answer is '
+                           'correct or complete.')
+            for card in h['cards']:
+                with st.expander(f"{card['citation']} {card['document']} - page {card['page']}"):
+                    st.caption(card['file'])
+                    st.text(card['excerpt'])
+            if show_debug:
+                with st.expander('Retrieved evidence (debug)'):
+                    for i, c in enumerate(h['retrieved'], 1):
+                        st.text(f'[{i}] {c.file} / page {c.page}\n{c.text}')
