@@ -1,6 +1,6 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · **P3 CLOSED as evaluation-only diagnostic (precision criterion failed; no production integration)** · **Next:** SR-016 structured response architecture (offline) and application development
+**Checkpoint:** 2026-11-29 · HEAD `1bd7c8c` (P3 closed) · **SR-016 contract v2 Stage A (offline prototype) DONE, uncommitted** · **Next:** owner decision - commit Stage A, then Milestone 1 of docs/APP_ROADMAP.md and/or SR-016 Stage B
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
@@ -8,7 +8,12 @@
 
 - **P3 is CLOSED** (owner decision 2026-11-29) as an **evaluation-only diagnostic experiment**. Section 27 has the details. No iteration 3. **Not approved for production or app integration.**
 - **Tests:** 406 passed. **History:** 46 folders. **Findings:** 18, all OPEN. **Prompt:** v2 `e5b25dbb...`. **App / `src/`:** unchanged.
-- **Current work:** SR-016 structured response architecture preparation and an offline prototype (evaluation-only; zero API calls). Then the application development roadmap.
+- **SR-016 Stage A done (uncommitted, zero API calls):**
+  - contract design `evaluation/phase25/sr016_response_contract_v2.md`
+  - prototype `evaluation/response_contract_prototype.py` (evaluation-only, not connected to the app)
+  - 67 tests in `tests/test_response_contract_prototype.py` -> **473 passed**
+  - staged plan `evaluation/phase25/sr016_staged_integration_plan.md` (Stages B-E not executed)
+- **Application roadmap:** `docs/APP_ROADMAP.md` (MVP-first). Section 28 has the details.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -713,4 +718,27 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **Uncited-evidence limitation:** the one missed omission (KB-011) was supplied but not cited. The cited-only scope cannot see it; the uncited pass finds it but is noisy (precision lower bound 30%).
 - **No production or app integration approval.** No iteration 3.
 - **The confirmation dataset** `evaluation/p3_confirm_v1/questions.json` (20 questions, `806c2ea4...`) is **preserved but not executed**. Its live protocol proposal is deferred.
+
+## 28. SR-016 structured response contract v2 - Stage A offline prototype (2026-11-29, uncommitted; zero API calls)
+
+- **Architecture review (production unchanged):**
+  - the model returns `{answer, sources}`; `validate()` maps every rejection, including empty sources (which the prompt requests for insufficient evidence), to `FALLBACK`; `ask()` also returns `FALLBACK` when no excerpts were retrieved
+  - execution errors propagate separately
+  - `(answer, sources)` is used by `app.py` (lines 94, 104), runner scoring (`refused = answer == FALLBACK`), the observability replay and four test files
+  - demo risks: the app indexes only `data/*.pdf` (not the five-document knowledge base), and the default model fallback is the retired llama model
+- **Contract v2** (`evaluation/phase25/sr016_response_contract_v2.md`):
+  - **fields:** `contract_version` (2), `status`, `answer`, `sources`, optional `missing_information`; strict types, no extra fields
+  - **statuses:** the model may propose ANSWERED / INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE / REQUIRES_HUMAN_REVIEW; VALIDATION_ERROR is application-only
+  - **display:** application-controlled text for insufficient evidence, human review and validation error
+  - **conflicts:** at least 2 distinct cited excerpts with inline citations, no choosing phrase, flagged "not semantically verified"
+  - **decision or payout language** escalates to human review
+  - **legacy v1** output is byte-identical to `validate()`
+  - **execution errors** are a separate result type
+  - schema checks do not guarantee factual accuracy
+- **Prototype and tests:** `evaluation/response_contract_prototype.py` and `tests/test_response_contract_prototype.py` (67 tests, mocked data only). The offline demo of 15 scenarios plus an execution error behaved as designed. `src/rag.py` and `app.py` fingerprints are unchanged and pinned by a test.
+- **Staged plan:** `evaluation/phase25/sr016_staged_integration_plan.md`.
+  - Stage B: 12 calls, about 15,000 tokens, cap 18,000; #16 and KB-036 are the completeness guards.
+  - Stages C-E: production beside the legacy functions, then observability parity, then UI states.
+  - Each stage needs separate approval.
+- **Roadmap:** `docs/APP_ROADMAP.md`. M1: knowledge-base indexing in Streamlit, model default, source cards, loading/error states, human-review notice. M2: response-state UI, key protection, reliability. M3: enterprise UX, README, GitHub/deploy. M4: management demo script.
 
