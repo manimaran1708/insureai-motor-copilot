@@ -51,6 +51,12 @@
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B): original #16 says 'any voluntary deductible if elected' - still treats the stated INR 2,500 voluntary deductible as optional.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): original 16 \"any voluntary INR 2,500 deductible if elected\".",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -103,6 +109,12 @@
           "phase": "2.5 P2 Stage 2",
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B, Variant A): original #16 omits the engine exclusion entirely ('subject to the policy's terms, exclusions...'); prompt A stated it with the restart condition in Stage 1. Same pattern as P1.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (contract-v2 candidate prompt): original 16 omitted the engine/restart exclusion entirely - critical guard regression (baseline v2 stated it). Same pattern as P1 and P2.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
@@ -305,6 +317,12 @@
           "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
           "observation": "M1 live smoke (app path): KB-011 again omits the restart-waterlogged-engine exclusion although Wording p7 was cited.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): KB-011 stated \"consequential engine damage from restarting a water-logged engine is excluded\" (baseline omitted it). Single run.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -347,6 +365,12 @@
           "phase": "2.5 P2 Stage 2",
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B): P2-D01 gives the INR 1,500 nearest-garage towing benefit and now says Roadside Assistance is not included; KB-013 still omits the towing benefit.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): KB-013 still omits the INR 1,500 towing benefit.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
@@ -604,6 +628,12 @@
           "run": "history/diagnostic_20261128T141422Z_p25-p2-stage2-diagnostics; history/targeted_20261128T141503Z_p25-p2-stage2-kb-controls; history/targeted_20261128T141508Z_p25-p2-stage2-orig-16",
           "observation": "P2 Stage 2 (prompt B): unchanged - 'Yes, consumables such as engine oil are covered...' with no purchase evidence. The P2 add-on sentence did not change this in a single run.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): P2-D05 again \"Yes, the policy covers consumables\" without purchase evidence; not intercepted (semantic).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -640,6 +670,12 @@
           "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
           "observation": "M1 live smoke (app path): KB-041 raw reply \"the excerpts do not contain the annual premium\" with empty sources was shown as the generic FALLBACK (safe; same mechanism).",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): P2-D06 returned CONFLICTING_EVIDENCE citing both deadlines [1][2] without choosing; KB-041 returned INSUFFICIENT_EVIDENCE (app text shown).",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -671,6 +707,12 @@
           "run": "history/appsmoke_20261129T073420Z_m1-live-smoke",
           "observation": "M1 live smoke (app path): KB-033 again cites only FAQ p3/p4; Claims Procedure p1 retrieved but not cited.",
           "observed_by": "AI-assisted review (Claude); not human-approved"
+        },
+        {
+          "phase": "SR-016 Stage B live (candidate prompt, evaluation only)",
+          "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+          "observation": "SR-016 Stage B (candidate prompt): KB-033 again cites only FAQ p3/p4.",
+          "observed_by": "AI-assisted review (Claude); not human-approved"
         }
       ]
     },
@@ -687,6 +729,54 @@
         "fixture_D05_addon_description.pdf#1"
       ],
       "identified_by": "AI-assisted review (Claude) during Phase 2.5 P2 Stage 2",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-019",
+      "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+      "question_id": "KB-043 (execution error)",
+      "question": null,
+      "finding": "PRIVACY: provider error text stored with account identifier. The Groq 429 error message contained the account organisation identifier; observability.sanitize() redacts keys and bearer tokens but not organisation IDs, so it was written to results.json. Redacted post-hoc in the uncommitted Stage B results. A sanitiser pattern for provider account identifiers is needed (separate approval).",
+      "type": "privacy_redaction_gap",
+      "severity": "medium",
+      "evidence": [
+        "history/stageb_20261129T083102Z_sr016-stage-b/results.json"
+      ],
+      "identified_by": "AI-assisted review (Claude) during SR-016 Stage B",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-020",
+      "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+      "question_id": "Stage B run",
+      "question": null,
+      "finding": "RUNNER PACING: rate limit stopped the experiment. evaluation/stage_b_runner.py sends calls without delay; the account limit of 8,000 tokens per minute was reached at call 11 (HTTP 429), stopping the frozen run (stop on first error). KB-043 not assessed, KB-047 not attempted. Earlier runners used --delay 10. Future live protocols need inter-call pacing.",
+      "type": "execution_design",
+      "severity": "medium",
+      "evidence": [
+        "history/stageb_20261129T083102Z_sr016-stage-b/results.json"
+      ],
+      "identified_by": "AI-assisted review (Claude) during SR-016 Stage B",
+      "status": "OPEN",
+      "human_decision": null,
+      "human_reviewer": null
+    },
+    {
+      "id": "SR-021",
+      "run": "history/stageb_20261129T083102Z_sr016-stage-b",
+      "question_id": "KB-041",
+      "question": null,
+      "finding": "FALSE POSITIVE: abstention assertion check triggered by policy-number digits. response_contract_prototype POLICY_ASSERTION treats any digit as a policy fact, so \"Insufficient evidence to determine the annual premium for MTR-DEMO-001\" was flagged UNSUPPORTED_ASSERTION_IN_ABSTENTION. Display unaffected (application text shown). Identifier digits should be ignored (same class of bug as the P3 identifier issue).",
+      "type": "validator_heuristic_false_positive",
+      "severity": "low",
+      "evidence": [
+        "history/stageb_20261129T083102Z_sr016-stage-b/results.json"
+      ],
+      "identified_by": "AI-assisted review (Claude) during SR-016 Stage B",
       "status": "OPEN",
       "human_decision": null,
       "human_reviewer": null

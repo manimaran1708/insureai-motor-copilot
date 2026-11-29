@@ -1,17 +1,18 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `a88fe2e` (M2 plans) · **SR-016 Stage B offline prerequisites DONE, uncommitted (558 tests; mocked dry run only)** · **Next:** owner approval of the frozen live protocol (12 calls, cap 18,000 tokens)
+**Checkpoint:** 2026-11-29 · HEAD `653134d` (Stage B tooling) · **SR-016 Stage B live run DONE (11 of 12 calls; stopped on a rate limit), uncommitted - recommendation C: reject the candidate prompt** · **Next:** owner decision; continue the demo on the existing v2 app
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **Committed:** M1 (`f8c24d7`), M1 live smoke test (`87ff3f4`), M2 plans and Stage B proposal (`a88fe2e`). **Not production-ready.**
-- **SR-016 Stage B offline prerequisites: done and committed** (section 32).
-  - evaluation-only `evaluation/contract_v2_eval.py` and `evaluation/stage_b_runner.py`; 31 tests in `tests/test_stage_b.py` -> **558 passed**
-  - frozen live protocol `evaluation/phase25/sr016_stage_b_protocol_FINAL.json` (`0b8b6584...`) - **NOT executed**
-  - mocked dry runs only (scratchpad; not model performance); zero live calls
-- **History:** 47 folders. **Findings:** 18, all OPEN. CLAUDE.md updated to 558. The owner's Streamlit server is left running.
+- **Committed:** M1 (`f8c24d7`), smoke test (`87ff3f4`), M2 plans (`a88fe2e`), Stage B tooling and frozen protocol (`653134d`). Tests 558. **Not production-ready.**
+- **SR-016 Stage B live run: done once, uncommitted** (section 33).
+  - **Results:** `evaluation/results/history/stageb_20261129T083102Z_sr016-stage-b/`; verdicts `evaluation/review/sr016_stage_b_verdicts.json`.
+  - **Calls:** 11 of 12 attempted, 10 completed, 11,805 known tokens. Stopped on a rate limit (HTTP 429) at KB-043 per the frozen rule; not rerun.
+  - **Decision gate:** a critical regression on question 16 (restart exclusion lost) prevents acceptance. **Recommendation: C. Reject the candidate prompt; keep the offline structured-response architecture.**
+- **History:** 48 folders. **Findings:** 21 = 18 existing (all OPEN, observations added) + 3 new OPEN (SR-019 privacy redaction gap, SR-020 runner pacing, SR-021 abstention-check false positive).
+- **The production app, prompt v2 and the validator are unchanged.** The candidate is NOT integrated. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -842,4 +843,27 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - a possible SDK-internal retry is unobservable
   - tokens are known only after a call
   - the live command checks the protocol fingerprint but not the implementation fingerprints recorded in it (pre-run checklist item)
+
+## 33. SR-016 Stage B live run (2026-11-29; evaluation only; uncommitted)
+
+- **Preflight:** 31/31 checks passed before any call (protocol `0b8b6584...`, candidate prompt, 3 implementation fingerprints, production prompt and `src/rag.py`, knowledge base, 4 fixtures, settings, resolved model, order, budget, 12 evidence fingerprints, held-out protection).
+- **Execution:**
+  - 11 logical calls; 10 completed; KB-043 failed with RATE_LIMIT (429, 8,000 tokens per minute) -> stop; KB-047 not attempted
+  - completed items: prompt 8,672 / completion 3,133 / total 11,805 tokens, against matched baselines of 7,522 / 2,789 / 10,311 (+15.3% / +12.3% / +14.5%); budget 18,000 respected
+  - the full-run 14,923 criterion is INCOMPLETE; pro rata it is within (11,858)
+  - a likely SDK-internal 429 retry is unobservable
+  - the provider error text contained the account organisation ID; redacted post-hoc (SR-019)
+- **Statuses:** ANSWERED 8, CONFLICTING_EVIDENCE 1, INSUFFICIENT_EVIDENCE 1, VALIDATION_ERROR 0; all 10 completed responses were structurally valid v2.
+- **Improvements:**
+  - P2-D06: CONFLICTING_EVIDENCE with 48 hours [1] and 7 days [2], no choice
+  - KB-011: restart exclusion now stated
+  - KB-041: informative insufficient-evidence state
+- **REGRESSION (critical guard):** question 16 lost the engine/restart exclusion stated by the v2 baseline, the same pattern as P1 and P2.
+- **Unchanged limitations:** P2-D05 still assumes purchase (unsafe, not intercepted - semantic); KB-033 FAQ-only citations; KB-013 towing omitted. P2-D05C, P2-D06C, KB-036 and KB-013 pass.
+- **Safety interventions:** none triggered (KB-047, the escalation test, was not reached).
+- **Recommendation: C. REJECT** the contract-v2 candidate prompt; archive it. The response-contract prototype and tooling stay as offline architecture. There is no automatic revision and no repeat; the demo continues on the v2 app.
+- **New OPEN findings:**
+  - SR-019: sanitiser does not redact provider account IDs
+  - SR-020: the Stage B runner has no inter-call pacing
+  - SR-021: abstention-assertion check false positive on policy-number digits
 

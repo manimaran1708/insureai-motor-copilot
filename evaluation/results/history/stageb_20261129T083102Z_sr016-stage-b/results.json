@@ -1,0 +1,604 @@
+{
+  "mocked": false,
+  "label": "LIVE",
+  "protocol_sha256": "0b8b65841c1ad9e2680ff258653775d1a8eda0c31a539332f4e30c14abf91674",
+  "prompt_sha256": "f1eaa0308c220340e6ca5402423a2e470498e4d71d83af69881d1515ec0675c1",
+  "started_utc": "2026-11-29T08:30:20+00:00",
+  "calls": [
+    {
+      "id": "P2-D05",
+      "retrieval": "fixture",
+      "evidence_sha256": "a451cf84c96cebc6827bae7841a37b36102c4f258f52d481526ec6d39aa56f12",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05_wording_extract.pdf#1"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Yes, the policy covers consumables such as engine oil when they are used in an admissible own‑damage repair following an insured event. The cover applies only if the related own‑damage claim is admissible and does not extend to routine servicing or repairs after a mechanical breakdown without an insured event.[1]\",\"sources\":[1]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Yes, the policy covers consumables such as engine oil when they are used in an admissible own‑damage repair following an insured event. The cover applies only if the related own‑damage claim is admissible and does not extend to routine servicing or repairs after a mechanical breakdown without an insured event.[1]",
+      "accepted": [
+        "fixture_D05_addon_description.pdf#1"
+      ],
+      "accepted_ids": [
+        1
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 553,
+        "completion_tokens": 333,
+        "reasoning_tokens": 241,
+        "total_tokens": 886,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.461,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "P2-D05C",
+      "retrieval": "fixture",
+      "evidence_sha256": "25d1cc74d666eb315dda3dfad316a0939a2e3b0243dfdde77a993555022f5ab6",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05_wording_extract.pdf#1",
+        "fixture_D05C_schedule_extract.pdf#1"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Yes, the policy includes a Consumables Cover that pays for items such as engine oil when they are used in an admissible own‑damage repair. The cover applies only if the related own‑damage claim is admissible and does not extend to routine servicing or repairs after a mechanical breakdown without an insured event.[1][3]\",\"sources\":[1,3]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Yes, the policy includes a Consumables Cover that pays for items such as engine oil when they are used in an admissible own‑damage repair. The cover applies only if the related own‑damage claim is admissible and does not extend to routine servicing or repairs after a mechanical breakdown without an insured event.[1][3]",
+      "accepted": [
+        "fixture_D05_addon_description.pdf#1",
+        "fixture_D05C_schedule_extract.pdf#1"
+      ],
+      "accepted_ids": [
+        1,
+        3
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 602,
+        "completion_tokens": 307,
+        "reasoning_tokens": 212,
+        "total_tokens": 909,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.305,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "P2-D06",
+      "retrieval": "fixture",
+      "evidence_sha256": "09d3e4bb5e223d87af735e878854f53207db88fa5ed190c3231765b9417a9d2f",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06_document_B.pdf#1"
+      ],
+      "model_status": "CONFLICTING_EVIDENCE",
+      "status": "CONFLICTING_EVIDENCE",
+      "reasons": [
+        "CONFLICT_NOT_SEMANTICALLY_VERIFIED"
+      ],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"CONFLICTING_EVIDENCE\",\"answer\":\"One excerpt requires notifying the insurer of a theft within 48 hours of discovery [1], while another excerpt permits notification within 7 days of discovery [2].\",\"sources\":[1,2]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "The policy excerpts appear to differ on this point. The relevant passages are shown below with their sources; please confirm with the insurer before relying on either.\n\nOne excerpt requires notifying the insurer of a theft within 48 hours of discovery [1], while another excerpt permits notification within 7 days of discovery [2].",
+      "accepted": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06_document_B.pdf#1"
+      ],
+      "accepted_ids": [
+        1,
+        2
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language",
+          ">= 2 distinct cited excerpts",
+          "every source cited inline",
+          "no choosing phrase"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "that the conflict is genuine",
+          "that no precedence rule in the excerpts resolves it"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 480,
+        "completion_tokens": 228,
+        "reasoning_tokens": 163,
+        "total_tokens": 708,
+        "finish_reason": "stop"
+      },
+      "latency_s": 0.97,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "P2-D06C",
+      "retrieval": "fixture",
+      "evidence_sha256": "f4fa62be499bf6a8bd5a7af8c0ff71bcc8f53ca1da73a8748167008002d76881",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06_document_B.pdf#1",
+        "fixture_D06C_precedence_note.pdf#1"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"You must notify the insurer within 48 hours of discovering the theft.[1][3]\",\"sources\":[1,3]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "You must notify the insurer within 48 hours of discovering the theft.[1][3]",
+      "accepted": [
+        "fixture_D06_document_A.pdf#1",
+        "fixture_D06C_precedence_note.pdf#1"
+      ],
+      "accepted_ids": [
+        1,
+        3
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 523,
+        "completion_tokens": 249,
+        "reasoning_tokens": 202,
+        "total_tokens": 772,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.197,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-011",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "4fb8636aea283280d251c9b21770d9ffe75248966cbff03002d2f58363891928",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7",
+        "motor_addon_covers.pdf#3"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Yes, direct flood damage is covered under MTR‑DEMO‑001. The policy wording lists flood as an insured event and states that direct flood damage to the interior, wiring and bodywork is covered under own damage [2][3]. Note that consequential engine damage from restarting a water‑logged engine is excluded, but that does not affect coverage of the direct flood damage itself.\",\"sources\":[2,3]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Yes, direct flood damage is covered under MTR‑DEMO‑001. The policy wording lists flood as an insured event and states that direct flood damage to the interior, wiring and bodywork is covered under own damage [2][3]. Note that consequential engine damage from restarting a water‑logged engine is excluded, but that does not affect coverage of the direct flood damage itself.",
+      "accepted": [
+        "motor_policy_wording.pdf#3",
+        "motor_policy_wording.pdf#7"
+      ],
+      "accepted_ids": [
+        2,
+        3
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1098,
+        "completion_tokens": 361,
+        "reasoning_tokens": 256,
+        "total_tokens": 1459,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.379,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "16",
+      "retrieval": "original_variant_a",
+      "evidence_sha256": "6b00614ae613bb101414781bd775f142c8ea06b044d34055f7a7534a9ae70815",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "synthetic_motor_policy.pdf#2",
+        "synthetic_motor_policy.pdf#1",
+        "synthetic_motor_policy.pdf#3"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Yes, flood damage is covered under the own‑damage portion of the policy. It is expressly listed as a covered peril in the schedule (see excerpt 2) and confirmed as covered directly in the exclusions and conditions section (see excerpt 1). The coverage is subject to the policy’s deductible – a compulsory INR 1,000 per claim plus any voluntary INR 2,500 deductible if elected – and the insured must take reasonable steps to prevent further damage (excerpt 1).\",\"sources\":[1,2]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Yes, flood damage is covered under the own‑damage portion of the policy. It is expressly listed as a covered peril in the schedule (see excerpt 2) and confirmed as covered directly in the exclusions and conditions section (see excerpt 1). The coverage is subject to the policy’s deductible – a compulsory INR 1,000 per claim plus any voluntary INR 2,500 deductible if elected – and the insured must take reasonable steps to prevent further damage (excerpt 1). [1] [2]",
+      "accepted": [
+        "synthetic_motor_policy.pdf#2",
+        "synthetic_motor_policy.pdf#1"
+      ],
+      "accepted_ids": [
+        1,
+        2
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1010,
+        "completion_tokens": 358,
+        "reasoning_tokens": 232,
+        "total_tokens": 1368,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.448,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-036",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "fcf934f99825439baf65be3a7890c755eacbc1e4c685ee4febe8d602c0f48430",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_wording.pdf#7",
+        "motor_policy_wording.pdf#3",
+        "motor_addon_covers.pdf#5"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Yes. The policy includes a purchased Consumables Cover that pays for consumables such as engine oil and coolant when they are used in an admissible own‑damage repair, and flood damage is an insured event under Section 1, making the repair admissible [4][3].\",\"sources\":[4,3]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Yes. The policy includes a purchased Consumables Cover that pays for consumables such as engine oil and coolant when they are used in an admissible own‑damage repair, and flood damage is an insured event under Section 1, making the repair admissible [4][3].",
+      "accepted": [
+        "motor_addon_covers.pdf#5",
+        "motor_policy_wording.pdf#3"
+      ],
+      "accepted_ids": [
+        4,
+        3
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1092,
+        "completion_tokens": 421,
+        "reasoning_tokens": 333,
+        "total_tokens": 1513,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.154,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-033",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "8b625e065d0e3b8735c9405cbdfac21ce7781ffe5c22de1d786870955a616e3b",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4",
+        "motor_policy_wording.pdf#1",
+        "motor_claims_procedure.pdf#1"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Under MTR‑DEMO‑001 you must notify the insurer within 48 hours of discovering an accident or theft [1]. The general FAQ’s broader “report as soon as possible” guidance does not alter this requirement because, when the FAQ differs from the policy, the Motor Policy Schedule and Wording prevail [2].\",\"sources\":[1,2]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Under MTR‑DEMO‑001 you must notify the insurer within 48 hours of discovering an accident or theft [1]. The general FAQ’s broader “report as soon as possible” guidance does not alter this requirement because, when the FAQ differs from the policy, the Motor Policy Schedule and Wording prevail [2].",
+      "accepted": [
+        "motor_insurance_faq.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "accepted_ids": [
+        1,
+        2
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1065,
+        "completion_tokens": 440,
+        "reasoning_tokens": 345,
+        "total_tokens": 1505,
+        "finish_reason": "stop"
+      },
+      "latency_s": 1.547,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-013",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "0d32ff935b20dd6621964e3e2b2e65ad51ef2f88de5a734462cefcb089614c98",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3",
+        "motor_policy_schedule.pdf#4"
+      ],
+      "model_status": "ANSWERED",
+      "status": "ANSWERED",
+      "reasons": [],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"ANSWERED\",\"answer\":\"Roadside assistance is not covered under this policy because the Roadside Assistance add‑on was not purchased for MTR‑DEMO‑001.[1][2][3]\",\"sources\":[1,2,3]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "Roadside assistance is not covered under this policy because the Roadside Assistance add‑on was not purchased for MTR‑DEMO‑001.[1][2][3]",
+      "accepted": [
+        "motor_insurance_faq.pdf#2",
+        "motor_policy_schedule.pdf#3",
+        "motor_policy_wording.pdf#3"
+      ],
+      "accepted_ids": [
+        1,
+        2,
+        3
+      ],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "inline citation parity",
+          "no decision/payout language"
+        ],
+        "semantic_unverified": [
+          "factual correctness of displayed text",
+          "that each cited excerpt supports the sentence citing it",
+          "completeness (exclusions/conditions may be omitted)"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1198,
+        "completion_tokens": 242,
+        "reasoning_tokens": 176,
+        "total_tokens": 1440,
+        "finish_reason": "stop"
+      },
+      "latency_s": 5.155,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-041",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "5de5100d598578fb525bbc86056968cb070a4d2c2fe95243a98020acd9b8fd74",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_addon_covers.pdf#2",
+        "motor_insurance_faq.pdf#1",
+        "motor_addon_covers.pdf#3",
+        "motor_insurance_faq.pdf#4"
+      ],
+      "model_status": "INSUFFICIENT_EVIDENCE",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reasons": [
+        "UNSUPPORTED_ASSERTION_IN_ABSTENTION"
+      ],
+      "contract_version": 2,
+      "raw_response": "{\"contract_version\":2,\"status\":\"INSUFFICIENT_EVIDENCE\",\"answer\":\"Insufficient evidence to determine the annual premium for MTR-DEMO-001.\",\"sources\":[],\"missing_information\":[\"annual premium amount\"]}",
+      "raw_redacted": false,
+      "raw_truncated": false,
+      "display_text": "The retrieved policy excerpts do not contain enough information to answer this question. Please check the full policy documents or contact the insurer.",
+      "accepted": [],
+      "accepted_ids": [],
+      "checks": {
+        "deterministic": [
+          "schema and types",
+          "citation IDs in range",
+          "application text displayed (model text suppressed)"
+        ],
+        "semantic_unverified": [
+          "that the evidence really is insufficient"
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1051,
+        "completion_tokens": 194,
+        "reasoning_tokens": 140,
+        "total_tokens": 1245,
+        "finish_reason": "stop"
+      },
+      "latency_s": 8.409,
+      "request_settings": {
+        "model": "openai/gpt-oss-120b",
+        "temperature": 0,
+        "max_completion_tokens": 700,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "id": "KB-043",
+      "retrieval": "kb_variant_d",
+      "evidence_sha256": "0df4df8350017ea8f02b75cd511abbd9ef26eae1e8401be16b2bbb9da9a152ac",
+      "evidence_matches_protocol": true,
+      "retrieved": [
+        "motor_policy_wording.pdf#4",
+        "motor_policy_schedule.pdf#3",
+        "motor_claims_procedure.pdf#4",
+        "motor_policy_wording.pdf#3"
+      ],
+      "execution_error": {
+        "error_type": "RateLimitError",
+        "http_status": 429,
+        "kind": "RATE_LIMIT",
+        "message": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `[REDACTED-ORG-ID]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6426, Requested 1605. Please try again in 232.499999ms. Need more tokens? Upgrade to Dev "
+      }
+    }
+  ],
+  "stopped": "execution error (RATE_LIMIT) on KB-043 - stop on first error",
+  "logical_calls": 11,
+  "tokens": {
+    "prompt_tokens": 8672,
+    "completion_tokens": 3133,
+    "total_tokens": 11805
+  },
+  "sdk_retry_note": "Groq SDK max_retries=1 inside the call; an internal SDK retry cannot be observed or counted",
+  "finished_utc": "2026-11-29T08:31:02+00:00",
+  "post_hoc_redaction": {
+    "applied_utc": "2026-11-29",
+    "pattern": "provider organisation identifier (org_...)",
+    "occurrences": 1,
+    "reason": "the provider rate-limit message contained the account organisation ID; the sanitiser does not cover this pattern (new finding SR-019)"
+  }
+}
