@@ -34,6 +34,19 @@ SECRET_PATTERNS = [
     re.compile(r'(?i)\bauthorization\s*[:=]\s*\S+(?:\s+\S+)?'),             # authorization headers
     re.compile(r'(?i)\b(?:GROQ_API_KEY|api[_-]?key)\s*[:=]\s*["\']?[^\s"\',}]+'),  # key=value assignments
 ]
+# SR-019: provider account identifiers in error messages (e.g. "... in organization `org_...` ..."). Narrow on purpose:
+# prefixed provider IDs only, and a back-ticked value right after the word organization/organisation (the word is kept).
+PROVIDER_ID_PATTERNS = [
+    (re.compile(r'\b(?:org|proj|acct|user)_[A-Za-z0-9]{12,}\b'), REDACTED),
+    (re.compile(r'(?i)(\borgani[sz]ation\s+)`[^`\s]{1,100}`'), r'\1`' + REDACTED + '`'),
+]
+
+
+def redact_provider_ids(text):
+    """Remove provider organisation/account identifiers; leaves policy numbers such as ABC-DEMO-001 untouched."""
+    for pattern, repl in PROVIDER_ID_PATTERNS:
+        text = pattern.sub(repl, text)
+    return text
 
 ACCEPTED = {'ACCEPTED', 'ACCEPTED_CITATIONS_APPENDED'}
 REJECTION_REASONS = ('NO_RESPONSE_CONTENT', 'INVALID_JSON', 'NOT_JSON_OBJECT', 'MISSING_ANSWER_KEY',
@@ -68,6 +81,7 @@ def sanitize(text, secret='', limit=MAX_CHARS):
     clean = text.replace(secret, REDACTED) if secret else text
     for pattern in SECRET_PATTERNS:
         clean = pattern.sub(REDACTED, clean)
+    clean = redact_provider_ids(clean)
     out = {'redacted': clean != text, 'original_chars': len(text),
            'sha256': hashlib.sha256(clean.encode('utf-8')).hexdigest()}
     out['truncated'] = len(clean) > limit

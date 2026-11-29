@@ -100,7 +100,9 @@ def test_question_uses_production_ask_with_default_model_and_source_cards(app):
     assert h['cards'][0]['file'] == call['chunks'][0].file and h['cards'][0]['page'] == call['chunks'][0].page
     labels = [e.label for e in app.expander]
     assert any(l.startswith('[1] Motor ') and ' - page ' in l for l in labels)
-    assert 'does not guarantee' in texts(app)
+    # SR safety notices (owner-approved wording): citation limits near the sources, completeness under the answer
+    assert 'Citation validation checks source references, not factual accuracy or completeness.' in texts(app)
+    assert 'AI-generated answers may omit relevant exclusions, conditions or limits.' in texts(app)
     assert FAKE_KEY not in texts(app)
 
 
@@ -189,3 +191,26 @@ def test_app_does_not_integrate_experimental_modules():
         assert name not in src
     kb_src = (ROOT / 'src' / 'knowledge_base.py').read_text(encoding='utf-8')
     assert 'qualifier' not in kb_src and 'response_contract' not in kb_src
+
+
+SYNTHETIC_NOTICE = 'AI-assisted policy research using synthetic documents. Final claim decisions require authorized human review.'
+UPLOAD_NOTICE = ('AI-assisted document research. Upload only documents you are authorized to share. Questions and retrieved excerpts '
+                 'are sent to the configured AI provider. Final claim decisions require authorized human review.')
+
+
+@pytest.mark.parametrize('mode, notice', [('builtin_kb', SYNTHETIC_NOTICE), ('original', SYNTHETIC_NOTICE), ('upload', UPLOAD_NOTICE)])
+def test_mode_specific_oversight_notice(app, mode, notice):
+    app.run()
+    app.sidebar.radio[0].set_value(mode).run()
+    shown = [w.value for w in app.warning]
+    assert notice in shown and len([w for w in shown if 'Final claim decisions' in w]) == 1
+
+
+def test_completeness_notice_shown_for_every_generated_answer(app):
+    load(app)
+    app.chat_input[0].set_value('What is the IDV?').run()
+    app.state['reply'] = (rag.FALLBACK, [])
+    app.chat_input[0].set_value('What is the annual premium?').run()
+    notices = [c.value for c in app.caption if c.value.startswith('AI-generated answers may omit')]
+    assert len(notices) == 2                                                   # answered and fallback answers alike
+

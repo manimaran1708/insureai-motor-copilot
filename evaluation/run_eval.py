@@ -603,7 +603,11 @@ def is_completion_token_limit(exc):
 
 
 def scrub(text, secret):
-    return text.replace(secret, '***') if secret else text
+    """Error text before it is stored: the API key becomes '***' (unchanged behaviour) and provider account identifiers are
+    redacted (SR-019)."""
+    from evaluation.observability import redact_provider_ids
+    text = text.replace(secret, '***') if secret else text
+    return redact_provider_ids(text)
 
 
 def _observe(capture, item, method, *args):

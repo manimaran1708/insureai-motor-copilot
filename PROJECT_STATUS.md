@@ -1,18 +1,23 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `653134d` (Stage B tooling) · **SR-016 Stage B live run DONE (11 of 12 calls; stopped on a rate limit), uncommitted - recommendation C: reject the candidate prompt** · **Next:** owner decision; continue the demo on the existing v2 app
+**Checkpoint:** 2026-11-29 · HEAD `888feca` (Stage B rejected + decision) · **MVP engineering scope FROZEN** · SR-019 fix + safety notices + UX handover DONE, uncommitted (579 tests) · **Next:** owner review, then the UI/UX design phase
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **Committed:** M1 (`f8c24d7`), smoke test (`87ff3f4`), M2 plans (`a88fe2e`), Stage B tooling and frozen protocol (`653134d`). Tests 558. **Not production-ready.**
-- **SR-016 Stage B live run: done once; candidate REJECTED by the owner** (section 33; decision `evaluation/phase25/sr016_stage_b_decision.json`).
-  - **Results:** `evaluation/results/history/stageb_20261129T083102Z_sr016-stage-b/`; verdicts `evaluation/review/sr016_stage_b_verdicts.json`.
-  - **Calls:** 11 of 12 attempted, 10 completed, 11,805 known tokens. Stopped on a rate limit (HTTP 429) at KB-043 per the frozen rule; not rerun.
-  - **Decision gate:** a critical regression on question 16 (restart exclusion lost) prevents acceptance. **Recommendation: C. Reject the candidate prompt; keep the offline structured-response architecture.**
-- **History:** 48 folders. **Findings:** 21 = 18 existing (all OPEN, observations added) + 3 new OPEN (SR-019 privacy redaction gap, SR-020 runner pacing, SR-021 abstention-check false positive).
-- **The production app, prompt v2 and the validator are unchanged.** The candidate is NOT integrated. The owner's Streamlit server is left running.
+- **MVP ENGINEERING SCOPE FROZEN** (owner decision; section 34 and `docs/APP_ROADMAP.md`).
+  - **Demo build:** the existing v2 application.
+  - **Rejected:** P1, P2 and the SR-016 Stage B candidate. **No further prompt experiments for this MVP.**
+  - **Retained offline only:** P3 and the structured-response architecture.
+  - **Deferred:** SR-020, SR-021, SR-011, the PyMuPDF migration and Streamlit skills.
+  - **Production readiness NOT established.**
+- **Committed:** Stage B results (`df26ef2`) and decision record (`888feca`).
+- **Uncommitted, awaiting review:**
+  - SR-019 privacy fix (`evaluation/observability.py`, `evaluation/run_eval.py` `scrub()`, plus `tests/test_privacy_sanitization.py`)
+  - owner-approved safety notices in `app.py` (plus updated `tests/test_app_m1.py`)
+  - `docs/UX_DESIGN_HANDOVER.md`; the roadmap scope freeze
+- **Tests:** 579 passed (CLAUDE.md updated). **History:** 48. **Findings:** 21, all OPEN. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -866,4 +871,19 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - SR-019: sanitiser does not redact provider account IDs
   - SR-020: the Stage B runner has no inter-call pacing
   - SR-021: abstention-assertion check false positive on policy-number digits
+
+## 34. MVP scope freeze, SR-019 privacy fix, safety notices, UX handover (2026-11-29; zero API calls; uncommitted)
+
+- **Stage B rejection:** committed in `df26ef2` (results, verdicts, findings, status). The decision record `evaluation/phase25/sr016_stage_b_decision.json` followed in `888feca`, because the first commit missed it when an inline-script step failed.
+- **SR-019:** narrow provider-identifier redaction (prefixed `org_` / `proj_` / `acct_` / `user_` IDs of 12+ characters, and a back-ticked value after "organization/organisation").
+  - It is applied in `observability.sanitize()` (all capture paths and the Stage B error messages) and in `run_eval.scrub()` (closes a bypass: the benchmark runner's error field previously removed only the API key).
+  - Existing key, bearer and authorization redaction is unchanged; policy numbers (e.g. MTR-DEMO-001, CLM_2027_000123) are untouched.
+  - Historical archives are unchanged (0 contained such IDs). The app was already safe (generic error messages).
+  - 17 tests with fictional IDs. SR-019 stays OPEN until a human decides.
+- **Safety notices (`app.py`, text only):**
+  - a mode-specific oversight notice (synthetic vs upload wording as approved)
+  - the completeness notice under every generated answer (no classifier)
+  - "Citation validation checks source references, not factual accuracy or completeness." as the source-card heading
+  - 4 new or updated AppTests. These notices communicate limits; they do not resolve SR-007.
+- **UX handover:** `docs/UX_DESIGN_HANDOVER.md` (information architecture, personas, journeys, states, safety requirements, Streamlit constraints, redesign acceptance criteria).
 

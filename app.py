@@ -11,6 +11,11 @@ load_dotenv(Path(__file__).parent / '.env')
 st.set_page_config(page_title='InsureAI Motor Copilot', page_icon='🛡️', layout='wide')
 
 NOTICE = 'AI-assisted policy research using synthetic documents. Final claim decisions require authorized human review.'
+NOTICE_UPLOAD = ('AI-assisted document research. Upload only documents you are authorized to share. Questions and retrieved excerpts '
+                 'are sent to the configured AI provider. Final claim decisions require authorized human review.')
+ANSWER_NOTICE = ('AI-generated answers may omit relevant exclusions, conditions or limits. Review the cited excerpts and full policy '
+                 'wording before relying on an answer.')
+CITATION_NOTICE = 'Citation validation checks source references, not factual accuracy or completeness.'
 SYNTHETIC_LABEL = 'Synthetic demonstration data - fictional policy MTR-DEMO-001. Not a real insurance contract.'
 SUGGESTIONS = {
     'builtin_kb': ['What is the IDV of the insured vehicle?', 'Is direct flood damage covered under MTR-DEMO-001?',
@@ -51,7 +56,7 @@ for name, value in [('index', None), ('index_sig', None), ('index_mode', None), 
 
 st.title('InsureAI Motor Copilot')
 st.caption('DOCUMENT INTELLIGENCE  /  MOTOR INSURANCE RESEARCH  /  MVP (not production)')
-st.warning(NOTICE, icon='⚖️')
+notice_slot = st.empty()          # filled after the mode is known (mode-specific oversight notice)
 
 with st.sidebar:
     st.header('Knowledge base')
@@ -112,6 +117,7 @@ with st.sidebar:
         model = None
         st.error(str(e))
 
+notice_slot.warning(NOTICE if mode.synthetic else NOTICE_UPLOAD, icon='⚖️')
 index = st.session_state.index
 ready = index is not None and not stale
 c1, c2, c3, c4 = st.columns(4)
@@ -166,10 +172,10 @@ with left:
             else:
                 st.info(FALLBACK)
                 st.caption('The assistant only answers when it can cite the policy excerpts.')
+            st.caption(ANSWER_NOTICE)                     # shown under every generated answer (no question classifier)
             st.caption(f"AI-assisted research, not a claim decision. Retrieval + generation: {h['elapsed']:.2f} s")
             if h['cards']:
-                st.caption('Sources show where the cited evidence comes from. A citation does not guarantee that the answer is '
-                           'correct or complete.')
+                st.markdown(f"**Sources** - {CITATION_NOTICE}")
             for card in h['cards']:
                 with st.expander(f"{card['citation']} {card['document']} - page {card['page']}"):
                     st.caption(card['file'])

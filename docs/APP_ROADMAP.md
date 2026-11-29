@@ -1,4 +1,18 @@
-# InsureAI Motor Copilot - application roadmap to a demonstrable MVP (PROPOSAL)
+# InsureAI Motor Copilot - application roadmap to a demonstrable MVP
+
+## MVP ENGINEERING SCOPE - FROZEN (owner decision, 2026-11-29)
+- **Demo application:** the existing v2 application (M1, `f8c24d7`) is the management demonstration build. Production prompt v2
+  (`e5b25dbb...`) and `validate()` are unchanged.
+- **Prompt experimentation is concluded for this MVP:** P1 rejected; P2 rejected; SR-016 Stage B candidate rejected (critical
+  regression on question 16). **No further prompt experiments are planned for this MVP.**
+- **Retained offline only:** P3 qualifier engine (evaluation diagnostic; precision criterion failed); the SR-016 structured-response
+  architecture (`evaluation/response_contract_prototype.py`, `evaluation/contract_v2_eval.py`, `evaluation/stage_b_runner.py`).
+- **Deferred:** SR-020 (runner pacing), SR-021 (abstention-check false positive), SR-011 (citation formatting), PyMuPDF `fitz` ->
+  `pymupdf` migration, the optional Streamlit skills installation.
+- **All unresolved review findings are preserved (OPEN).** **Production readiness is NOT established.**
+- **Next phase:** UI/UX design with the product owner (`docs/UX_DESIGN_HANDOVER.md`), then README and the management demo.
+
+## Original roadmap (2026-11-29)
 
 Goal: a credible management demonstration of a grounded, citation-checked motor-insurance assistant on the five-document synthetic
 knowledge base. No new frameworks; Streamlit, ChromaDB and Groq stay. Each milestone needs approval. Live calls are budgeted

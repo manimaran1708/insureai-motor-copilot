@@ -747,7 +747,15 @@
       "identified_by": "AI-assisted review (Claude) during SR-016 Stage B",
       "status": "OPEN",
       "human_decision": null,
-      "human_reviewer": null
+      "human_reviewer": null,
+      "mitigation": {
+        "status": "MITIGATION IMPLEMENTED AND OFFLINE REGRESSION-TESTED - pending final publishing review",
+        "date": "2026-11-29",
+        "change": "evaluation/observability.py PROVIDER_ID_PATTERNS + redact_provider_ids() in sanitize(); evaluation/run_eval.py scrub() bypass closed",
+        "tests": "tests/test_privacy_sanitization.py (17, fictional identifiers)",
+        "historical_archives": "unchanged (0 contained provider IDs)",
+        "recorded_by": "Claude (AI-assisted); finding stays OPEN until a human decides"
+      }
     },
     {
       "id": "SR-020",
