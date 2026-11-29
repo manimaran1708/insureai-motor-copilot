@@ -70,3 +70,39 @@ References: `docs/CONCEPT_A_FEASIBILITY.md`, `docs/FIGMA_DESIGN_REQUIREMENTS.md`
 4. Whether suggestions become clickable (proposed functionality; today they are plain text).
 5. D7: Inter licence verification and approval of the bundled font files.
 6. Metrics placement (header strip vs sidebar).
+
+## 7. V4.3 design freeze (M3.2 complete, 2026-11-29)
+**Approved visual baseline:**
+- the HTML prototype `prototype/` (V4.3) and its review screenshots (local, `prototype/review/v4.3/`)
+- navy/teal/slate palette; system font; `--color-control-border #64748B`
+- three-column desktop; tablet/mobile drawers; fixed desktop/tablet workspace header; mobile scrolling header
+- one docked composer; compact mobile cards; neutral slate citation notice; no persistent "ready" notice
+- "Archived result - not live" transparency (prototype only)
+
+**Final corrections:**
+- D07: no horizontal overflow inside the knowledge base panel; the metrics heading wraps
+- D08: the metric is **Questions processed** (answers + insufficient-evidence results)
+
+**Tests:**
+- `node prototype/tests/browser-test.mjs`: 193/193 real-browser checks at 1440x900, 1280x800, 768x1024 and 390x844
+- `pytest`: 579 passed
+- not a formal WCAG audit: no screen-reader testing; focus containment relies on `inert`; the chip fade is not contrast-scanned
+
+**Decisions carried into M3.3 (each `app.py` change needs approval):**
+1. Rename the metric "Questions answered" -> "Questions processed" (`app.py` counts `len(history)`, which includes fallbacks).
+2. "Already indexed" disabled load button (today the app shows an "Already indexed" message).
+3. Send disabled for empty, whitespace-only or over-limit input (today the app validates on submit).
+
+**Streamlit implementation constraints** (see `docs/CONCEPT_A_FEASIBILITY.md`):
+- Use native components and minimal CSS; no custom JavaScript; no framework change.
+- **Knowledge base panel:** the native `st.sidebar` (collapsible on narrow screens) replaces the custom left drawer.
+- **Evidence inspector:**
+  - a right-hand column on wide screens
+  - on narrow screens, Streamlit stacks columns: evidence below the answer, or a dialog/expander; the HTML side drawer, backdrop, `inert` and exact focus return are not reproducible natively
+- **Scroll regions:**
+  - independent column scrolling needs fixed-height containers
+  - the docked composer maps to `st.chat_input`, but per-keystroke send-button validation is not available, so validate on submit
+- **Not reproducible natively:** the mobile chip-row fade, keyboard chip scrolling and 44 px sizing of every control (only partly controllable via theme/CSS).
+- **Must stay verbatim:** exact answers, excerpts, notices and consent wording; the evidence identity (answer, citation) rule (section 5).
+- **Out of scope:** prompt, `validate()`, retrieval, embeddings and all RAG findings (SR-001 to SR-021 stay OPEN).
+

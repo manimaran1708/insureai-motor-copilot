@@ -1,0 +1,60 @@
+/* Design tokens - Concept A (provisional until visual approval). Change values here, not in styles.css. */
+:root {
+  /* Colours (approved palette) */
+  --color-primary: #142E45;        /* navy: headings, primary text emphasis */
+  --color-accent: #0F766E;         /* teal: primary actions, selected states */
+  --color-accent-hover: #0B5F59;
+  --color-bg: #F1F5F9;             /* page background */
+  --color-surface: #FFFFFF;        /* panels, cards */
+  --color-text: #334155;           /* body text */
+  --color-muted: #64748B;          /* supporting text */
+  --color-border: #CBD5E1;         /* decorative borders (panels, dividers) */
+  --color-control-border: #64748B; /* ACCESSIBILITY ADDITION: outlines of inputs/buttons need >= 3:1 (WCAG 1.4.11); #CBD5E1 is 1.48:1 on white */
+  /* Usage rule: --color-muted text only on --color-surface or --tint-neutral (4.76 / 4.55:1); NOT on --color-bg (4.34:1) */
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-error: #B91C1C;
+  /* Tinted backgrounds for notices (text on these keeps AA contrast) */
+  --tint-warning: #FEF3C7;
+  --tint-info: #E6F4F2;
+  --tint-error: #FEE2E2;
+  --tint-success: #DCFCE7;
+  --tint-neutral: #F8FAFC;
+  /* V4.1 additions (from the approved V4 reference) */
+  --color-sidebar: #F8FAFC;        /* side columns (knowledge base, evidence inspector) */
+  --tint-accent: #E3F6F2;          /* user question bubble, citation number tiles */
+  --tint-warning-soft: #FFFBEB;    /* compact safety notices */
+  --color-warn-on-dark: #FDE68A;   /* "Not production" tag on the navy header */
+  --tint-slate: #F1F5F9;           /* V4.2: neutral informational notices (citation validation) */
+
+  /* Typography: system stack (Inter not bundled - pending licence check and approval) */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-page: 28px;
+  --fs-section: 20px;
+  --fs-component: 16px;
+  --fs-body: 14px;
+  --fs-support: 12px;
+  --lh-body: 1.55;
+
+  /* Spacing (4/8-point) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Shape and depth */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(20, 46, 69, 0.06), 0 1px 3px rgba(20, 46, 69, 0.08);
+  --focus: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--color-accent);
+
+  /* Layout targets (desktop 1440 x 900) */
+  --header-h: 64px;
+  --sidebar-w: 300px;
+  --inspector-w: 380px;
+  --inspector-collapsed-w: 56px;
+}

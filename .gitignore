@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 .streamlit/secrets.toml
 *.pyc
+# Local prototype review screenshots and test-run output (kept out of Git)
+prototype/review/

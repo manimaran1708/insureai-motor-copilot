@@ -1,18 +1,17 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `19a6a66` (M3 discovery) · **UX discovery APPROVED - WAITING FOR FIGMA DESIGN APPROVAL** · design decisions + Figma content reference prepared (uncommitted)
+**Checkpoint:** 2026-11-29 · HEAD `79363d2` (design decisions + content reference) · **M3.2 interactive UI prototype IMPLEMENTED - AWAITING VISUAL APPROVAL** (`prototype/`, uncommitted) · **Next:** owner visual feedback, then M3.3
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **UX discovery: APPROVED** (`19a6a66`). Concept A - Enterprise Research Workspace.
-  - **Approved adaptations:** native collapsible sidebar; citation selector; evidence collapse toggle; native stacking; Material Symbols; minimal CSS; no custom JavaScript; no framework migration.
-  - **Pending:** Inter, locally bundled, subject to licence verification and separate approval.
-- **The project is WAITING FOR THE PRODUCT OWNER'S FIGMA DESIGN APPROVAL.** No UI implementation, no `app.py` or theme change before that.
-- **Prepared, uncommitted, for review:** `docs/UX_DESIGN_DECISIONS.md` (decisions, provisional specification, screen priority 01-04, frames 1440x900 / 1280x800 / 768x1024 / 390x844, preserved behaviours) and `docs/FIGMA_CONTENT_REFERENCE.md` (exact UI strings and archived KB-003 content, generated from the real sources).
-- **Committed safety and evaluation state:** M2 safety prep (`7fb81ab`). No further prompt experimentation. All 21 findings OPEN. **Production readiness NOT established.**
-- **Tests:** 579 passed. **History:** 48. The owner's Streamlit server is left running.
+- **M3.2 interactive UI prototype: IMPLEMENTED, AWAITING PRODUCT-OWNER VISUAL APPROVAL** (section 37). Standalone `prototype/` (HTML/CSS/vanilla JS; simulated; uncommitted).
+  - The Streamlit app is unchanged and not integrated.
+  - Open `prototype/index.html` directly, or serve it on localhost.
+- **Committed:** UX discovery (`19a6a66`); design decisions + Figma content reference (`79363d2`).
+- **No further prompt experimentation.** All 21 findings OPEN. **Production readiness NOT established.**
+- **Tests:** 579 passed. **History:** 48. **API calls this phase:** 0. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -903,4 +902,122 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **`docs/FIGMA_CONTENT_REFERENCE.md`:** generated from `app.py` constants (parsed, not executed), `src/knowledge_base.py`, the manifest and the archived Step 0 KB-003 record.
   - The answer is verbatim, including U+2011/U+202F characters; both accepted excerpts are byte-identical to the real chunks (verified).
   - No new answers were generated; EXISTING vs PROPOSED content is labelled.
+
+## 37. M3.2 interactive UI prototype (2026-11-29; zero API calls; uncommitted - awaiting visual approval)
+
+- **Files** (`prototype/`): `index.html`, `css/tokens.css`, `css/styles.css`, `js/app.js`, `js/mock-data.js` (GENERATED from `app.py` / `src/knowledge_base.py` / the manifest / archived Step 0 KB-003 and KB-041 with fingerprint-matched excerpts), `README.md`.
+  - No external requests, no fonts or CDNs, no build step, no dependencies.
+- **Behaviour (simulated):**
+  - consent gate; load/clear; no duplicate indexing; a mode change clears answers and evidence; stale uploads block questions
+  - suggestions only populate the composer
+  - only the two archived questions answer (KB-003 answer verbatim; KB-041 = the app's fallback); any other question gets an honest "outside the demonstration scenarios" message
+  - citation selector [n] under answers; evidence keyed by (answer, citation); exact excerpts; developer details collapsed by default
+  - prototype-only controls: missing key, invalid model, error messages
+- **Real-browser verification:** headless Microsoft Edge 158 driven through the DevTools protocol (Node 24, no installs, throwaway profile). **67/67 checks passed**:
+  - all four screens; gates; exact answer and excerpts; citation switching; fallback without sources
+  - verbatim notices
+  - no horizontal overflow at 1440x900, 1280x800, 768x1024 and 390x844
+  - drawer open and Close; header without overlap
+  - accessible names, landmarks, live region, keyboard reach; reduced motion
+  - no external requests; no console errors
+- **Defects found and fixed during verification:**
+  - a CSS rule overrode `hidden`, showing the uploader in built-in mode (found via the keyboard trace)
+  - header overlap on tablet/mobile; drawer offset and missing Close button
+  - the composer pushed below the fold by suggestions
+- **Accessibility adjustment:** `--color-control-border #64748B` added. The approved `#CBD5E1` is 1.48:1 against white, below the 3:1 required for control outlines. Usage rule: muted text is not allowed on the page background (4.34:1).
+- **Not a formal WCAG audit.** No screen-reader testing, and focus visibility and target sizes were checked only partially.
+
+### 37.1 M3.2 V4.1 - visual alignment to the approved V4 reference and mobile corrections (2026-11-29; zero API calls; uncommitted - awaiting visual approval)
+
+- **Reference:** the owner's V4 desktop and tablet screenshots (approved baseline) and mobile screenshots (defect references only). No Figma access. The screenshots' placeholder excerpts were **not** copied; the archived KB-003 answer and the exact excerpts are unchanged.
+- **Visual changes:**
+  - full-height app shell; navy header with the "Synthetic demo" and "Not production" tags; three full-height columns
+  - eyebrow labels; Reset moved into the workspace header
+  - grouped mode cards; "Knowledge base metrics" with an Indexed pill; document cards
+  - step cards for setup; a "Ready to research" state with document stats and archived-question cards
+  - mint question bubble; assistant card with a "Supporting sources" footer; an "Insufficient evidence" card
+  - evidence source cards with a "Selected" badge; a docked composer with short chips and an in-field send button
+  - prototype controls moved from the header into the knowledge base panel
+- **Mobile and tablet root causes and fixes:**
+  - (a) evidence sat ~500 px below a tapped citation, so there was no visible feedback -> the citation opens the evidence drawer and Escape returns focus to it
+  - (b) the drawer was not modal -> backdrop, `inert` background, `role=dialog`/`aria-modal`, and focus return
+  - (c) the `100vh` page height -> a `100dvh` app shell that never scrolls; `scrollIntoView` (which also scrolled the page and pushed the header off on mobile) replaced by column-only scrolling
+  - (d) suggestions pushed the composer and evidence down -> a docked composer with a single chip row
+  - (e) developer details were nested 220 px scroll boxes ("clipped") -> no nested scrolling; the column scrolls
+  - (f) drawer focus failed because the visibility transition kept the drawer hidden at focus time -> visible immediately on open
+  - (g) "Motor Copilot" overlapped the header tags at 390 px -> product name hidden at <= 480 px
+  - The duplicate composer, stitching, duplicate footer and repeated disclaimer defects were not present in the local prototype (they were in the Figma Make output); they are now guarded by tests: exactly one composer, one evidence footer, and each notice once.
+- **Verification:** a new real-browser suite (headless Edge 158 + DevTools protocol, viewport-only screenshots, `captureBeyondViewport: false`). **116/116 checks passed**: all earlier functional, notice, a11y and network checks, plus at all four viewports:
+  - app shell equals viewport height; no page scroll on any screenshot; no horizontal overflow
+  - one composer and one evidence footer
+  - composer docked below the conversation; citation buttons not obscured (hit test); answer notice reachable
+  - drawer modal behaviour; close control visible; Escape/backdrop close with focus return
+  - developer details unclipped; state preserved across drawers and resizes
+  - 27 screenshots
+- **Regression:** `pytest` 579 passed. `app.py`, `src/`, `evaluation/`, `tests/` and `data/` unchanged.
+- **Open decisions for the owner:**
+  - V4 shows a disabled "Already indexed" button; the prototype keeps the app's behaviour ("Load knowledge base" + an "Already indexed" message)
+  - V4's "Prototype placeholder" excerpt label is replaced by "exact excerpt (unaltered)"
+  - the app caption breadcrumb is replaced by the V4 subtitle
+  - Developer details sit at the end of the scrolling inspector body (not in the pinned footer) to avoid a clipped nested scroll area
+
+### 37.2 M3.2 V4.2 - final visual refinement, design-freeze preparation (2026-11-29; zero API calls; uncommitted - awaiting final visual approval)
+
+- **Preflight:** HEAD `79363d2`; 579 tests; 48 archives; 21/21 findings OPEN; V4.1 baseline 116/116 browser checks; backend clean.
+- **Desktop:**
+  - D01: a valid index disables Load and relabels it "Already indexed"; clearing the index, switching mode or changing uploads re-enables it, subject to consent; the duplicate-index guard in `load()` is kept. This is a prototype UI decision; `app.py` is unchanged.
+  - D02: tighter knowledge base panel spacing (text sizes unchanged). All four metrics are visible at 1440x900 and the panel still scrolls. The persistent "Knowledge base ready." notice is replaced by a screen-reader announcement plus the Indexed pill and button state.
+  - D03: "INR 3,500" is wrapped in bold. The characters are identical (the exact-text check passes).
+  - D04: Send is disabled for empty, whitespace-only or over-1,500-character input, or when not ready. Both Enter and pointer are guarded. A live limit message (`too_long`) appears and the counter is flagged.
+  - D05: the citation notice uses neutral slate (#F1F5F9 / #CBD5E1 / #334155).
+  - D06: the heading, subtitle and notices sit outside the conversation scroll; the composer is docked.
+- **Tablet:**
+  - 420 px evidence drawer
+  - Close, Back to answer and Escape each return focus to the citation
+  - the exact-excerpt label uses neutral text
+  - 44 px touch targets at <= 1100 px
+- **Mobile:**
+  - the heading and top notice scroll with the conversation above a sticky docked composer
+  - compact onboarding cards (decorative icons hidden; text kept)
+  - chip row with a right-edge fade while more chips exist; keyboard focus scrolls a partly hidden chip fully into view
+- **Transparency:**
+  - "Archived result - not live" pill on answers; simulated processing note; "not live generation" in the prototype banner
+  - the app consent wording is kept, with "Prototype only: nothing is sent."
+- **Defects found by the new scans and fixed:**
+  - muted text on mint selected states was 4.21:1 -> #475569
+  - the Prototype controls summary was 19 px tall -> 44 px
+  - keyboard focus did not scroll a partly hidden chip into view
+- **Verification:** 175/175 real-browser checks (the V4.1 suite plus V4.2 checks), at 1440x900, 1280x800, 768x1024 and 390x844:
+  - send states; Already-indexed lifecycle; metrics visibility
+  - fixed or scrolling workspace head
+  - text contrast scan (>= 4.5:1, 3:1 for large text) and control-border scan (>= 3:1)
+  - 44 px target scan at touch widths; drawer focus containment (30 Tab presses)
+  - Back/Close/Escape/backdrop dismissal; draft and citation preservation
+  - zero external requests; zero console errors
+- **Regression:** `pytest` 579 passed.
+- **Screenshots:** 11 viewport-only PNGs in `prototype/review/v4.2/` (not to be committed without approval).
+- **Limitations:**
+  - not a formal WCAG audit; no screen-reader testing
+  - focus containment relies on `inert` (focus can still leave to the browser UI, as with a native dialog)
+  - the chip fade is decorative and ignored by the contrast scan
+
+### 37.3 M3.2 V4.3 - final corrections and DESIGN FREEZE (2026-11-29; zero API calls) - **M3.2 COMPLETE**
+
+- **Preflight:** matched the expected baseline (HEAD `79363d2`; 579 tests; 175/175 browser checks; 48 archives; 21/21 OPEN; backend unchanged).
+- **D07 (panel overflow):**
+  - root cause: the V4.2 `nowrap` metrics heading plus the "Not indexed" pill was wider than the 300 px column (minus its scrollbar), and the `.kb-section` grid column grew to that min-content width, so the metric cards widened too
+  - fix: the heading row wraps; `minmax(0, 1fr)` column and `min-width: 0` on the panel children and metric cards; labels wrap (no overflow hiding)
+  - spacing trimmed (no text-size change), so all four metrics stay visible at 1440x900
+  - the new per-panel checks also found a **pre-existing V4.1 mobile overflow**: the ready-state question-card grid forced a 452 px minimum width on 390 px screens -> `minmax(min(220px, 100%), 1fr)`
+- **D08 (terminology):**
+  - the prototype counter counts every processed archived question (answers + insufficient-evidence fallbacks; prototype-only "not simulated" messages excluded). `app.py` labels its metric "Questions answered" but counts `len(st.session_state.history)`, i.e. every processed question.
+  - the prototype label is renamed **"Questions processed"**; counting is unchanged
+  - **M3.3 decision needed:** rename the app metric the same way (an `app.py` change, needs approval)
+- **Browser tests are now permanent** in `prototype/tests/` (`browser-test.mjs` + `README.md`):
+  - configurable browser path and port; no machine-specific paths
+  - **193/193 passed**: the 175 earlier checks plus D07 per-panel overflow (initial / indexed / fallback at 4 viewports) and D08 label and count
+- **Regression:** `pytest` 579 passed. `app.py`, `src/`, `evaluation/`, `tests/`, `data/`, `.streamlit/` unchanged; 48 archives; 21/21 findings OPEN.
+- **Screenshots:** fresh viewport-only set in `prototype/review/v4.3/` (11 files); `prototype/review/` is git-ignored.
+- **Unresolved RAG findings (all OPEN, human decision pending):** SR-001 to SR-021 (`evaluation/review/semantic_findings.json`), including SR-011 (full-width citation brackets), SR-013 (token budget / reasoning effort), SR-019 (provider-ID redaction, implemented), SR-020 (Stage B runner pacing) and SR-021.
+- **Next:** **M3.3 Streamlit implementation - awaiting implementation approval. Not started.** Constraints are in `docs/UX_DESIGN_DECISIONS.md` section 7.
 

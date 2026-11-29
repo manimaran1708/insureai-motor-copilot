@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InsureAI Motor Copilot - UI prototype (simulated)</title>
+  <!-- Standalone prototype: no external requests, no AI calls, synthetic data only. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to research workspace</a>
+  <a class="skip-link" href="#inspector">Skip to evidence inspector</a>
+
+  <!-- Inline icon definitions (decorative; every control also has a text label or aria-label) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z M12 10v5 M12 18v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6 M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 4v16" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6z M12 14l8-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2 M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 20V6 M8 20V4 M12 20V8 M15 9l4-1 2 11-4 1z M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5 M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div class="app-shell" id="appShell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+        <span class="brand-name">InsureAI</span><span class="brand-sep" aria-hidden="true"></span><span class="brand-product">Motor Copilot</span>
+        <span class="visually-hidden" id="brandTitle"></span>
+      </div>
+      <div class="header-tags">
+        <span class="tag">Synthetic demo</span>
+        <span class="tag tag-warn">Not production</span>
+      </div>
+    </header>
+
+    <!-- Tablet / mobile toolbar: opens the two side panels as drawers -->
+    <nav class="sub-toolbar" aria-label="Panels">
+      <button class="toolbar-btn" id="kbToggle" type="button" aria-controls="kbPanel" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg><span>Knowledge base</span><span class="status-pill" id="kbToggleStatus"></span>
+      </button>
+      <button class="toolbar-btn" id="evidenceToggle" type="button" aria-controls="inspector" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg><span>Evidence</span>
+      </button>
+    </nav>
+
+    <button class="drawer-backdrop" id="drawerBackdrop" type="button" tabindex="-1" aria-label="Close panel" hidden></button>
+
+    <div class="layout" id="layout">
+      <!-- LEFT: knowledge base (Streamlit: native collapsible sidebar) -->
+      <aside class="kb-panel" id="kbPanel" aria-labelledby="kbHeading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Research sources</p>
+            <h2 class="h-section" id="kbHeading" tabindex="-1">Knowledge base</h2>
+          </div>
+          <button class="square-btn kb-close" id="kbClose" type="button" aria-controls="kbPanel" aria-label="Close knowledge base"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <fieldset class="field">
+          <legend class="label">Knowledge base mode</legend>
+          <div id="modeOptions" class="mode-options"></div>
+        </fieldset>
+
+        <section class="kb-section" aria-labelledby="docMgmtHeading">
+          <h3 class="h-component" id="docMgmtHeading">Document management</h3>
+          <p class="data-label" id="dataLabel"></p>
+          <div id="uploadBlock" class="upload-block" hidden>
+            <label class="label" for="fileInput" id="uploadLabel"></label>
+            <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple>
+            <p class="support" id="uploadNote"></p>
+            <ul class="file-list" id="fileList" aria-label="Selected files"></ul>
+            <p class="support">Prototype: files are listed by name only; their contents are never read or sent.</p>
+          </div>
+          <label class="check consent"><input type="checkbox" id="consent" aria-describedby="consentProto"> <span id="consentText"></span></label>
+          <p class="support consent-proto" id="consentProto">Prototype only: nothing is sent.</p>
+          <button class="btn btn-primary btn-block" id="loadBtn" type="button" disabled></button>
+          <p class="support" id="loadHint"></p>
+          <div id="kbStatus" class="kb-status"></div>
+          <button class="text-btn danger" id="clearBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span id="clearText"></span></button>
+        </section>
+
+        <section class="kb-section" aria-labelledby="metricsHeading">
+          <div class="row-between"><h3 class="h-component" id="metricsHeading">Knowledge base metrics</h3><span id="metricsPill"></span></div>
+          <dl class="metrics" id="metrics"></dl>
+        </section>
+
+        <section class="kb-section" aria-labelledby="docsHeading">
+          <h3 class="h-component" id="docsHeading">Indexed documents</h3>
+          <ul class="doc-list" id="docList"></ul>
+        </section>
+
+        <p class="support model-info" id="modelInfo"></p>
+
+        <details class="proto-controls">
+          <summary>Prototype controls</summary>
+          <div class="proto-menu" role="group" aria-label="Prototype-only scenario controls">
+            <p class="support">Prototype only - not part of the application.</p>
+            <label class="check"><input type="checkbox" id="simMissingKey"> Simulate missing API key</label>
+            <label class="check"><input type="checkbox" id="simInvalidModel"> Simulate invalid model setting</label>
+            <label for="simError" class="support">Next answer fails with:</label>
+            <select id="simError"><option value="">No error</option></select>
+          </div>
+        </details>
+      </aside>
+
+      <!-- CENTRE: research workspace (head, scrolling conversation, docked composer) -->
+      <main class="workspace" id="workspace" aria-labelledby="pageTitle" tabindex="-1">
+        <div class="workspace-head">
+            <div class="row-between">
+              <div>
+                <p class="eyebrow">AI research workspace</p>
+                <h1 class="h-page" id="pageTitle">Policy research</h1>
+              </div>
+              <button class="btn btn-secondary reset-btn" id="resetBtn" type="button" aria-label="Reset prototype"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
+            </div>
+            <p class="subtitle" id="caption">Ask focused questions and inspect the supporting policy evidence.</p>
+            <div class="notice notice-warning" id="oversightNotice" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><p id="oversightText"></p>
+            </div>
+            <p class="sim-banner" role="note"><strong>Prototype only.</strong> No documents or questions are transmitted to an AI provider. Answers shown are archived development results, not live generation.</p>
+        </div>
+        <div class="workspace-scroll" id="workspaceScroll">
+          <div class="conversation" id="conversation" aria-label="Conversation" aria-live="polite"></div>
+        </div>
+
+        <section class="composer" aria-labelledby="composerHeading">
+          <div id="composerState" class="composer-state"></div>
+          <h2 class="label" id="composerHeading">Ask a policy question</h2>
+          <div class="suggestions" id="suggestions" role="group" aria-label="Suggested questions"></div>
+          <form id="askForm" class="ask-form" novalidate>
+            <label class="visually-hidden" for="question">Ask a policy question</label>
+            <textarea id="question" rows="2" aria-describedby="composerHelp charCount limitMsg"></textarea>
+            <button class="send-btn" id="askBtn" type="submit" aria-label="Ask"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+          </form>
+          <div class="composer-foot">
+            <p class="support" id="composerHelp">Answers use only indexed documents</p>
+            <p class="support limit-msg" id="limitMsg" role="status" hidden></p>
+            <p class="support char-count" id="charCount" aria-live="off"></p>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT: evidence inspector (drawer on tablet / mobile) -->
+      <aside class="inspector" id="inspector" aria-labelledby="inspectorHeading" tabindex="-1">
+        <div class="panel-head inspector-head">
+          <div class="inspector-title">
+            <p class="eyebrow">Source review</p>
+            <h2 class="h-section" id="inspectorHeading" tabindex="-1">Evidence inspector</h2>
+          </div>
+          <button class="square-btn" id="inspectorToggle" type="button" aria-controls="inspectorBody" aria-expanded="true" aria-label="Collapse evidence inspector">
+            <svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg><span class="visually-hidden" id="inspectorToggleText">Collapse</span>
+          </button>
+        </div>
+        <div id="inspectorBody" class="inspector-body"></div>
+        <div class="inspector-foot" id="inspectorFoot"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="visually-hidden" role="status" aria-live="polite" id="announcer"></div>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
