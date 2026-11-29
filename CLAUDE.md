@@ -34,7 +34,7 @@
 ## Commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                                              # expect 527 passed
+.\.venv\Scripts\python.exe -m pytest -q                                              # expect 558 passed
 # retrieval only (no Groq calls)
 .\.venv\Scripts\python.exe -m evaluation.run_eval --dataset kb --split dev --retrieval-only --strip-layout --layout-drop-disclaimer-copy --label <name>
 .\.venv\Scripts\python.exe -m evaluation.run_eval --compare-retrieval <base>\retrieval.json <cand>\retrieval.json

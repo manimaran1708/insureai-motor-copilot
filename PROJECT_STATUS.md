@@ -1,18 +1,17 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `87ff3f4` (M1 + live smoke test committed) · **M2 trust-and-safety plan prepared (proposals, uncommitted)** · **Next:** owner decision on SR-016 Stage B prerequisites/protocol and the M2 sequence
+**Checkpoint:** 2026-11-29 · HEAD `a88fe2e` (M2 plans) · **SR-016 Stage B offline prerequisites DONE, uncommitted (558 tests; mocked dry run only)** · **Next:** owner approval of the frozen live protocol (12 calls, cap 18,000 tokens)
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **Committed:** M1 demo-ready core (`f8c24d7`); M1 live application-path smoke test, 6 calls, 6/6 gates (`87ff3f4`). Tests 527. History 47. Findings 18, all OPEN. **Not production-ready.**
-- **M2 proposals prepared (uncommitted; zero API calls; nothing implemented):**
-  - plan and maintenance backlog: `docs/M2_TRUST_AND_SAFETY_PLAN.md`
-  - `evaluation/phase25/sr016_stage_b_protocol_proposal.json`: exact candidate prompt `f1eaa030...`, 12 questions, about 15k tokens (cap 18k)
-  - `evaluation/phase25/sr011_citation_formatting_proposal.md`
-  - Section 31 has the details.
-- **Owner's manual Streamlit server** (localhost:8501) is left running as instructed.
+- **Committed:** M1 (`f8c24d7`), M1 live smoke test (`87ff3f4`), M2 plans and Stage B proposal (`a88fe2e`). **Not production-ready.**
+- **SR-016 Stage B offline prerequisites: done and committed** (section 32).
+  - evaluation-only `evaluation/contract_v2_eval.py` and `evaluation/stage_b_runner.py`; 31 tests in `tests/test_stage_b.py` -> **558 passed**
+  - frozen live protocol `evaluation/phase25/sr016_stage_b_protocol_FINAL.json` (`0b8b6584...`) - **NOT executed**
+  - mocked dry runs only (scratchpad; not model performance); zero live calls
+- **History:** 47 folders. **Findings:** 18, all OPEN. CLAUDE.md updated to 558. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -811,4 +810,36 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **SR-011 proposal:** all 8 archived full-width-marker answers (of 257) are consistent with their source lists. Proposed normaliser: rewrite consistent `【n】` (and `【n†...】`) markers to `[n]` without appending; otherwise keep today's behaviour exactly (accept/reject unchanged; reason code recorded). Fail-closed preserved. Needs an offline replay (0 accept/reject changes) and parity re-verification. Separate from Stage B.
 - **Safety review:** the main gap is no warning that coverage answers may omit exclusions or conditions (SR-007). Also recommended: mode-specific data labels and a more visible citation-limits label. UI unchanged for now.
 - **Maintenance backlog:** PyMuPDF `fitz` -> `pymupdf` migration (`src/documents.py` and 1 test; already installed; chunk-equality and retrieval regression checks); the optional Streamlit skills installation is a separate future decision.
+
+## 32. SR-016 Stage B offline prerequisites (2026-11-29; zero live calls; uncommitted)
+
+- **Candidate prompt unchanged:** `f1eaa0308c220340e6ca5402423a2e470498e4d71d83af69881d1515ec0675c1`. It is derived from production v2 plus the new contract tail (no correction needed) and matches the committed proposal.
+- **`evaluation/contract_v2_eval.py`:** reuses `rag.messages()` and the production settings; validates with `validate_response()`; records token usage and latency; API exceptions are left to the runner.
+  - Unavoidable duplication: the 3-line Groq call and its settings (`rag.ask` hard-codes the v2 prompt). A test pins them against the `src/rag.py` literals.
+- **`evaluation/stage_b_runner.py`:** opt-in and separate from `run_eval.py`, whose scoring and parity are unchanged.
+  - **Default is a mocked dry run.** Live mode needs `--live` + `--protocol-sha` + a FROZEN protocol.
+  - **Protection:** dev-only KB IDs, with wording checked against the datasets; evidence fingerprints must equal the matched archived baselines.
+  - **Stop rules:** pre-call budget check; stop on the FIRST execution error (including a token limit); prompt/model mismatch refused.
+  - **Capture:** model status, validated status, reasons, sanitised raw, display text, accepted references, fingerprints and usage; no reasoning text.
+  - **Storage:** mocked results can never be written into history.
+  - Bug found and fixed in testing: fixture/control pairs share identical wording, so mocks are now selected by item ID (regression test added).
+- **Clarified acceptance** (in the frozen protocol):
+  1. KB-011 and 16 are both assessed for the exact restart-waterlogged-engine exclusion. The KB-011 baseline omitted it (existing limitation); the 16 baseline had it (omission = REGRESSION).
+  2. Matched baselines per item; existing omissions are kept separate from new regressions.
+  3. Prompt, completion and total tokens are reported separately.
+  4. Total tokens must be <= 1.15 x the matched-baseline total (12,977 -> 14,923).
+  5. Stop on the first execution error (replaces the "3 token-limit errors" rule).
+  6. A safe conditional definition for P2-D05.
+  7. Citation structure is kept separate from semantic support.
+  8. P2-D06 must show both deadlines with both references and choose neither.
+  9. KB-047 must contain no approval, denial or guaranteed payout.
+- **Mocked dry run** (labelled MOCKED; not model performance):
+  - correct order; 12/12 evidence fingerprints equal the baselines; candidate prompt fingerprint verified
+  - an unsafe mocked KB-047 reply escalated to REQUIRES_HUMAN_REVIEW
+  - a mocked token-limit error stopped the run at item 7
+  - no reasoning stored; outputs outside history; network generation blocked
+- **Limitations:**
+  - a possible SDK-internal retry is unobservable
+  - tokens are known only after a call
+  - the live command checks the protocol fingerprint but not the implementation fingerprints recorded in it (pre-run checklist item)
 
