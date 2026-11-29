@@ -1,23 +1,21 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `888feca` (Stage B rejected + decision) · **MVP engineering scope FROZEN** · SR-019 fix + safety notices + UX handover DONE, uncommitted (579 tests) · **Next:** owner review, then the UI/UX design phase
+**Checkpoint:** 2026-11-29 · HEAD `7fb81ab` · **M2 release safety preparation COMPLETED for the demo scope** · **M3 UX discovery STARTED - Concept A approved as the visual direction** · **Next:** owner-led Figma design, then design approval
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **MVP ENGINEERING SCOPE FROZEN** (owner decision; section 34 and `docs/APP_ROADMAP.md`).
-  - **Demo build:** the existing v2 application.
-  - **Rejected:** P1, P2 and the SR-016 Stage B candidate. **No further prompt experiments for this MVP.**
-  - **Retained offline only:** P3 and the structured-response architecture.
-  - **Deferred:** SR-020, SR-021, SR-011, the PyMuPDF migration and Streamlit skills.
-  - **Production readiness NOT established.**
-- **Committed:** Stage B results (`df26ef2`) and decision record (`888feca`).
-- **Uncommitted, awaiting review:**
-  - SR-019 privacy fix (`evaluation/observability.py`, `evaluation/run_eval.py` `scrub()`, plus `tests/test_privacy_sanitization.py`)
-  - owner-approved safety notices in `app.py` (plus updated `tests/test_app_m1.py`)
-  - `docs/UX_DESIGN_HANDOVER.md`; the roadmap scope freeze
-- **Tests:** 579 passed (CLAUDE.md updated). **History:** 48. **Findings:** 21, all OPEN. The owner's Streamlit server is left running.
+- **M2 release safety preparation: COMPLETED for the demo scope** (`7fb81ab`).
+  - SR-019 provider-ID redaction (mitigation implemented and offline regression-tested, pending final publishing review; finding stays OPEN)
+  - safety notices in the app; MVP scope frozen; UX handover written
+- **M3 UX discovery: STARTED.** Product owner decision: **Concept A - Enterprise Research Workspace** is the approved visual direction.
+  - **Layout:** left 22% knowledge base / centre 50% research / right 28% evidence.
+  - **Visual:** Navy `#142E45`, Teal `#0F766E`, Background `#F1F5F9`, Surface `#FFFFFF`, Inter, 8-pt spacing, Lucide icons, WCAG 2.2 AA, responsive collapsible panels.
+  - Detailed specifications stay provisional until the Figma review.
+  - Documents: `docs/UX_DESIGN_HANDOVER.md` (committed), `docs/CONCEPT_A_FEASIBILITY.md` and `docs/FIGMA_DESIGN_REQUIREMENTS.md` (new, uncommitted).
+- **No UI implementation until the owner approves the Figma design.** No further prompt experimentation. All 21 findings preserved (OPEN). **Production readiness NOT established.**
+- **Tests:** 579 passed. **History:** 48. The owner's Streamlit server is left running.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -872,7 +870,7 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - SR-020: the Stage B runner has no inter-call pacing
   - SR-021: abstention-assertion check false positive on policy-number digits
 
-## 34. MVP scope freeze, SR-019 privacy fix, safety notices, UX handover (2026-11-29; zero API calls; uncommitted)
+## 34. MVP scope freeze, SR-019 privacy fix, safety notices, UX handover (2026-11-29; zero API calls; committed `7fb81ab`)
 
 - **Stage B rejection:** committed in `df26ef2` (results, verdicts, findings, status). The decision record `evaluation/phase25/sr016_stage_b_decision.json` followed in `888feca`, because the first commit missed it when an inline-script step failed.
 - **SR-019:** narrow provider-identifier redaction (prefixed `org_` / `proj_` / `acct_` / `user_` IDs of 12+ characters, and a back-ticked value after "organization/organisation").
@@ -886,4 +884,17 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - "Citation validation checks source references, not factual accuracy or completeness." as the source-card heading
   - 4 new or updated AppTests. These notices communicate limits; they do not resolve SR-007.
 - **UX handover:** `docs/UX_DESIGN_HANDOVER.md` (information architecture, personas, journeys, states, safety requirements, Streamlit constraints, redesign acceptance criteria).
+
+## 35. M3 UX discovery (2026-11-29; documents only; no UI change)
+
+- **Concept A feasibility** (`docs/CONCEPT_A_FEASIBILITY.md`, checked against Streamlit 1.67.0): feasible with adaptations.
+  - the knowledge-base panel is the native collapsible sidebar (a 22% column cannot collapse)
+  - centre and evidence are main-area columns (about 64/36 of the main area)
+  - citation-to-evidence linking needs buttons or a segmented control (inline text is not clickable)
+  - the evidence panel collapses through a toggle
+  - responsiveness follows Streamlit's automatic stacking (no custom breakpoints)
+  - theme colours, sidebar colours, radius and borders through `config.toml`; Inter through `theme.fontFaces` with bundled font files (a static asset, needs approval)
+  - Lucide is not built in (Material Symbols equivalent, or inline SVG); 8-pt spacing is a guideline
+- **AppTests** select sidebar widgets by position. The redesign should add stable widget keys and update `tests/test_app_m1.py` and `evaluation/app_smoke_harness.py`.
+- **Figma requirements** (`docs/FIGMA_DESIGN_REQUIREMENTS.md`): 11 screens and states, component inventory, 7 journeys, verbatim safety notices, evidence-panel behaviour, breakpoints, 9 acceptance criteria, existing vs proposed.
 
