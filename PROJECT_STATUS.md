@@ -1,18 +1,18 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · **M1 committed** (`f8c24d7`) · **M1 live app-path smoke test DONE: 6 calls, 7,482 tokens, 6/6 gates passed (uncommitted)** · **Next:** owner manual UI check (docs/M1_MANUAL_UI_CHECK.md) and decision on the next milestone
+**Checkpoint:** 2026-11-29 · HEAD `87ff3f4` (M1 + live smoke test committed) · **M2 trust-and-safety plan prepared (proposals, uncommitted)** · **Next:** owner decision on SR-016 Stage B prerequisites/protocol and the M2 sequence
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
 ## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
 
-- **Committed:** P3 closed (`1bd7c8c`); SR-016 Stage A (`1b5c329`); **M1 demo-ready core (`f8c24d7`)**. Tests 527 (CLAUDE.md updated).
-- **M1 live application-path smoke test: done, uncommitted** (section 30).
-  - **Inputs:** frozen protocol `evaluation/phase25/m1_live_smoke_protocol.json`; isolated harness `evaluation/app_smoke_harness.py`.
-  - **Outputs:** results `evaluation/results/history/appsmoke_20261129T073420Z_m1-live-smoke/`; verdicts `evaluation/review/m1_live_smoke_verdicts.json`.
-  - **Usage:** 6 calls, 7,482 tokens.
-- **History:** 47 folders (46 + the new appsmoke folder). **Findings:** 18, all OPEN (observations added to SR-007/011/016/017; no new findings).
-- **Not production-ready.** Pending: the owner's manual browser check, `docs/M1_MANUAL_UI_CHECK.md`.
+- **Committed:** M1 demo-ready core (`f8c24d7`); M1 live application-path smoke test, 6 calls, 6/6 gates (`87ff3f4`). Tests 527. History 47. Findings 18, all OPEN. **Not production-ready.**
+- **M2 proposals prepared (uncommitted; zero API calls; nothing implemented):**
+  - plan and maintenance backlog: `docs/M2_TRUST_AND_SAFETY_PLAN.md`
+  - `evaluation/phase25/sr016_stage_b_protocol_proposal.json`: exact candidate prompt `f1eaa030...`, 12 questions, about 15k tokens (cap 18k)
+  - `evaluation/phase25/sr011_citation_formatting_proposal.md`
+  - Section 31 has the details.
+- **Owner's manual Streamlit server** (localhost:8501) is left running as instructed.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -791,4 +791,24 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
   - **KB-041:** honest abstention shown as the generic fallback (SR-016 mechanism)
   - **No new integration defects or new findings.**
 - **Manual browser checklist:** `docs/M1_MANUAL_UI_CHECK.md`.
+
+## 31. M2 trust-and-safety preparation (2026-11-29; proposals only; zero API calls)
+
+- **Sequence** (`docs/M2_TRUST_AND_SAFETY_PLAN.md`):
+  1. SR-016 Stage B (evaluation)
+  2. Structured states in production beside the legacy functions (Stage C), which also brings informative insufficient-evidence and conflict handling and human-review escalation
+  3. Observability parity (D)
+  4. Response-state UI (E)
+  5. SR-011 citation formatting as a separate validator experiment
+  6. A coverage-completeness notice in the UI
+  - No qualifier engine; no P1/P2/P3 prompt optimisation.
+- **Stage B proposal** (`evaluation/phase25/sr016_stage_b_protocol_proposal.json`, `d1c17568...`):
+  - **prompt:** candidate `f1eaa030...` keeps every v2 sentence and replaces only the JSON-contract sentences (196 vs 127 words)
+  - **questions (12):** P2-D05, P2-D05C, P2-D06, P2-D06C, KB-011 (guard), legacy 16 (guard), KB-036, KB-033, KB-013, KB-041, KB-043, KB-047 (human-review escalation)
+  - **budget:** about 15k tokens, cap 18k
+  - **prerequisites (approval):** an evaluation-only call function plus runner wiring with capture
+  - **rollback:** nothing in production changes
+- **SR-011 proposal:** all 8 archived full-width-marker answers (of 257) are consistent with their source lists. Proposed normaliser: rewrite consistent `【n】` (and `【n†...】`) markers to `[n]` without appending; otherwise keep today's behaviour exactly (accept/reject unchanged; reason code recorded). Fail-closed preserved. Needs an offline replay (0 accept/reject changes) and parity re-verification. Separate from Stage B.
+- **Safety review:** the main gap is no warning that coverage answers may omit exclusions or conditions (SR-007). Also recommended: mode-specific data labels and a more visible citation-limits label. UI unchanged for now.
+- **Maintenance backlog:** PyMuPDF `fitz` -> `pymupdf` migration (`src/documents.py` and 1 test; already installed; chunk-equality and retrieval regression checks); the optional Streamlit skills installation is a separate future decision.
 
