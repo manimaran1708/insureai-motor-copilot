@@ -1,6 +1,6 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** end of day 2026-11-29 · HEAD `26e484b` (V4.3 prototype freeze) · **M3.2 COMPLETE · M3.3.1 / M3.3.1A / D09 Streamlit feasibility COMPLETE, UNCOMMITTED** · manual accessibility checklist **10/10 approved by the product owner (performed before D09)** · **M3.3.1B in progress (section 40)**
+**Checkpoint:** 2026-12-01 · `main` @ `f92403f` (feasibility freeze) · branch `m3.3.2-demo` = Tier 1 redesign (demo freeze, section 41) · previous: end of day 2026-11-29 · HEAD `26e484b` (V4.3 prototype freeze) · **M3.2 COMPLETE · M3.3.1 / M3.3.1A / D09 Streamlit feasibility COMPLETE, UNCOMMITTED** · manual accessibility checklist **10/10 approved by the product owner (performed before D09)** · **M3.3.1B in progress (section 40)**
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
@@ -1182,4 +1182,51 @@ After approval:
 **Freeze:** commit `M3.3.1: Freeze hybrid Streamlit feasibility and accessibility verification` (local; screenshots git-ignored; not pushed).
 
 **Next:** M3.3.2 Tier 1 on a local branch (section 41), subject to the owner's confirmation of the available time.
+
+## 41. M3.3.2 Tier 1 - redesigned app.py (2026-12-01; branch `m3.3.2-demo`; COMMITTED LOCALLY - management demo freeze; not merged, not pushed)
+- **Branches:** stable fallback = `main` @ `f92403f` (app unchanged since M1/M2). Return with `git switch main` after committing or stashing branch work. Development branch `m3.3.2-demo`.
+- **Implemented (app.py only; no backend change):**
+  - D01 "Already indexed" disabled button, invalidated by Clear, mode change and changed uploads; consent still required
+  - D04 1,500-character guidance plus existing submit-time validation
+  - D08 "Questions processed" (counting unchanged)
+  - D09 inline composer inside the bordered Policy research panel
+  - Evidence inspector column with descriptive citation buttons, keyed by (index, answer, citation); first source selected by default; "(selected)" label; title, page and file; exact excerpt as plain text; neutral "No supporting sources" state; selection cleared on every knowledge base change
+  - validation and error messages persist across the re-render
+- **Unchanged:** prompt (sha `e5b25dbb...`), `validate()`, retrieval, embeddings, `src/`, debug toggle, safety notices, error classification.
+- **Tests:**
+  - `tests/test_app_m1.py`: 3 assertions updated for the new interface (expanders -> citation buttons + Evidence inspector; "Already indexed" message -> disabled button); 7 new tests
+  - `pytest` **586 passed** (579 + 7)
+  - offline real-app browser check 18/18 (desktop + mobile; zero external requests; zero console errors)
+- **Live smoke** (owner-approved: 3 calls, cap 4,500): **3 calls, 3,717 tokens**, no errors, no credential exposure, frozen knowledge base (5/27/27).
+  - S1 deductible: INR 3,500 (1,000 + 2,500) [schedule p2, wording p2]
+  - S2 waterlogged engine: excluded, Engine Protection not purchased, direct flood damage covered; every claim supported by the 4 cited excerpts (AI-assisted review, not human approval)
+  - S3 annual premium: fallback, no value invented
+  - Results saved outside the repository (no new archive; still 48).
+- **Owner approval:** Tier 1 commit approved on 2026-12-01. Integrity before the commit:
+  - only `app.py`, `tests/test_app_m1.py` and `PROJECT_STATUS.md` changed
+  - no code or test edits after the verification runs
+  - the 3 replaced test assertions each became stricter (27 asserts added, 3 removed)
+- **Status:** working **proof of concept for a management demonstration**, on synthetic documents. **Not a production application.**
+
+**Management demo instructions:**
+1. **Launch the redesign:**
+   - `cd "d:\Gen AI Projects\Insureai-motor-copilot"`
+   - `git switch m3.3.2-demo`
+   - `.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost --server.port 8501`
+2. **Fallback (stable M1/M2 app):** stop the app (Ctrl+C), `git switch main`, then the same run command.
+3. **Demo flow:** built-in synthetic knowledge base -> tick the confirmation -> Load knowledge base (expect 5 documents / 27 pages / 27 chunks and "Already indexed") -> ask:
+   - Q1 "What is the total deductible for an own-damage claim?" -> INR 3,500 per claim (INR 1,000 compulsory + INR 2,500 voluntary); sources Motor Policy Schedule p. 2 and Motor Policy Wording p. 2
+   - Q2 "Is engine damage caused by restarting a waterlogged engine covered?" -> No: consequential engine damage is excluded because Engine Protection was not purchased; direct flood damage is covered under own damage; sources Wording p. 7, Claims Procedure p. 5, Add-on Covers p. 3, FAQ p. 2
+   - Q3 "What is the annual insurance premium?" -> fallback "I could not establish an answer from the retrieved policy excerpts."; no sources; no value invented
+4. **Live calls:** each question is one live Groq call (about 1,200-1,350 tokens). Wording can vary slightly between runs; the facts and sources above were verified on 2026-12-01.
+
+**Limitations to disclose:**
+- **Data and decisions:** synthetic documents only; AI-assisted research, not claim decisions (human review required).
+- **Verification:** citation validation checks references, not factual accuracy or completeness; 21 semantic findings remain OPEN.
+- **Platform:** local single-user app with no authentication or deployment; depends on the Groq API (rate limits, availability) and the configured key.
+- **Behaviour:** each question is independent (no conversational memory).
+- **Layout:** on phones, the evidence appears below the conversation (no dialog yet); the Evidence inspector does not follow scrolling; the Streamlit toolbar "Deploy" button is visible.
+- **Status:** not production-ready, not a WCAG audit.
+
+**Next:** owner demo rehearsal. Merging to `main` and Tier 2 need separate approval.
 

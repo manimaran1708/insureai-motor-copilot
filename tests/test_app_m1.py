@@ -7,6 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import src.rag as rag
+import src.knowledge_base as kb
 import src.retrieval as retrieval
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,9 +85,12 @@ def test_builtin_knowledge_base_indexes_all_five_documents(app):
 def test_no_duplicate_indexing(app):
     load(app)
     first = app.session_state['index']
-    app.sidebar.button[0].click().run()
+    btn = app.sidebar.button[0]
+    assert btn.label == 'Already indexed' and btn.disabled                     # D01: a user cannot trigger a rebuild
+    with pytest.raises(Exception, match='disabled'):
+        btn.click()                                                              # AppTest refuses, like a browser
+    app.run()
     assert len(app.built) == 1 and app.session_state['index'] is first
-    assert 'Already indexed' in texts(app)
 
 
 def test_question_uses_production_ask_with_default_model_and_source_cards(app):
@@ -98,8 +102,11 @@ def test_question_uses_production_ask_with_default_model_and_source_cards(app):
     h = app.session_state['history'][0]
     assert h['state'] == 'ANSWERED' and h['cards'][0]['citation'] == '[1]'
     assert h['cards'][0]['file'] == call['chunks'][0].file and h['cards'][0]['page'] == call['chunks'][0].page
-    labels = [e.label for e in app.expander]
-    assert any(l.startswith('[1] Motor ') and ' - page ' in l for l in labels)
+    cites = [b for b in app.button if (b.key or '').startswith('cite_')]
+    assert len(cites) == 1 and cites[0].label.startswith('[1] Motor ') and cites[0].label.endswith('(selected)')
+    assert app.session_state['selected'] == (app.session_state['index_sig'], 0, 1)          # first accepted source by default
+    assert call['chunks'][0].text in [e.value for e in app.text]                             # exact excerpt, plain text
+    assert f"Page {call['chunks'][0].page}" in texts(app) and kb.safe_markdown(call['chunks'][0].file) in texts(app)
     # SR safety notices (owner-approved wording): citation limits near the sources, completeness under the answer
     assert 'Citation validation checks source references, not factual accuracy or completeness.' in texts(app)
     assert 'AI-generated answers may omit relevant exclusions, conditions or limits.' in texts(app)
@@ -153,7 +160,8 @@ def test_existing_fallback_is_shown_unchanged(app):
     app.state['reply'] = (rag.FALLBACK, [])
     app.chat_input[0].set_value('What is the annual premium?').run()
     assert app.session_state['history'][0]['state'] == 'FALLBACK' and rag.FALLBACK in texts(app)
-    assert not [e for e in app.expander if e.label.startswith('[')]                 # no source cards for a fallback
+    assert not [b for b in app.button if (b.key or '').startswith(('cite_', 'src_'))]   # no citations for a fallback
+    assert app.session_state['selected'] is None and 'No supporting sources' in texts(app)
 
 
 class FakeAPIError(Exception):
@@ -213,4 +221,75 @@ def test_completeness_notice_shown_for_every_generated_answer(app):
     app.chat_input[0].set_value('What is the annual premium?').run()
     notices = [c.value for c in app.caption if c.value.startswith('AI-generated answers may omit')]
     assert len(notices) == 2                                                   # answered and fallback answers alike
+
+
+# ---------------------------------------------------------------- M3.3.2 Tier 1 (D01, D04, D08, D09, evidence identity)
+def test_d08_questions_processed_label(app):
+    load(app)
+    labels = [m.label for m in app.metric]
+    assert 'Questions processed' in labels and 'Questions answered' not in labels
+    app.chat_input[0].set_value('What is the IDV?').run()
+    app.state['reply'] = (rag.FALLBACK, [])
+    app.chat_input[0].set_value('What is the annual premium?').run()
+    assert next(m for m in app.metric if m.label == 'Questions processed').value == '2'   # answered + fallback, as before
+
+
+def test_d01_already_indexed_is_invalidated_by_clear_and_mode_change(app):
+    load(app)
+    assert app.sidebar.button[0].label == 'Already indexed' and app.sidebar.button[0].disabled
+    app.sidebar.button[1].click().run()                                         # Clear index and answers
+    assert app.sidebar.button[0].label == 'Load knowledge base' and not app.sidebar.button[0].disabled
+    app.sidebar.button[0].click().run()
+    assert app.sidebar.button[0].label == 'Already indexed'
+    app.sidebar.radio[0].set_value('original').run()
+    assert app.sidebar.button[0].label == 'Load knowledge base' and not app.sidebar.button[0].disabled
+
+
+def test_d01_still_requires_consent(app):
+    app.run()
+    assert app.sidebar.button[0].disabled and app.sidebar.button[0].label == 'Load knowledge base'
+
+
+def test_d04_guidance_and_too_long_question_never_reach_the_model(app):
+    load(app)
+    assert 'Questions are limited to 1,500 characters.' in texts(app)
+    app.chat_input[0].set_value('x' * 1501).run()                                # native max_chars truncates; never > limit
+    assert all(len(c['question']) <= 1500 for c in app.calls)
+    app.chat_input[0].set_value('   ').run()
+    assert 'Please enter a question' in texts(app)
+
+
+def test_d09_single_composer_inside_research_column(app):
+    load(app)
+    assert len(app.chat_input) == 1
+    src = (ROOT / 'app.py').read_text(encoding='utf-8')
+    assert src.index('with left:') < src.index('st.chat_input(') < src.index('with right:')
+
+
+def test_evidence_identity_older_answer_and_no_stale_selection(app):
+    load(app)
+    app.chat_input[0].set_value('What is the IDV?').run()                        # answer 0: one source [1]
+    chunks = app.calls[0]['chunks']
+    app.state['reply'] = ('Second answer [1][2].', [(1, chunks[1]), (2, chunks[2])])
+    app.chat_input[0].set_value('Which add-on covers were purchased?').run()     # answer 1: sources [1], [2]
+    sig = app.session_state['index_sig']
+    assert app.session_state['selected'] == (sig, 1, 1)                          # newest answer, first source
+    next(b for b in app.button if b.key == 'cite_1_2').click().run()
+    assert app.session_state['selected'] == (sig, 1, 2)
+    assert app.state['reply'][1][1][1].text in [e.value for e in app.text]
+    next(b for b in app.button if b.key == 'cite_0_1').click().run()             # older answer's [1], not answer 1's [1]
+    assert app.session_state['selected'] == (sig, 0, 1) and chunks[0].text in [e.value for e in app.text]
+    assert 'Evidence for question 1' in texts(app)
+    app.sidebar.radio[0].set_value('original').run()                             # knowledge base change
+    assert app.session_state['selected'] is None and not [b for b in app.button if (b.key or '').startswith(('cite_', 'src_'))]
+    assert 'No sources yet' in texts(app)
+
+
+def test_error_message_survives_rerun_and_no_selection_change(app):
+    load(app)
+    app.chat_input[0].set_value('What is the IDV?').run()
+    before = app.session_state['selected']
+    app.state['reply'] = FakeAPIError('rate limited', 429)
+    app.chat_input[0].set_value('What is the annual premium?').run()
+    assert 'rate limit' in texts(app) and app.session_state['selected'] == before and len(app.session_state['history']) == 1
 
