@@ -1,17 +1,16 @@
 # InsureAI Motor Copilot - Project Status
 
-**Checkpoint:** 2026-11-29 · HEAD `79363d2` (design decisions + content reference) · **M3.2 interactive UI prototype IMPLEMENTED - AWAITING VISUAL APPROVAL** (`prototype/`, uncommitted) · **Next:** owner visual feedback, then M3.3
+**Checkpoint:** end of day 2026-11-29 · HEAD `26e484b` (V4.3 prototype freeze) · **M3.2 COMPLETE · M3.3.1 / M3.3.1A / D09 Streamlit feasibility COMPLETE, UNCOMMITTED** · manual accessibility checklist **10/10 approved by the product owner (performed before D09)** · **M3.3.1B in progress (section 40)**
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
-## CURRENT STATUS (2026-11-29) - supersedes "RESUME TOMORROW" below
-
-- **M3.2 interactive UI prototype: IMPLEMENTED, AWAITING PRODUCT-OWNER VISUAL APPROVAL** (section 37). Standalone `prototype/` (HTML/CSS/vanilla JS; simulated; uncommitted).
-  - The Streamlit app is unchanged and not integrated.
-  - Open `prototype/index.html` directly, or serve it on localhost.
-- **Committed:** UX discovery (`19a6a66`); design decisions + Figma content reference (`79363d2`).
-- **No further prompt experimentation.** All 21 findings OPEN. **Production readiness NOT established.**
-- **Tests:** 579 passed. **History:** 48. **API calls this phase:** 0. The owner's Streamlit server is left running.
+## CURRENT STATUS (end of day 2026-11-29) - see section 39 for the resume plan
+- **M3.2 complete:** V4.3 HTML prototype frozen and committed (`26e484b`); `node prototype/tests/browser-test.mjs` 193/193.
+- **M3.3.1 feasibility, M3.3.1A Option C refinement and D09 composer containment:** complete and **uncommitted** (`experiments/streamlit_feasibility/`, `docs/STREAMLIT_FEASIBILITY_REPORT.md`, D09 in `docs/UX_DESIGN_DECISIONS.md`).
+- **Option C (hybrid) selected.** Manual keyboard + Narrator checklist: **10/10, approved by the product owner** (human result; distinct from the scripted checks).
+- **M3.3.2** (changes to `app.py`): **not started**, needs approval. The real app, `src/`, prompts, the validator and retrieval are unchanged.
+- **Tests:** `pytest` 579 · V4.3 193/193 · feasibility browser 231/231 · feasibility AppTest 65/65.
+- **Other facts:** history archives 48; all 21 findings OPEN; API calls this phase 0; production readiness NOT established.
 
 ## RESUME TOMORROW (end of day 2026-11-28) - historical, superseded by CURRENT STATUS above
 
@@ -1020,4 +1019,167 @@ Estimated cost per prompt variant: about 41 calls (dev 25 + original 16) plus ab
 - **Screenshots:** fresh viewport-only set in `prototype/review/v4.3/` (11 files); `prototype/review/` is git-ignored.
 - **Unresolved RAG findings (all OPEN, human decision pending):** SR-001 to SR-021 (`evaluation/review/semantic_findings.json`), including SR-011 (full-width citation brackets), SR-013 (token budget / reasoning effort), SR-019 (provider-ID redaction, implemented), SR-020 (Stage B runner pacing) and SR-021.
 - **Next:** **M3.3 Streamlit implementation - awaiting implementation approval. Not started.** Constraints are in `docs/UX_DESIGN_DECISIONS.md` section 7.
+
+## 38. M3.3.1 Streamlit technical feasibility (2026-11-29; zero API calls; uncommitted - awaiting review)
+
+- **Preflight:** HEAD `26e484b`; clean tree; 579 tests; V4.3 suite 193/193; 48 archives; 21/21 OPEN. Python 3.11.9, **Streamlit 1.67.0**, Node 24.14.0, Edge 158.
+- **Experiment** (`experiments/streamlit_feasibility/`):
+  - independent of `app.py` and `src/`; no `.env`; no AI client; no embeddings or index
+  - archived KB-003 / KB-041 fixture from the frozen prototype; own theme config; run on `localhost:8502`
+  - layout variants: A native three-panel, B tabs, C hybrid with 3 CSS rules on documented `st-key-*` classes
+- **Results (actual):**
+  - AppTest 54/54 (3 variants)
+  - real-browser 236/236 checks plus 32 observations (C at 4 viewports; A and B at desktop and mobile)
+  - `pytest` 579 passed; V4.3 prototype suite 193/193
+  - 13 viewport-only screenshots in `experiments/streamlit_feasibility/screenshots/` (git-ignored)
+- **D01 / D04 / D08:**
+  - verified natively
+  - D04: native `max_chars` stops typing at 1,500, and invalid input never reaches processing; a 1,600-character paste is dropped silently (helper caption proposed)
+  - D08: counts `len(history)` like `app.py`
+- **Key findings:**
+  - the fixed V4.3 workspace header and viewport-sized scroll areas are not reproducible; a CSS height override was tested and rejected (content overlap on mobile, caught by a box-geometry check)
+  - the docked chat input spans the full main width
+  - the sidebar is collapsed at tablet and mobile on first load
+  - mobile evidence works via the tabs variant or a right-side `st.dialog`; the dialog's keyboard behaviour (focus into the dialog, Escape, focus return) failed in scripted testing and needs manual verification
+  - controls are 40 px (send 32 px, sidebar toggle 28 px)
+  - a Material `page_icon` triggers an external request to fonts.gstatic.com; the emoji icon used by `app.py` does not
+- **Recommendation:** Option C (hybrid, minimal CSS) with conditions; Option B (tabs) as the native fallback. Full matrix and decisions: `docs/STREAMLIT_FEASIBILITY_REPORT.md`.
+- **Next gate:** product-owner review of the report and the decisions in its section 13. **M3.3.2 (`app.py` changes) not started; M3.3 not complete.** All 21 findings remain OPEN.
+
+### 38.1 M3.3.1A Option C refinement and accessibility verification (2026-11-29; zero API calls; uncommitted - awaiting review)
+- **Preflight:** matched (HEAD `26e484b`, 579 tests, V4.3 193/193, 48 archives, 21/21 OPEN, Streamlit 1.67.0, M3.3.1 work intact).
+- **Changes:** experiment, its theme, its tests, the README, and the report (section 14 plus an erratum). Nothing else.
+- **Results (actual):**
+  - feasibility AppTest **65/65**; feasibility browser **191/191** + 44 observations; `pytest` 579; V4.3 193/193
+  - screenshots in `experiments/streamlit_feasibility/screenshots/refined/` (git-ignored)
+- **Key outcomes:**
+  - F01 fixed natively on desktop, compact and tablet (cause: Streamlit chat auto-scroll-to-bottom + fixed heights); mobile keeps the native auto-scroll
+  - metrics readable; no nested scroll areas; no empty borders
+  - descriptive citations kept (compact names are only "[1]")
+  - the tablet sidebar pushes the content (keep it closed while reading)
+  - CSS limited to 4 documented `st-key-*` rules; an HTML tag inside CSS silently drops the whole style block
+- **Corrections to M3.3.1:**
+  - the dialog keyboard failures were a test artefact
+  - caption contrast was 3.3:1 and the orange badge 1.29:1 (both now fixed in the experiment theme)
+  - focus visibility is fine for every interactive control
+  - the `stMain`-scoped scans had been vacuous
+- **Dialog gate:** conditional pass. Remaining issues: focus after Escape goes to the page top; no `aria-modal`; Close button 18 px.
+- **Recommendation:** retain Option C; Option B only if the manual Narrator check fails.
+- **Next gate:** the product owner runs the manual checklist (report 14.6) and approves or declines M3.3.2. M3.3 is not complete; all 21 findings stay OPEN.
+
+### 38.2 D09 composer containment (2026-11-29; experiment only; uncommitted - awaiting review)
+- **Option C:** the composer (suggestions, `st.chat_input`, guidance) is now inside the research column's bordered panel, aligned with the title, never under the Evidence inspector. Exactly one composer.
+- **Native limitation:** a nested `st.chat_input` is **inline, not docked**. It is reached by scrolling to the end of the column after long conversations (verified with 6 answers).
+- **Padding:** native 16 px at every size; the 24 px desktop/tablet target needs a 5th CSS rule (owner decision).
+- **Regression found and fixed:** the phone citation label truncated "(selected)". The phone citations now stack full width, and a new truncation check is in place.
+- **Results:** feasibility browser 231/231 (+54 observations), AppTest 65/65, `pytest` 579, V4.3 193/193. D09 recorded in `docs/UX_DESIGN_DECISIONS.md` section 7 and in report section 15.
+- **Note:** a Streamlit process on port 8502 (PID 5704, the README command) was not started by Claude and was left running. Claude's runs used its own server on port 8503, which is now stopped.
+
+## 39. RESUME TOMORROW - end-of-day checkpoint 2026-11-29
+**Repository state at shutdown:**
+- HEAD: `26e484b` "M3: Freeze V4.3 responsive UX prototype and browser regression tests". No remote; nothing pushed.
+- **Modified, uncommitted:** `PROJECT_STATUS.md`, `docs/UX_DESIGN_DECISIONS.md` (D09 entry).
+- **Untracked, uncommitted:**
+  - `docs/STREAMLIT_FEASIBILITY_REPORT.md`
+  - `experiments/streamlit_feasibility/`: `feasibility_app.py`, `.streamlit/config.toml`, `apptest_checks.py`, `browser_feasibility_test.mjs`, `README.md`, `.gitignore`
+- **Git-ignored, kept locally:** `experiments/streamlit_feasibility/screenshots/` (subfolders `refined/` and `d09/`) and `prototype/review/`.
+- **Not committed on purpose:** the feasibility work has no commit approval yet, and D09 still has open owner decisions (below).
+- **Unchanged:** `app.py`, `src/`, `evaluation/`, `tests/`, `data/`, `prototype/`, `.streamlit/config.toml`, `requirements.txt`. 48 archives; 21/21 findings OPEN.
+
+**Completed today:**
+1. **M3.2 V4.1-V4.3 prototype:** corrections, design freeze, permanent browser suite, commit `26e484b`.
+2. **M3.3.1 Streamlit feasibility:** experiment, matrix, recommendation (section 38; report sections 1-13).
+3. **M3.3.1A Option C refinement:** F01-F10, 4 CSS rules, contrast and focus fixes, dialog keyboard verification (section 38.1; report section 14).
+4. **D09 composer containment:** implemented and verified in the experiment (section 38.2; report section 15; UX decisions section 7 item 4).
+5. **Product-owner manual accessibility checklist:** keyboard + Narrator, report section 14.6. **Result: 10/10 approved by the product owner on 2026-11-29. Correction (2026-12-01, per owner): this check was performed before D09.** The D09-affected controls need the targeted re-check in section 40. This is the human approval for the dialog gate. The automated results stay as reported; the scripted checks were never called manual testing.
+
+**D09 - Composer containment (current state):**
+- **Implementation:** in Option C, the suggestions, the 1,500-character guidance and the single `st.chat_input` are inside the research column's bordered panel (`key='research_panel'`), aligned with the title, never under the Evidence inspector.
+- **Behaviour:** inline, **not docked** (native Streamlit behaviour for a nested chat input).
+- **Verification:** browser 231/231 and AppTest 65/65, on a Claude-started server on port 8503:
+  - containment at all 4 viewports and after 6 answers
+  - composer reachable by scrolling; keyboard submission works
+  - draft and selection preserved through the dialog; D04 unchanged
+  - one composer; no overflow or overlap
+- **Regression found and fixed during D09:** the phone citation label truncated "(selected)". Phone citations now stack full width, and a truncation check was added.
+- **Open owner decisions:**
+  - (a) accept the non-docked inline composer
+  - (b) approve or decline a 5th CSS rule for 24 px desktop/tablet padding (native padding is 16 px everywhere; the mobile target is met)
+
+**Known limitations (experiment, Streamlit 1.67.0):**
+- **Layout and scrolling:**
+  - no fixed header; phones open at the native scroll-to-bottom position
+  - the evidence column does not follow page scrolling (older-citation evidence appears at the top of the column)
+  - the tablet sidebar pushes the content (keep it closed while reading)
+- **Dialog:** focus after Escape goes to the page top (Close and Back to answer return focus to the citation); no `aria-modal`; native Close is 18 px.
+- **Touch targets:** native Send is 32 px and the sidebar toggle 28 px.
+- **Input:** an over-limit paste is dropped silently (guidance caption shown).
+- **Theme:** body text `#0F172A` (darker than the token) so the 60 %-opacity captions pass contrast.
+- **CSS:** never put HTML tags inside `st.html` CSS, or the sanitiser drops the whole block.
+- **Status:** not a WCAG audit.
+
+**Pending tasks:**
+1. **Owner decisions:**
+   - D09 (a) and (b) above
+   - accept the Escape focus behaviour or track it
+   - approve the theme deviation (`#0F172A`) for production
+2. **Commit approval** for the feasibility work. Proposed commit: `docs/STREAMLIT_FEASIBILITY_REPORT.md`, `docs/UX_DESIGN_DECISIONS.md`, `PROJECT_STATUS.md`, `experiments/streamlit_feasibility/` (screenshots stay ignored). Before committing, re-run `pytest` and both browser suites, and inspect the staged diff for secrets and private paths.
+3. **M3.3.2 plan and approval:** apply Option C + D01 / D04 / D08 / D09 to `app.py`, update `tests/test_app_m1.py` and the app smoke harness (report sections 10-12). Each `app.py` change needs approval.
+4. **Deferred:** SR-020 (Stage B runner pacing), SR-021, SR-011 (validator experiment), PyMuPDF migration, Inter font licence, confirmation-dataset live runs. Every live API call needs separate approval with a call and token budget.
+
+**Exact next task to resume tomorrow:** read this section. Then ask the product owner for:
+- the D09 decisions (a) and (b)
+- commit approval for the feasibility work
+
+After approval:
+1. Run `.\.venv\Scripts\python.exe -m pytest -q` (expect 579).
+2. Run `node prototype/tests/browser-test.mjs` (expect 193/193).
+3. Start the experiment on a free port and run `node experiments/streamlit_feasibility/browser_feasibility_test.mjs` with `APP_URL` set to that port (expect 231/231), plus `apptest_checks.py` (expect 65/65).
+4. Commit the feasibility work.
+5. Prepare the M3.3.2 implementation plan for approval. Do **not** modify `app.py` before that approval.
+
+**Processes at shutdown:**
+- No Claude-started process is running (its experiment servers on 8502/8503 and its test browsers are stopped).
+- Still running and owned by the product owner: Streamlit `app.py` on 8501 (PID 11836) and the experiment on 8502 (PID 5704). They can be stopped with Ctrl+C in their terminals, or will end when the computer shuts down. Nothing in them needs saving: session state is in-memory and simulated.
+
+## 40. M3.3.1B - feasibility finalisation (2026-12-01; zero API calls; COMPLETE - FROZEN)
+**Restored state:** HEAD `26e484b`; uncommitted feasibility work intact; committed `prototype/` unchanged; 48 archives; 21/21 OPEN; no servers running at start.
+
+**Design decisions approved by the product owner today (demonstration MVP):**
+- Keep Option C (hybrid).
+- Composer inside the Policy research column, positioned inline (no bottom docking).
+- Native 16 px padding on every device; **no 5th CSS rule**.
+- Non-sticky Evidence inspector accepted as a documented MVP limitation.
+- Vertically stacked mobile citation buttons.
+- All safety notices and evidence transparency preserved.
+- No further visual refinement unless a critical functional issue is found.
+
+**New automated check:** hidden responsive controls (the citation row for the other screen size) are excluded from keyboard navigation and are not duplicated in the accessibility tree. Desktop and mobile:
+- each citation is exposed exactly once in the AX tree
+- 0 focus stops on hidden controls
+- each citation is reached once per Tab cycle
+
+**Regression results (actual runs today):**
+| Suite | Passed | Failed | Skipped | Exit | Time |
+|---|---|---|---|---|---|
+| Feasibility AppTest | 65 | 0 | 0 | 0 | 16 s |
+| Feasibility browser (on a Claude-started server, port 8503; stopped afterwards) | 237 (+54 observations) | 0 | 0 | 0 | 154 s |
+| `pytest` | 579 | 0 | 0 | 0 | 62 s |
+| V4.3 prototype | 193 | 0 | 0 | 0 | 65 s |
+
+**Manual verification (product owner, human results):**
+- **Earlier checklist:** 10/10 passed, performed **before D09** (report section 14.6).
+- **Targeted post-D09 checklist: 6/6 passed (confirmed by the product owner on 2026-12-01).** It covered:
+  1. keyboard composer use and submission
+  2. validation and the 1,500-character guidance
+  3. phone citation labels and the "(selected)" announcement
+  4. evidence dialog opening and Tab containment
+  5. Back to answer and Close focus return (Escape goes to the page top, the known limitation)
+  6. draft and selection preservation
+
+**Totals:** 1,074 automated tests and checks across four suites (65 + 237 + 579 + 193); 0 failed, 0 skipped. Code files were unchanged between the runs and the freeze; only the README count line and the status/report text changed afterwards.
+
+**Freeze:** commit `M3.3.1: Freeze hybrid Streamlit feasibility and accessibility verification` (local; screenshots git-ignored; not pushed).
+
+**Next:** M3.3.2 Tier 1 on a local branch (section 41), subject to the owner's confirmation of the available time.
 

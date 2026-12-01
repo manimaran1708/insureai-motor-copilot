@@ -92,6 +92,18 @@ References: `docs/CONCEPT_A_FEASIBILITY.md`, `docs/FIGMA_DESIGN_REQUIREMENTS.md`
 1. Rename the metric "Questions answered" -> "Questions processed" (`app.py` counts `len(history)`, which includes fallbacks).
 2. "Already indexed" disabled load button (today the app shows an "Already indexed" message).
 3. Send disabled for empty, whitespace-only or over-limit input (today the app validates on submit).
+4. **D09 - composer containment (decided 2026-11-29, verified in the M3.3.1A experiment):**
+   - Requirement: the suggestions, question input, send control and 1,500-character guidance sit inside the Policy research column, aligned with the conversation, never under the Evidence inspector. Exactly one composer.
+   - Streamlit: `st.chat_input` placed inside the research column's bordered container renders **inline, not docked**. Containment and accessibility take priority over bottom docking. After a long conversation the composer is reached by scrolling to the end of the column.
+   - Native horizontal padding is 16 px at every size: the mobile target is met; the 24 px desktop/tablet target is not. Meeting it needs one more CSS rule (beyond the 4-rule limit) and owner approval.
+5. **Approved for the demonstration MVP (product owner, 2026-12-01):**
+   - Option C hybrid.
+   - Inline composer in the Policy research column (D09).
+   - Native 16 px padding everywhere; no 5th CSS rule.
+   - Non-sticky Evidence inspector (documented limitation).
+   - Vertically stacked phone citation buttons.
+   - All safety notices and evidence transparency kept.
+   - No further visual refinement unless a critical functional issue is found.
 
 **Streamlit implementation constraints** (see `docs/CONCEPT_A_FEASIBILITY.md`):
 - Use native components and minimal CSS; no custom JavaScript; no framework change.

@@ -1,0 +1,35 @@
+# Theme for the M3.3.1 feasibility experiment only (read because Streamlit is started from this folder).
+# The project's own .streamlit/config.toml is not used or changed. Values are the V4.3 design tokens.
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"   # M3.3.1A: darker than the #334155 token so 60 %-opacity captions reach 4.5:1
+borderColor = "#CBD5E1"
+showWidgetBorder = true
+baseRadius = "8px"
+font = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFont = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+greenColor = "#15803D"
+orangeColor = "#B45309"
+redColor = "#B91C1C"
+# M3.3.1A: native spacing + secondary-text colour (no CSS)
+paddingTop = "1rem"
+grayTextColor = "#475569"
+# opaque orange badge so "Not production" stays readable on the navy brand bar (default background is 10 % transparent)
+orangeBackgroundColor = "#FEF3C7"
+orangeTextColor = "#7C2D12"
+
+[theme.sidebar]
+backgroundColor = "#F8FAFC"
+
+[server]
+headless = true
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
