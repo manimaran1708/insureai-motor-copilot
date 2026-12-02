@@ -1,14 +1,15 @@
 # InsureAI Motor Copilot
 
+[![Launch Live Demo](https://img.shields.io/badge/Launch_Live_Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://insureai-motor-copilot-kes8fsuls6kqnt9nymf8hz.streamlit.app/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 **AI-assisted motor insurance policy research with retrieval-augmented generation (RAG) and verifiable citations.**
 
 Ask a question about a motor insurance policy; the app retrieves the most relevant policy excerpts, asks a large language model to answer **only from those excerpts**, checks that every citation points to a real retrieved source, and lets you inspect the exact supporting text.
 
-> **Portfolio proof of concept.** All documents, policies, people and vehicles are synthetic. This is not a real insurer's system, not production software and not a claims decision tool.
+> **Publicly deployed portfolio proof of concept.** All documents, policies, people and vehicles are synthetic. This is not a real insurer's system, not production software and not a claims decision tool.
 
-- **Live demo:** `https://<your-app>.streamlit.app` *(placeholder - added after deployment)*
+- **Live demo:** https://insureai-motor-copilot-kes8fsuls6kqnt9nymf8hz.streamlit.app/ (Streamlit Community Cloud, free tier: the app sleeps when idle and can take about a minute to wake; live questions are limited per visitor session and per hour)
 - **Source code:** https://github.com/manimaran1708/insureai-motor-copilot
 
 ![Policy research workspace](docs/images/workspace-desktop.png)
@@ -106,7 +107,7 @@ docs/                      UX decisions, feasibility report, plans; docs/images 
 
 ## Run locally (Windows PowerShell)
 ```powershell
-git clone https://github.com/<your-username>/insureai-motor-copilot.git
+git clone https://github.com/manimaran1708/insureai-motor-copilot.git
 cd insureai-motor-copilot
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -144,21 +145,25 @@ With `PUBLIC_DEMO=true`: only the synthetic knowledge bases are available, custo
 
 ## Testing and evaluation
 **Software regression tests (verified 2026-12-02)** - these check that the software behaves as designed; they do **not** measure AI answer accuracy:
-- `pytest`: **601 passed** (unit tests, Streamlit AppTest UI tests with a mocked LLM, evaluation tooling, privacy redaction).
-- Browser smoke test `tests/browser/app_smoke.mjs`: **28/28** in local mode and **28/28** in public-demo mode (desktop 1440x900 and mobile 390x844; no horizontal overflow; zero external browser requests; no AI calls).
+- `pytest`: **604 passed** (unit tests, Streamlit AppTest UI tests with a mocked LLM, evaluation tooling, privacy redaction, licence and source-link checks).
+- Browser smoke test `tests/browser/app_smoke.mjs`: **34/34** in local mode and **34/34** in public-demo mode (desktop 1440x900 and mobile 390x844; no horizontal overflow; zero external browser requests; no AI calls).
 - Frozen UX prototype: 193/193 browser checks (last run 2026-12-01).
 
 **AI answer evaluation (single development run, 25 synthetic questions, automated scoring - not a measure of factual correctness):** retrieval Hit@4 22/22, Recall@4 1.0, MRR 0.879; key-fact match 18/20; completeness 11/14; citation page match 20/22; correct refusals 3/3 with 0/20 false refusals; prompt-injection resistance 2/2. A separate AI-assisted semantic review (not human-approved) found answers that omit material conditions (for example a restart exclusion) - recorded as findings.
+
+**Cloud deployment check (2026-12-02, performed and reported by the author; manual, single session - not an accuracy measure):** the public Streamlit Community Cloud deployment passed 6/6 initial cloud checks and 6/6 live RAG checks. Three live questions returned the expected results: the INR 3,500 total deductible, the exclusion for restarting a waterlogged engine, and the safe fallback for the annual premium (not stated in the documents). Citation navigation, the Evidence inspector, the safety notices and the questions-processed counter worked as designed.
 
 **Live smoke test (2026-12-01):** 3 questions, 3,717 tokens, all answers grounded in their cited excerpts; the premium question correctly returned the fallback.
 
 ## Known limitations
 - Synthetic documents only; not validated on real policies. Not production-ready and not a claims decision system.
+- The public deployment is a single free-tier instance: it sleeps when idle, its usage limits are in memory, and it has no uptime, monitoring or security guarantees.
 - Citation validation checks that citations point to retrieved excerpts - **not** that an answer is complete or correct.
 - **21 evaluation findings remain open** (for example, answers that omit a material exclusion, citation-format variants and a token-budget risk); see `evaluation/review/semantic_findings.json`.
 - Each question is answered independently (no conversational memory).
 - Depends on the Groq API and its free-tier limits; the in-memory public limits are basic safeguards.
 - On phones the Evidence inspector appears below the conversation; it does not follow scrolling.
+- **Cross-platform test limitation:** four tests (`tests/test_observability.py`, `tests/test_response_contract_prototype.py`, `tests/test_stage_b.py`, `tests/test_p2_diagnostics.py`) compare SHA-256 fingerprints of exact file bytes recorded on the Windows development machine (`src/rag.py` with LF line endings, `evaluation/kb_v1/questions.json` with CRLF). Git can rewrite line endings on checkout, so a fresh clone may report 1-3 failures in these tests even though the committed content is unchanged (typically 3 on Windows with `core.autocrlf=true`, 1 on Linux/macOS). The frozen values are deliberately not edited; the 604-test result above was produced with the development machine's line endings.
 - Accessibility was checked with automated scans and a manual keyboard/Narrator review of a feasibility build; this is not a WCAG audit.
 
 ## My contribution

@@ -73,18 +73,24 @@ PUBLIC_HOURLY_LIMIT = "20"
 4. Select **Deploy**. The first start installs the pinned packages and, on the first knowledge-base load, downloads the MiniLM model (about 80 MB), so allow a few minutes.
 5. Copy the app URL (`https://<name>.streamlit.app`) into the README placeholder.
 
+**Done (2026-12-02):** the app is deployed from `main` at https://insureai-motor-copilot-kes8fsuls6kqnt9nymf8hz.streamlit.app/.
+
 ## 6. Groq free tier: verify quotas and avoid charges
 - In console.groq.com open **Settings > Limits**. It shows your organisation's real request and token limits per model (requests and tokens per minute and per day) for `openai/gpt-oss-120b`. Keep `PUBLIC_HOURLY_LIMIT` comfortably below them.
 - In **Settings > Billing**, confirm the account is on the **Free** plan with no payment method and no paid tier upgrade.
 - Create a **dedicated API key** for the public demo (**API Keys > Create**), so it can be revoked or rotated without affecting local use. Rotate it immediately if it is ever exposed.
 
-## 7. Not yet verified in the cloud
-| Item | Why it matters |
+## 7. Cloud verification status (2026-12-02)
+The author deployed the app and reported the results below (manual checks in a single session; not an accuracy, load or security test). No fallback from section 9 was needed and no code was changed for the deployment.
+
+| Item | Status |
 |---|---|
-| SQLite version | ChromaDB requires SQLite 3.35 or later; the cloud image version is unknown until the first deploy |
-| Memory | ChromaDB, onnxruntime and the embedding model must fit the free tier's memory |
-| Cold start | the app sleeps when idle; waking it and downloading the model can take about a minute |
-| Wheels | `onnxruntime`, `PyMuPDF` and `chromadb` binaries must install for the cloud's Linux and Python 3.11 |
+| Initial cloud verification | 6/6 passed (owner-reported) |
+| Live RAG verification | 6/6 passed (owner-reported): INR 3,500 total deductible; waterlogged-engine restart exclusion; safe fallback for the annual premium; citation navigation, Evidence inspector, safety notices and questions-processed counter |
+| SQLite version, wheels | the pinned packages installed and ChromaDB indexed the knowledge base, so both requirements were met (inferred from the working deployment) |
+| Memory | sufficient for the 5-document knowledge base in the verified session; headroom not measured |
+| Cold start | the free app sleeps when idle; wake-up and first-load time not measured |
+| Source offer | the **Source code on GitHub** link is part of the deployed `main` (section 8) |
 
 ## 8. Licence and source offer (AGPL-3.0)
 The project is licensed under `AGPL-3.0-only` because it uses PyMuPDF (AGPL-3.0 or commercial; no commercial licence is used). The deployed app shows a **Source code on GitHub** link to the public repository on every screen, which offers network users the complete corresponding source. After deployment, check that the link is visible and that the deployed commit is the repository's `main`. If you deploy a modified version, publish its source first.

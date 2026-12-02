@@ -4,7 +4,12 @@
 
 > Synthetic portfolio project. All documents, people, vehicles and policy numbers are fictional. Not an insurance decision system.
 
-## CURRENT STATUS (end of day 2026-11-29) - see section 39 for the resume plan
+## CURRENT STATUS (2026-12-02) - public portfolio release, see section 44
+- **Public repository:** https://github.com/manimaran1708/insureai-motor-copilot (`main`, GNU AGPL-3.0-only). **Live demo:** https://insureai-motor-copilot-kes8fsuls6kqnt9nymf8hz.streamlit.app/ (Streamlit Community Cloud, free tier).
+- **Owner-reported cloud verification:** initial 6/6, live RAG 6/6 (3 live questions). Publicly deployed **portfolio proof of concept**, not production software.
+- **Unchanged:** 48 evaluation archives, all 21 findings OPEN, RAG pipeline and prompt (`e5b25dbb...`), frozen test values.
+
+## STATUS (end of day 2026-11-29) - historical; see section 39 for the resume plan
 - **M3.2 complete:** V4.3 HTML prototype frozen and committed (`26e484b`); `node prototype/tests/browser-test.mjs` 193/193.
 - **M3.3.1 feasibility, M3.3.1A Option C refinement and D09 composer containment:** complete and **uncommitted** (`experiments/streamlit_feasibility/`, `docs/STREAMLIT_FEASIBILITY_REPORT.md`, D09 in `docs/UX_DESIGN_DECISIONS.md`).
 - **Option C (hybrid) selected.** Manual keyboard + Narrator checklist: **10/10, approved by the product owner** (human result; distinct from the scripted checks).
@@ -1310,3 +1315,24 @@ After approval:
   5. Deploy on Streamlit Community Cloud.
   6. Approve the live verification (about 3 calls).
 
+## 44. Public portfolio release (2026-12-02; sanitized public repository only)
+- **Repository:** https://github.com/manimaran1708/insureai-motor-copilot - public, default branch `main`, licence detected by GitHub as AGPL-3.0. Published from the sanitized
+  publishing copy; the private development repository was not modified and has no remote.
+- **Licence:** GNU AGPL-3.0-only, Copyright (C) 2026 Manimaran (required by PyMuPDF's AGPL licence for a hosted app). The app shows a
+  **Source code on GitHub** link and the AGPL notice on every screen. The unpublished MIT draft was removed before publication.
+- **Deployment:** Streamlit Community Cloud (free tier), `main`, `app.py`, Python 3.11, `PUBLIC_DEMO=true`; secrets entered by the
+  owner (never handled by the assistant). Live URL: https://insureai-motor-copilot-kes8fsuls6kqnt9nymf8hz.streamlit.app/
+- **Owner-reported verification (manual, single session; not an accuracy, load or security test):**
+  - initial cloud verification 6/6 passed
+  - live RAG verification 6/6 passed; three live questions: INR 3,500 total deductible (numerical), waterlogged-engine restart
+    exclusion (policy exclusion), annual premium safe fallback (insufficient evidence)
+  - citation navigation, Evidence inspector, safety notices and the questions-processed counter passed
+- **Status:** publicly deployed **portfolio proof of concept**; not production software, not validated on real policies, not a
+  claims decision tool. 48 evaluation archives preserved; 21 findings remain OPEN; known limitations unchanged.
+- **Tests (public copy, 2026-12-02):** `pytest` 604 passed; browser smoke 34/34 local + 34/34 public; security gate 27/27.
+- **Known limitation - cross-platform fingerprint tests:** four tests pin SHA-256 values of exact file bytes recorded on the Windows
+  development machine (`src/rag.py` LF; `evaluation/kb_v1/questions.json` CRLF) in `tests/test_observability.py`,
+  `tests/test_response_contract_prototype.py`, `tests/test_stage_b.py` and `tests/test_p2_diagnostics.py`. A fresh clone can
+  report 1-3 failures there because Git rewrites line endings on checkout (committed content unchanged). The frozen values are not
+  modified; a portable fix (hashing normalised line endings) would need separate approval.
+- **Release:** GitHub release `v1.0.0` at the final verified documentation commit (the only published tag).
