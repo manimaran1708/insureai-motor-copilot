@@ -1,5 +1,7 @@
 # InsureAI Motor Copilot
 
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
 **AI-assisted motor insurance policy research with retrieval-augmented generation (RAG) and verifiable citations.**
 
 Ask a question about a motor insurance policy; the app retrieves the most relevant policy excerpts, asks a large language model to answer **only from those excerpts**, checks that every citation points to a real retrieved source, and lets you inspect the exact supporting text.
@@ -7,7 +9,7 @@ Ask a question about a motor insurance policy; the app retrieves the most releva
 > **Portfolio proof of concept.** All documents, policies, people and vehicles are synthetic. This is not a real insurer's system, not production software and not a claims decision tool.
 
 - **Live demo:** `https://<your-app>.streamlit.app` *(placeholder - added after deployment)*
-- **Source code:** `https://github.com/<your-username>/insureai-motor-copilot` *(placeholder)*
+- **Source code:** https://github.com/manimaran1708/insureai-motor-copilot
 
 ![Policy research workspace](docs/images/workspace-desktop.png)
 
@@ -171,4 +173,10 @@ I'm a UI/UX designer learning Python and generative AI; this project is my end-t
 **AI-assisted development:** I used **Claude Code** (Anthropic) and **ChatGPT** (OpenAI) as development assistants for code generation, refactoring, test writing, documentation and reviews. I directed the work phase by phase, set the requirements and acceptance gates, reviewed results and made the product and safety decisions. AI-assisted reviews in this repository are labelled as such and are not presented as human approval.
 
 ## Licence
-To be confirmed by the author (MIT recommended).
+Copyright (C) 2026 Manimaran.
+
+InsureAI Motor Copilot is free software, licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`) - see [LICENSE](LICENSE). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY. Under the AGPL, anyone who runs a modified version as a network service must offer its users the complete corresponding source code; the hosted app does this with its visible **Source code on GitHub** link to this repository.
+
+**Why AGPL:** PDF text extraction uses **PyMuPDF**, which Artifex offers under the GNU AGPL-3.0 or a commercial licence ([PyMuPDF licence](https://pymupdf.readthedocs.io/en/latest/about.html), [Artifex licensing](https://artifex.com/licensing)). Artifex states that its open-source software cannot be deployed as part of a server-based application or service without disclosing the application's full source code under the AGPL to its users, so this project is published under the AGPL rather than a permissive licence. No commercial licence is used.
+
+**Third-party software keeps its own licence** (installed from PyPI, not bundled): Streamlit, Groq SDK and ChromaDB (Apache-2.0), python-dotenv (BSD-3-Clause), onnxruntime (MIT), the MiniLM `all-MiniLM-L6-v2` embedding model downloaded at runtime (Apache-2.0) and PyMuPDF (AGPL-3.0). These licences are compatible with distributing this project under the AGPL-3.0.

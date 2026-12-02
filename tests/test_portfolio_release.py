@@ -171,3 +171,35 @@ def test_live_citation_selection_still_works_in_public_demo(app, monkeypatch):
     app.chat_input[0].set_value('What is the IDV?').run()
     assert app.session_state['selected'] == (app.session_state['index_sig'], 0, 1)
     assert app.calls[0]['chunks'][0].text in [t.value for t in app.text]
+
+
+# ---------------------------------------------------------------- AGPL source offer (visible source-code link)
+SOURCE_URL = 'https://github.com/manimaran1708/insureai-motor-copilot'
+
+
+def _source_links(at):
+    return [b for b in at.get('link_button') if b.proto.label == 'Source code on GitHub']
+
+
+def test_source_code_link_visible_in_live_and_archived_views(app):
+    app.run()
+    links = _source_links(app)
+    assert len(links) == 1 and links[0].proto.url == SOURCE_URL
+    assert 'Copyright (C) 2026 Manimaran' in texts(app) and 'GNU AGPL-3.0' in texts(app) and 'WITHOUT ANY WARRANTY' in texts(app) and 'corresponding source code' in texts(app)
+    _open_archived(app)
+    assert len(_source_links(app)) == 1 and _source_links(app)[0].proto.url == SOURCE_URL
+
+
+def test_source_code_link_present_in_public_demo(app, monkeypatch):
+    public(monkeypatch)
+    load(app)
+    assert len(_source_links(app)) == 1 and _source_links(app)[0].proto.url == SOURCE_URL
+    assert 'Final claim decisions require authorized human review' in texts(app)
+
+
+def test_licence_files_are_agpl():
+    lic = (ROOT / 'LICENSE').read_text(encoding='utf-8')
+    assert lic.lstrip().startswith('GNU AFFERO GENERAL PUBLIC LICENSE') and 'Version 3, 19 November 2007' in lic
+    assert 'END OF TERMS AND CONDITIONS' in lic and 'MIT License' not in lic
+    head = (ROOT / 'app.py').read_text(encoding='utf-8').splitlines()[:3]
+    assert head[0].endswith('Copyright (C) 2026 Manimaran') and head[1] == '# SPDX-License-Identifier: AGPL-3.0-only'

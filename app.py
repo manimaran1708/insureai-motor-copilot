@@ -1,3 +1,8 @@
+# InsureAI Motor Copilot - Copyright (C) 2026 Manimaran
+# SPDX-License-Identifier: AGPL-3.0-only
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General
+# Public License version 3 as published by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;
+# see the LICENSE file. Source code: https://github.com/manimaran1708/insureai-motor-copilot
 from pathlib import Path
 import collections
 import json
@@ -21,6 +26,7 @@ ANSWER_NOTICE = ('AI-generated answers may omit relevant exclusions, conditions 
 CITATION_NOTICE = 'Citation validation checks source references, not factual accuracy or completeness.'
 SYNTHETIC_LABEL = 'Synthetic demonstration data - fictional policy MTR-DEMO-001. Not a real insurance contract.'
 LIMIT_GUIDANCE = f'Questions are limited to {kb.MAX_QUESTION_CHARS:,} characters.'
+SOURCE_URL = 'https://github.com/manimaran1708/insureai-motor-copilot'        # AGPL-3.0: corresponding source offered to every user
 SUGGESTIONS = {
     'builtin_kb': ['What is the IDV of the insured vehicle?', 'Is direct flood damage covered under MTR-DEMO-001?',
                    'Which add-on covers were purchased?', 'How soon must I notify an accident?', 'What is the annual premium?'],
@@ -122,6 +128,10 @@ with st.container(key='brand', horizontal=True, vertical_alignment='center'):
 st.title('AI-assisted motor policy research', anchor=False)
 st.caption('Ask questions about synthetic motor insurance documents. Answers come only from retrieved policy excerpts, '
            'with numbered citations you can inspect in the Evidence inspector.')
+with st.container(horizontal=True, vertical_alignment='center', key='source_row'):
+    st.link_button('Source code on GitHub', SOURCE_URL, icon=':material/code:')
+    st.caption('Copyright (C) 2026 Manimaran. Free software: you may use, modify and share it under the GNU AGPL-3.0, '
+               'WITHOUT ANY WARRANTY. The licence and the complete corresponding source code are in the GitHub repository.')
 notice_slot = st.empty()          # filled after the mode is known (mode-specific oversight notice)
 
 with st.sidebar:

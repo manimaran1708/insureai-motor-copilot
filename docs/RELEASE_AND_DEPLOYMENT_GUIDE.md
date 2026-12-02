@@ -86,7 +86,10 @@ PUBLIC_HOURLY_LIMIT = "20"
 | Cold start | the app sleeps when idle; waking it and downloading the model can take about a minute |
 | Wheels | `onnxruntime`, `PyMuPDF` and `chromadb` binaries must install for the cloud's Linux and Python 3.11 |
 
-## 8. Fallback plan (free options only; each code change needs approval)
+## 8. Licence and source offer (AGPL-3.0)
+The project is licensed under `AGPL-3.0-only` because it uses PyMuPDF (AGPL-3.0 or commercial; no commercial licence is used). The deployed app shows a **Source code on GitHub** link to the public repository on every screen, which offers network users the complete corresponding source. After deployment, check that the link is visible and that the deployed commit is the repository's `main`. If you deploy a modified version, publish its source first.
+
+## 9. Fallback plan (free options only; each code change needs approval)
 1. **SQLite too old** (error mentions `sqlite3`): add `pysqlite3-binary` to `requirements.txt` and swap the module at the very top of `app.py` before ChromaDB is imported (the standard 3-line workaround). No architecture change.
 2. **Out of memory or installation fails:** deploy the same repository on **Hugging Face Spaces** (free CPU tier, more memory) with its Docker/Streamlit template, using the same `app.py`, `requirements.txt` and secrets.
 3. **The live AI quota is exhausted:** the app keeps working with its **Archived examples** view (zero AI calls). The README explains this.

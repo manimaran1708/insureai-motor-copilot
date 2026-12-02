@@ -53,6 +53,9 @@ try {
     const pub = await D(`return txt().includes('Public demo');`); mode = pub ? 'public' : 'local';
     check(`${label}: navy brand bar with tags, title and description`, await D(`const b = $('.st-key-brand'); return !!b && getComputedStyle(b).backgroundColor === 'rgb(20, 46, 69)' && b.innerText.includes('InsureAI') && b.innerText.includes('Synthetic demo') && b.innerText.includes('Not production') && txt().includes('AI-assisted motor policy research') && txt().includes('Answers come only from retrieved policy excerpts');`));
     check(`${label}: safety notice, D08 label, D04 guidance, evidence inspector`, await D(`const t = txt(); return t.includes('Final claim decisions require authorized human review') && t.includes('Questions processed') && t.includes('Questions are limited to 1,500 characters.') && t.includes('Evidence inspector') && t.includes('Citation validation checks source references');`));
+    const srcLink = `const a = $$('a').find((x) => x.innerText.includes('Source code on GitHub')); return !!a && vis(a) && a.href === 'https://github.com/manimaran1708/insureai-motor-copilot' && a.target === '_blank';`;
+    check(`${label}: visible "Source code on GitHub" link to the public repository (AGPL source offer)`, await D(srcLink));
+    check(`${label}: AGPL legal notice next to the source link (copyright, licence, no warranty)`, await D(`return txt().includes('Copyright (C) 2026 Manimaran') && txt().includes('GNU AGPL-3.0') && txt().includes('WITHOUT ANY WARRANTY');`));
     check(`${label}: developer toolbar hidden (no Deploy button)`, await D(`return !$$('button').some((b) => /^deploy$/i.test(b.innerText.trim()));`));
     if (label === 'desktop') await shot(`${mode}-desktop-1440x900_01_initial`);
     if (narrow) await sidebar(true);
@@ -79,6 +82,7 @@ try {
     // archived examples (zero AI calls): label, exact archived answer, sources
     await click(`$$('[data-testid="stButtonGroup"] button, [role="radiogroup"] button, button').find((b) => b.innerText.trim() === 'Archived examples')`);
     check(`${label}: archived examples labelled and shown`, await wait(`txt().includes('Archived development result \u2014 not generated live.') && txt().includes('INR') && txt().includes('No accepted source references')`, 15000));
+    check(`${label}: source link still visible in the archived view`, await D(srcLink));
     check(`${label}: archived view leaves the live counter unchanged`, await D(`return metric('Questions processed') === '0';`));
     if (label === 'desktop') {
       await click(`$$('[data-testid="stExpander"] summary').find((s) => s.innerText.includes('[1] Motor Policy Wording'))`); await sleep(500);
