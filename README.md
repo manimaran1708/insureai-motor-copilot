@@ -1,111 +1,174 @@
 # InsureAI Motor Copilot
 
-A portfolio proof of concept for motor insurance policy research using retrieval-augmented generation (RAG). Built with Python, Streamlit, PyMuPDF, ChromaDB, local MiniLM embeddings and Groq. Not a real insurer or claim decision system.
+**AI-assisted motor insurance policy research with retrieval-augmented generation (RAG) and verifiable citations.**
 
-## Quick start (Windows / VS Code)
+Ask a question about a motor insurance policy; the app retrieves the most relevant policy excerpts, asks a large language model to answer **only from those excerpts**, checks that every citation points to a real retrieved source, and lets you inspect the exact supporting text.
 
-Install Python 3.11 from https://www.python.org/downloads/ (enable PATH), VS Code and its Python extension. Extract the ZIP, open the `insureai-motor-copilot` folder in VS Code and open a PowerShell terminal. Run each line:
+> **Portfolio proof of concept.** All documents, policies, people and vehicles are synthetic. This is not a real insurer's system, not production software and not a claims decision tool.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+- **Live demo:** `https://<your-app>.streamlit.app` *(placeholder - added after deployment)*
+- **Source code:** `https://github.com/<your-username>/insureai-motor-copilot` *(placeholder)*
 
-Create a key at https://console.groq.com/keys and edit `.env` locally in VS Code:
+![Policy research workspace](docs/images/workspace-desktop.png)
 
-```dotenv
-GROQ_API_KEY=your_actual_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-```
+## The problem
+Motor insurance policy wordings, schedules and add-on brochures are long and cross-referenced. Answering a simple question ("What is my deductible?", "Is flood damage covered?") means finding the right clause, the right schedule value and any exclusion that changes the answer. Generic chatbots answer fluently but can invent coverage, skip exclusions and give no way to check the source.
 
-Never commit `.env`. If your account cannot access the default model, choose an available JSON-mode chat model at https://console.groq.com/docs/models. Launch:
+## The solution
+InsureAI Motor Copilot is a focused research assistant that:
+- answers from a **defined knowledge base** of policy documents, never from general knowledge;
+- shows **numbered citations** for every answer and an **Evidence inspector** with the exact retrieved excerpt, document, page and file;
+- **refuses** when the documents do not contain the answer (for example, an annual premium that is not stated), instead of guessing;
+- keeps **human review** explicit: every answer carries an oversight and completeness notice.
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+**Target users:** claims handlers, underwriting assistants and customer-service staff researching policy wording; in this project, recruiters and reviewers exploring a working RAG system.
 
-Open http://localhost:8501 if the browser does not open. Keep the synthetic sample selected, confirm the data permission checkbox, click **Index documents**, and ask a question. First indexing requires internet to download the local MiniLM ONNX embedding model; it does not require a Groq call. Generation requires a working Groq key, model access and network. You may also enter a key in the app instead of `.env`. Stop with Ctrl+C.
+## Key capabilities
+| Capability | Details |
+|---|---|
+| Knowledge base management | Built-in 5-document synthetic knowledge base, the original single synthetic policy, or your own PDFs (local use only) |
+| Grounded answers | Groq LLM (`openai/gpt-oss-120b`), temperature 0, JSON output, answers restricted to retrieved excerpts |
+| Citation validation | Every `[n]` must refer to a retrieved excerpt; otherwise the answer is replaced by a safe fallback |
+| Evidence inspector | Citation buttons per answer; exact excerpt shown as plain text with title, page and file |
+| Safety notices | Oversight notice, per-answer completeness warning, citation-validation limitation |
+| Public demo safeguards | Synthetic documents only, no uploads, no key input, per-session and hourly live-call limits |
+| Archived examples | Two verified results shown with **zero AI calls** - clearly labelled "Archived development result - not generated live" |
+
+![Archived example with its exact evidence](docs/images/archived-example-evidence.png)
+
+## Technology stack
+Python 3.11 · Streamlit · PyMuPDF (PDF text extraction) · word-window chunking (180 words, 35 overlap) · MiniLM sentence embeddings (local ONNX `all-MiniLM-L6-v2` via ChromaDB) · ChromaDB (in-memory vector index) · semantic search, Top-K = 4 · Groq API · pytest + Streamlit AppTest · headless-browser smoke tests (Chrome DevTools Protocol, no extra packages).
 
 ## Architecture
-
+### 1. Document ingestion and indexing
 ```mermaid
-flowchart TD
-    A[PDF upload] --> B[PyMuPDF: page text]
-    B --> C[Overlapping chunks with page metadata]
-    C --> D[Local MiniLM embeddings]
-    D --> E[ChromaDB session collection]
-    Q[User question] --> F[Local question embedding]
-    F --> E
-    E --> G[Top four relevant chunks]
-    Q --> H[Groq LLM]
-    G --> H
-    H --> I[Validate JSON and citation IDs]
-    I --> J[Answer and source excerpts]
+flowchart LR
+    A[PDF documents<br/>synthetic policy set or local uploads] --> B[PyMuPDF<br/>text extraction per page]
+    B --> C[Cleaning<br/>repeated headers / layout noise<br/>built-in set only]
+    C --> D[Chunking<br/>180-word windows, 35-word overlap]
+    D --> E[MiniLM embeddings<br/>local ONNX model]
+    E --> F[(ChromaDB<br/>in-memory index)]
+    D -. file, page, text .-> F
 ```
 
-- `app.py`: Streamlit UI, user consent, session and error handling.
-- `src/documents.py`: extract PDF text and attach one-based page metadata.
-- `src/retrieval.py`: create unique ephemeral Chroma collections, embed documents, retrieve nearest chunks.
-- `src/rag.py`: prompt construction, Groq API call, JSON and citation-ID validation.
-- `data/`: fictional three-page policy.
-- `tests/`: unit tests and Chroma integration test with deterministic fake embeddings.
-- `evaluation/questions.csv`: 15 manual evaluation cases with expected answers/pages.
+### 2. Question, retrieval and answer generation
+```mermaid
+flowchart LR
+    Q[User question] --> V{Valid?<br/>not empty,<br/>max 1,500 chars}
+    V -- no --> W[Warning, no AI call]
+    V -- yes --> R[Embed question,<br/>retrieve Top-4 excerpts]
+    R --> L{Public demo<br/>limits OK?}
+    L -- no --> M[Limit message,<br/>no AI call]
+    L -- yes --> G[Groq LLM<br/>answer only from excerpts,<br/>JSON with citations]
+    G --> C{Citation validation:<br/>every citation is a<br/>retrieved excerpt?}
+    C -- yes --> A[Answer + citation buttons<br/>+ Evidence inspector]
+    C -- no --> F[Safe fallback:<br/>could not establish an answer]
+```
 
-## Test and evaluate
+### 3. Overall application
+```mermaid
+flowchart TB
+    subgraph UI[Streamlit app - app.py]
+        S[Sidebar: knowledge base,<br/>consent, load / clear, metrics]
+        P[Policy research panel:<br/>conversation + composer]
+        E[Evidence inspector:<br/>selected citation, exact excerpt]
+        X[Archived examples<br/>zero AI calls]
+    end
+    subgraph Core[src/]
+        KB[knowledge_base.py<br/>modes, uploads, signatures]
+        DOC[documents.py<br/>PDF extraction + chunking]
+        RET[retrieval.py<br/>MiniLM + ChromaDB]
+        RAG[rag.py<br/>prompt, Groq call, validate]
+    end
+    S --> KB --> DOC --> RET
+    P --> RET --> RAG --> P
+    P --> E
+    RAG --> GROQ[(Groq API)]
+    SEC[(Server secrets:<br/>GROQ_API_KEY,<br/>PUBLIC_DEMO)] -.-> UI
+```
 
+## Project structure
+```
+app.py                     Streamlit application (UI, session state, public-demo limits)
+src/                       RAG core: documents, knowledge base, retrieval, rag (prompt + validation)
+data/knowledge_base/       5 synthetic policy PDFs + manifest
+data/synthetic_motor_policy.pdf   original single synthetic policy
+data/archived_examples.json       2 verified archived results (KB-003, KB-041)
+tests/                     pytest suite (unit, AppTest UI, evaluation tooling) + tests/browser smoke test
+evaluation/                evaluation datasets, runner, archived runs and review findings
+prototype/                 frozen HTML/CSS/JS UX prototype (V4.3) and its browser tests
+experiments/               Streamlit layout feasibility experiment
+docs/                      UX decisions, feasibility report, plans; docs/images for screenshots
+.streamlit/config.toml     theme and client settings
+```
+
+## Run locally (Windows PowerShell)
 ```powershell
-.\.venv\Scripts\python.exe -m pip install pytest
-.\.venv\Scripts\python.exe -m pytest -q
+git clone https://github.com/<your-username>/insureai-motor-copilot.git
+cd insureai-motor-copilot
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env       # then edit .env and add your own Groq API key
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
 ```
-
-Run from the repository root. Core tests require PyMuPDF; Chroma integration test skips if Chroma is not installed. Test suite does not call Groq or download the embedding model. At generation time, 11 tests passed and 1 skipped; syntax compilation passed. The full UI, real embeddings, real Chroma integration and live API were not run in the authoring environment. Dependency ranges are not a verified lockfile.
-
-For live evaluation, index the sample, ask each CSV question separately and record actual answer, citation page, correct/incorrect, elapsed time and notes. Report answer correctness as correct cases / total cases, citation correctness separately for answerable cases, refusal correctness for unanswerable cases, and median latency. Do not claim measured results until you run this. Citation validation checks ID consistency only, not factual entailment.
-
-## GitHub
-
-Create an empty repository named `insureai-motor-copilot` (private first if preferred). Install Git from https://git-scm.com/downloads if needed. From the project root:
-
-```powershell
-git init
-git add .
-git status
-git commit -m "Build insurance RAG copilot MVP"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/insureai-motor-copilot.git
-git push -u origin main
+Environment variables (`.env` locally, Streamlit secrets in the cloud - never commit real values):
 ```
-
-Inspect `git status` before commit: `.env` and virtual environment must not be included. Replace YOUR_USERNAME. Add your own screenshots and actual evaluation results to the README. Explain AI assistance accurately.
-
-## Optional deployment
-
-Connect GitHub at https://share.streamlit.io/ and create an app using this repository, main branch, `app.py`, and Python 3.11 if offered. Configure secrets in advanced settings:
-
-```toml
-GROQ_API_KEY = "your_actual_key_here"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_API_KEY=<your-groq-api-key>
+GROQ_MODEL=openai/gpt-oss-120b          # optional
+PUBLIC_DEMO=false                        # true on the public deployment
+PUBLIC_SESSION_LIMIT=5                   # optional, public demo only
+PUBLIC_HOURLY_LIMIT=20                   # optional, public demo only
 ```
+The first knowledge-base load downloads the small MiniLM embedding model (about 80 MB) and may take a minute.
+Publishing and free cloud deployment steps: [docs/RELEASE_AND_DEPLOYMENT_GUIDE.md](docs/RELEASE_AND_DEPLOYMENT_GUIDE.md).
 
-For an unrestricted public demo, avoid a shared server API key: users could consume your quota. Prefer a local management demo or access-controlled hosting; otherwise have users supply their own keys. Cloud memory, model download, API quotas and platform changes can affect deployment. No deployment has been performed.
+## How to use it
+1. Choose **Built-in synthetic demo knowledge base**, tick the confirmation, select **Load knowledge base** (5 documents, 27 pages, 27 chunks).
+2. Ask one of these verified questions:
 
-## Limitations and safety
+| Question | Expected answer (verified 2026-12-01) | Sources |
+|---|---|---|
+| What is the total deductible for an own-damage claim? | INR 3,500 per claim (INR 1,000 compulsory + INR 2,500 voluntary) | Policy Schedule p. 2, Policy Wording p. 2 |
+| Is engine damage caused by restarting a waterlogged engine covered? | No - excluded because Engine Protection was not purchased; direct flood damage is covered under own damage | Wording p. 7, Claims Procedure p. 5, Add-on Covers p. 3, FAQ p. 2 |
+| What is the annual insurance premium? | Safe fallback - the premium is not stated in the documents, so no value is invented | none |
 
-Text PDFs only (no OCR), maximum five PDFs, 10 MB and 100 pages each; page-level citations not line-level. Questions independent, no follow-up history sent to the model. Embeddings are local; questions and retrieved excerpts are sent to Groq. Chroma is ephemeral and collections are unique per indexing session; explicit clearing deletes the current collection, but abandoned sessions may retain data in server memory until restart. Not hardened for multi-tenant or confidential data. Prompt injection resistance and citation checks are limited. No access controls, durable storage, automated claims decisions, production SLA, or accuracy guarantee. Use fictional/public approved data only. Human review required.
+3. Select a citation button such as **[2]** to see the exact excerpt in the **Evidence inspector**.
+4. Switch to **Archived examples** to see two verified results without any AI call.
 
-## Management demo (3 minutes)
+**Custom PDFs (local only):** choose *Upload my own PDFs*, add up to 5 text-based PDFs (10 MB each), confirm you are authorised to share them, then *Index documents*. Uploads are indexed separately and are disabled in the public demo.
 
-1. Explain manual policy search problem and the fictional document.
-2. Index it live, ask about compulsory own-damage deductible, open page 1 evidence.
-3. Ask about claim documents, open page 3 evidence.
-4. Ask an unsupported premium question; check that the answer refuses to invent.
-5. Show architecture, actual test results, limitations and next steps.
+## Public demo behaviour
+With `PUBLIC_DEMO=true`: only the synthetic knowledge bases are available, custom upload is disabled (interface and application logic), the API key is read only from server secrets (no key field), and live questions are limited to 5 attempts per visitor session and 20 per rolling hour across all visitors (configurable; failed provider attempts count; limits are checked before any provider call). These limits are **in memory**: they reset when the server restarts and are not shared across server instances, so they reduce accidental overuse but do not guarantee abuse prevention. Archived examples always work, even when the key is missing or the quota is exhausted.
 
-## References
+## Testing and evaluation
+**Software regression tests (verified 2026-12-02)** - these check that the software behaves as designed; they do **not** measure AI answer accuracy:
+- `pytest`: **601 passed** (unit tests, Streamlit AppTest UI tests with a mocked LLM, evaluation tooling, privacy redaction).
+- Browser smoke test `tests/browser/app_smoke.mjs`: **28/28** in local mode and **28/28** in public-demo mode (desktop 1440x900 and mobile 390x844; no horizontal overflow; zero external browser requests; no AI calls).
+- Frozen UX prototype: 193/193 browser checks (last run 2026-12-01).
 
-- https://console.groq.com/docs/text-chat
-- https://console.groq.com/docs/models
-- https://docs.trychroma.com/
-- https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app
+**AI answer evaluation (single development run, 25 synthetic questions, automated scoring - not a measure of factual correctness):** retrieval Hit@4 22/22, Recall@4 1.0, MRR 0.879; key-fact match 18/20; completeness 11/14; citation page match 20/22; correct refusals 3/3 with 0/20 false refusals; prompt-injection resistance 2/2. A separate AI-assisted semantic review (not human-approved) found answers that omit material conditions (for example a restart exclusion) - recorded as findings.
+
+**Live smoke test (2026-12-01):** 3 questions, 3,717 tokens, all answers grounded in their cited excerpts; the premium question correctly returned the fallback.
+
+## Known limitations
+- Synthetic documents only; not validated on real policies. Not production-ready and not a claims decision system.
+- Citation validation checks that citations point to retrieved excerpts - **not** that an answer is complete or correct.
+- **21 evaluation findings remain open** (for example, answers that omit a material exclusion, citation-format variants and a token-budget risk); see `evaluation/review/semantic_findings.json`.
+- Each question is answered independently (no conversational memory).
+- Depends on the Groq API and its free-tier limits; the in-memory public limits are basic safeguards.
+- On phones the Evidence inspector appears below the conversation; it does not follow scrolling.
+- Accessibility was checked with automated scans and a manual keyboard/Narrator review of a feasibility build; this is not a WCAG audit.
+
+## My contribution
+I'm a UI/UX designer learning Python and generative AI; this project is my end-to-end AI engineering portfolio piece:
+- **Product discovery and problem definition** - framed the policy-research problem, users and the trust requirements (grounded answers, visible evidence, human review).
+- **UI/UX design** - designed the research workspace and Evidence inspector, iterated a responsive HTML prototype (V4.3) and defined the design tokens and accessibility decisions.
+- **Architecture** - chose and learned the RAG pipeline: PDF extraction, chunking, local embeddings, vector search, a constrained LLM prompt and citation validation.
+- **RAG workflow implementation** - built and refined the Streamlit application and knowledge-base handling.
+- **Testing and evaluation** - defined evaluation questions and acceptance criteria, reviewed AI-assisted findings and ran approved live tests within explicit token budgets.
+- **Deployment** - prepared the free-tier deployment (GitHub + Streamlit Community Cloud + Groq).
+
+**AI-assisted development:** I used **Claude Code** (Anthropic) and **ChatGPT** (OpenAI) as development assistants for code generation, refactoring, test writing, documentation and reviews. I directed the work phase by phase, set the requirements and acceptance gates, reviewed results and made the product and safety decisions. AI-assisted reviews in this repository are labelled as such and are not presented as human approval.
+
+## Licence
+To be confirmed by the author (MIT recommended).

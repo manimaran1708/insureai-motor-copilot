@@ -1,5 +1,8 @@
 from pathlib import Path
+import collections
+import json
 import os
+import threading
 import time
 import streamlit as st
 from dotenv import load_dotenv
@@ -44,6 +47,59 @@ def config(name, default=''):
         return default
 
 
+def config_flag(name):
+    return str(config(name, '')).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def config_int(name, default):
+    try:
+        return max(0, int(str(config(name, default)).strip()))
+    except ValueError:
+        return default
+
+
+# Public demo mode (off unless PUBLIC_DEMO is set in the environment or Streamlit secrets): synthetic knowledge bases only,
+# no custom uploads, no API-key input, and live-call limits. Limits are in memory: they reset when the server restarts and
+# are not shared between separate server instances, so they reduce accidental overuse but do not guarantee abuse prevention.
+PUBLIC_DEMO = config_flag('PUBLIC_DEMO')
+SESSION_LIMIT = config_int('PUBLIC_SESSION_LIMIT', 5)       # live provider attempts per visitor session
+HOURLY_LIMIT = config_int('PUBLIC_HOURLY_LIMIT', 20)        # live provider attempts per rolling hour, all sessions
+ARCHIVED_LABEL = 'Archived development result — not generated live.'
+
+
+@st.cache_resource
+def hourly_attempts():
+    """Shared by all sessions of this server process; the lock makes the rolling-window counter concurrency-safe."""
+    return {'lock': threading.Lock(), 'times': collections.deque()}
+
+
+def reserve_live_call():
+    """Public demo only. Checked BEFORE a provider call; the attempt is counted even if the call later fails.
+    Returns a message when a limit is reached, else None."""
+    if not PUBLIC_DEMO:
+        return None
+    if st.session_state.live_attempts >= SESSION_LIMIT:
+        return (f'You have used the {SESSION_LIMIT} live questions available in this public demo session. '
+                'Explore the archived examples, or run the app locally to continue.')
+    store, now = hourly_attempts(), time.monotonic()
+    with store['lock']:
+        while store['times'] and now - store['times'][0] >= 3600:
+            store['times'].popleft()
+        if len(store['times']) >= HOURLY_LIMIT:
+            return (f'The public demo has reached its limit of {HOURLY_LIMIT} live questions per hour. '
+                    'Please try again later, or explore the archived examples.')
+        store['times'].append(now)
+    st.session_state.live_attempts += 1
+    return None
+
+
+@st.cache_data
+def archived_examples():
+    """Two verified archived results (KB-003, KB-041) with their exact excerpts. Never calls the AI provider."""
+    path = Path(__file__).parent / 'data' / 'archived_examples.json'
+    return json.loads(path.read_text(encoding='utf-8'))['examples']
+
+
 def reset_index(reason=None):
     if st.session_state.index is not None:
         st.session_state.index.close()
@@ -52,22 +108,35 @@ def reset_index(reason=None):
 
 
 for name, value in [('index', None), ('index_sig', None), ('index_mode', None), ('per_doc', []), ('history', []),
-                    ('notice', None), ('titles', {}), ('selected', None), ('flash', None)]:
+                    ('notice', None), ('titles', {}), ('selected', None), ('flash', None), ('live_attempts', 0)]:
     if name not in st.session_state:
         st.session_state[name] = value
 
-st.title('InsureAI Motor Copilot')
-st.caption('DOCUMENT INTELLIGENCE  /  MOTOR INSURANCE RESEARCH  /  MVP (not production)')
+st.html('<style>.st-key-brand { background:#142E45; color:#FFFFFF; border-radius:8px; padding:10px 18px; }</style>')
+with st.container(key='brand', horizontal=True, vertical_alignment='center'):
+    st.markdown('**InsureAI** | Motor Copilot')
+    st.badge('Synthetic demo', color='gray')
+    st.badge('Not production', color='orange')
+    if PUBLIC_DEMO:
+        st.badge('Public demo', color='blue')
+st.title('AI-assisted motor policy research', anchor=False)
+st.caption('Ask questions about synthetic motor insurance documents. Answers come only from retrieved policy excerpts, '
+           'with numbered citations you can inspect in the Evidence inspector.')
 notice_slot = st.empty()          # filled after the mode is known (mode-specific oversight notice)
 
 with st.sidebar:
     st.header('Knowledge base')
-    mode_key = st.radio('Documents', list(kb.MODES), format_func=lambda k: kb.MODES[k].label, key='mode')
+    mode_options = [k for k in kb.MODES if not (PUBLIC_DEMO and k == 'upload')]
+    mode_key = st.radio('Documents', mode_options, format_func=lambda k: kb.MODES[k].label, key='mode')
+    if PUBLIC_DEMO and mode_key not in mode_options:            # logic-level guard: never accept uploads in public mode
+        mode_key = 'builtin_kb'
     mode = kb.MODES[mode_key]
     if mode.synthetic:
         st.caption(SYNTHETIC_LABEL)
     uploads = []
-    if mode_key == 'upload':
+    if PUBLIC_DEMO:
+        st.caption('Custom PDF upload is disabled in this public demo. Run the app locally to index your own authorized PDFs.')
+    if mode_key == 'upload' and not PUBLIC_DEMO:
         files = st.file_uploader('Approved PDFs (max 5, 10 MB each)', type=['pdf'], accept_multiple_files=True)
         uploads = [(f.name, f.getvalue()) for f in files or []]
         st.caption('Uploaded documents are indexed on their own, never mixed with the built-in documents, and are not cleaned.')
@@ -117,7 +186,10 @@ with st.sidebar:
     for d in st.session_state.per_doc:
         st.write('📄', st.session_state.titles.get(d['file'], d['file']), f"- {d['pages']} pages")
     show_debug = st.toggle('Show retrieved evidence (debug)', value=False)
-    key = config('GROQ_API_KEY') or st.text_input('Groq API key', type='password')
+    key = config('GROQ_API_KEY') or ('' if PUBLIC_DEMO else st.text_input('Groq API key', type='password'))
+    if PUBLIC_DEMO:
+        left_calls = max(0, SESSION_LIMIT - st.session_state.live_attempts)
+        st.caption(f'Public demo: {left_calls} of {SESSION_LIMIT} live questions left in this session.')
     try:
         model = kb.resolve_model(config('GROQ_MODEL'))
         st.caption(f'Model: {model} (set GROQ_MODEL to override)')
@@ -150,17 +222,49 @@ def selected_source():
     return (h, card) if card else (None, None)
 
 
-can_ask = ready and bool(key) and approved and model is not None
+session_used_up = PUBLIC_DEMO and st.session_state.live_attempts >= SESSION_LIMIT
+can_ask = ready and bool(key) and approved and model is not None and not session_used_up
+question = None
 left, right = st.columns([3, 2], gap='medium')
 with left:
-    with st.container(border=True):                  # D09: research panel holds the conversation and the composer
-        st.subheader('Policy research')
+    with st.container(horizontal=True, vertical_alignment='center'):
+        st.subheader('Policy research', anchor=False)
+        view = st.segmented_control('View', ['Live research', 'Archived examples'], default='Live research', required=True,
+                                    key='view', label_visibility='collapsed')
+    if view == 'Archived examples':                  # verified archived results; zero AI calls
+      with st.container(border=True):
+        st.info(ARCHIVED_LABEL + ' These two results were recorded during development testing with the same prompt and synthetic '
+                'knowledge base. No AI call is made.', icon=':material/history:')
+        for ex in archived_examples():
+            with st.chat_message('user'):
+                st.text(ex['question'])
+            with st.chat_message('assistant'):
+                st.badge(ARCHIVED_LABEL, color='gray')
+                if ex['state'] == 'ANSWERED':
+                    st.markdown(kb.safe_markdown(ex['answer']))
+                else:
+                    st.info(ex['answer'])
+                    st.caption('The assistant only answers when it can cite the policy excerpts.')
+                st.caption(ANSWER_NOTICE)
+                if not ex['sources']:
+                    st.markdown('**No accepted source references**')
+                for s in ex['sources']:
+                    with st.expander(f"[{s['n']}] {s['title']} - page {s['page']}"):
+                        st.caption(s['file'])
+                        st.text(s['excerpt'])           # exact archived excerpt, plain text
+        st.caption(CITATION_NOTICE)
+    else:
+      with st.container(border=True):                # D09: research panel holds the conversation and the composer
         if index is None:
             st.info('Select a knowledge base in the sidebar, confirm, and load it to begin.')
         elif stale:
             st.warning('The selected documents changed. Index them again before asking questions.')
         elif not key:
-            st.warning('Enter a Groq API key (or set GROQ_API_KEY) to generate answers.')
+            st.warning('Live answers are not available in this demo right now. Open the archived examples to see verified '
+                       'results.' if PUBLIC_DEMO else 'Enter a Groq API key (or set GROQ_API_KEY) to generate answers.')
+        elif session_used_up:
+            st.info(f'You have used the {SESSION_LIMIT} live questions available in this public demo session. '
+                    'Explore the archived examples, or run the app locally to continue.')
         for pos, h in enumerate(st.session_state.history):
             if h['sig'] != st.session_state.index_sig:
                 continue                                 # never show answers from another index
@@ -195,6 +299,8 @@ with left:
 with right:
     with st.container(border=True):
         st.subheader('Evidence inspector')
+        if view == 'Archived examples':
+            st.caption('Archived examples show their exact sources inline in the research panel.')
         sel_h, sel_card = selected_source()
         visible = [h for h in st.session_state.history if h['sig'] == st.session_state.index_sig]
         if sel_card:
@@ -229,15 +335,19 @@ if question is not None and can_ask:
             with st.spinner('Retrieving evidence and generating answer...'):
                 start = time.perf_counter()
                 retrieved = index.search(q)
-                answer, sources = ask(q, retrieved, key, model) if retrieved else (FALLBACK, [])
-                cards = kb.source_cards(sources, st.session_state.titles)
-                st.session_state.history.append({
-                    'question': q, 'answer': answer, 'state': kb.answer_state(answer, sources, retrieved),
-                    'cards': cards, 'retrieved': retrieved,
-                    'elapsed': time.perf_counter() - start, 'sig': st.session_state.index_sig})
-                # first accepted source of the new answer is selected; none for fallback / no-evidence answers
-                st.session_state.selected = ((st.session_state.index_sig, len(st.session_state.history) - 1, cards[0]['id'])
-                                             if cards else None)
+                blocked = reserve_live_call() if retrieved else None      # public demo limits, before any provider call
+                if blocked:
+                    st.session_state.flash = ('warning', blocked)
+                else:
+                    answer, sources = ask(q, retrieved, key, model) if retrieved else (FALLBACK, [])
+                    cards = kb.source_cards(sources, st.session_state.titles)
+                    st.session_state.history.append({
+                        'question': q, 'answer': answer, 'state': kb.answer_state(answer, sources, retrieved),
+                        'cards': cards, 'retrieved': retrieved,
+                        'elapsed': time.perf_counter() - start, 'sig': st.session_state.index_sig})
+                    # first accepted source of the new answer is selected; none for fallback / no-evidence answers
+                    st.session_state.selected = ((st.session_state.index_sig, len(st.session_state.history) - 1,
+                                                  cards[0]['id']) if cards else None)
         except Exception as e:                       # never show raw exceptions, keys or request details
             st.session_state.flash = ('error', kb.classify_error(e)[1])
     st.rerun()                                       # re-render so the new answer appears above the composer

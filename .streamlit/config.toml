@@ -1,7 +1,29 @@
+# InsureAI Motor Copilot theme (V4.3 design tokens; system font; no external assets).
 [theme]
-primaryColor="#137C80"
-backgroundColor="#FFFFFF"
-secondaryBackgroundColor="#F0F5F7"
-textColor="#172B3A"
+base = "light"
+primaryColor = "#0F766E"
+linkColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+borderColor = "#CBD5E1"
+baseRadius = "8px"
+font = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFont = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+paddingTop = "1.5rem"
+grayTextColor = "#475569"
+orangeBackgroundColor = "#FEF3C7"
+orangeTextColor = "#7C2D12"
+
+[theme.sidebar]
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#F1F5F9"
+
 [server]
-maxUploadSize=10
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

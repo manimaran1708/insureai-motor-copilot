@@ -1230,3 +1230,83 @@ After approval:
 
 **Next:** owner demo rehearsal. Merging to `main` and Tier 2 need separate approval.
 
+## 42. Portfolio release implementation (2026-12-02; branch `m3.3.2-demo`; committed in the release checkpoint, section 43)
+**Objective (owner, 2026-12-02):** a professional, publicly demonstrable, resume-ready AI portfolio application (not enterprise production).
+
+**Restore points (local tags):** `restore/stable-app` -> `f92403f` (main) and `restore/tier1-demo` -> `9d0cfc6`. No merge, no history rewrite, no push.
+
+**Implemented (uncommitted):**
+- **UI polish:**
+  - navy brand bar "InsureAI | Motor Copilot" with "Synthetic demo" and "Not production" tags (plus "Public demo" in public mode), using one CSS rule on the documented `.st-key-brand` class
+  - page title and plain-English description
+  - theme in `.streamlit/config.toml`: teal `#0F766E`, text `#0F172A`, borders `#CBD5E1`, slate surfaces, system font, `paddingTop`, readable orange tag
+  - `client.toolbarMode = "viewer"` (no Deploy button); `browser.gatherUsageStats = false`
+  - "Policy research" header row with a Live research / Archived examples switch
+  - metrics, columns, citation buttons and the Evidence inspector are unchanged
+- **PUBLIC_DEMO** (off by default; env var or Streamlit secret):
+  - synthetic knowledge bases only; custom upload removed from the interface and refused by a logic-level guard
+  - no API-key field; the key comes from server configuration only
+  - limits checked **before** any provider call, with failed attempts counted: `PUBLIC_SESSION_LIMIT` (default 5 per session) and `PUBLIC_HOURLY_LIMIT` (default 20 per rolling hour, all sessions, lock-protected shared counter)
+  - clear limit messages; the composer is disabled when the session limit is used up
+  - limits are in memory: they reset on restart and are not shared across instances (documented)
+- **Archived examples:**
+  - `data/archived_examples.json` holds KB-003 (answer + 2 exact sources) and KB-041 (fallback, no sources), generated from the verified prototype fixture of archive `20261128T124208Z_p25-step0-baseline-kb-dev-D`; every excerpt was verified identical to the current chunk text
+  - labelled "Archived development result - not generated live."; zero AI calls; works without a key or knowledge base; safety notices kept
+- **Dependencies:** pinned to the tested versions (streamlit 1.67.0, groq 1.7.0, PyMuPDF 1.28.2, chromadb 1.5.9, python-dotenv 1.2.4). Target Python 3.11 (select in Streamlit Community Cloud). Linux/cloud compatibility **not yet tested**.
+- **Tests:**
+  - `tests/test_portfolio_release.py`: 15 new tests (public/local modes, upload blocking at both levels, hidden key field, session and hourly limits incl. cross-session, failed attempts counted, archived examples with zero calls and no key, safety notices, citation selection)
+  - `pytest` **601 passed** (586 + 15)
+  - browser smoke test kept in the repo, `tests/browser/app_smoke.mjs`: **28/28 local mode, 28/28 public mode** (desktop + mobile; no overflow; zero external requests; zero console errors; no AI calls); its output folder is git-ignored
+- **Docs:**
+  - README rewritten for recruiters (overview, problem/solution, stack, 3 Mermaid diagrams, setup, env placeholders, demo questions, public demo behaviour, verified test/evaluation results kept separate, limitations, personal contribution, AI-assisted development statement, live-URL placeholder)
+  - screenshots in `docs/images/` (workspace desktop, archived example with evidence, mobile)
+  - MIT licence recommended, **not added** (awaiting the owner's ownership and licensing confirmation)
+  - `CLAUDE.md` test count updated to 601
+
+**Privacy review (2026-12-02):**
+- No real credentials in the files or the full history (all `gsk_` strings are fake test fixtures).
+- `.env` was never committed; `.env.example` only ever held an empty key.
+- No private paths or email addresses in file contents or commit messages.
+- **The personal email is present as author and committer metadata on all 29 commits.**
+
+**Publishing plan (not executed):**
+1. Clone a separate publishing copy (`git clone --no-local`), leaving this repository and its tags untouched.
+2. In the copy only, rewrite the author and committer email to the GitHub noreply address with the built-in `git filter-branch --env-filter ... --tag-name-filter cat -- --all` (`git-filter-repo` is not installed).
+3. Record an old-to-new hash map (`docs/COMMIT_HASH_MAP.md`) instead of editing historical hash references in the docs.
+4. Verify the metadata and rerun the secret scan.
+5. Set the noreply `user.email` for future commits.
+6. Create the empty GitHub repository and push from the copy only.
+
+**Remaining blockers:**
+- owner approvals: commit, merge, licence, history rewrite in the copy, `CLAUDE.md` "no remote" rule
+- owner actions: GitHub repository creation, Streamlit Community Cloud sign-in and secrets
+- untested in the cloud: ChromaDB's SQLite requirement, memory, cold start (about 80 MB model download)
+- Groq free-tier limits to confirm in the Groq console
+
+**Next:** owner review -> approve the commit on `m3.3.2-demo` -> decisions above -> publishing copy -> deployment -> live verification (separate approval for live calls).
+
+## 43. Portfolio release checkpoint (2026-12-02; local commit on `m3.3.2-demo`; not merged, not pushed, not deployed)
+- **Verification:**
+  - `pytest` 601 passed
+  - browser smoke test 28/28 local + 28/28 public (56 checks)
+  - no code or test edits after the runs (only a screenshot-framing line in `tests/browser/app_smoke.mjs`, made before the public-mode run)
+  - zero Groq calls; 48 archives and 21/21 findings OPEN; backend and prompt (`e5b25dbb...`) identical to `main`
+- **Restore tags:** `restore/stable-app` -> `f92403f`, `restore/tier1-demo` -> `9d0cfc6` (local only; not to be published).
+- **README:** verified complete (overview, features, architecture, 3 Mermaid diagrams, screenshots, setup matching the pinned `requirements.txt` and Python 3.11, sample questions, public demo safeguards, tests and limitations, personal contribution, AI-assisted development statement, live-URL placeholder). Screenshots show synthetic data only.
+- **Licence:** MIT recommended; **not added** until the owner confirms ownership, licensing rights and the copyright author name.
+- **Publishing and deployment:** `docs/RELEASE_AND_DEPLOYMENT_GUIDE.md` covers:
+  - the noreply address
+  - a sanitized publishing copy, with restore tags and origin refs excluded and backup refs and reflogs purged
+  - verification of the metadata, refs and tree identity; the hash map; the final scan
+  - the empty public GitHub repository
+  - Streamlit Community Cloud with Python 3.11 and the secrets `GROQ_API_KEY`, `PUBLIC_DEMO`, `PUBLIC_SESSION_LIMIT=5`, `PUBLIC_HOURLY_LIMIT=20`
+  - Groq quota and billing checks
+  - unverified cloud items and free fallbacks
+- **Next (owner):**
+  1. Provide the GitHub noreply address and approve the exact rewrite in the copy.
+  2. Confirm the licence details.
+  3. Approve the merge to `main` and the `CLAUDE.md` remote rule change.
+  4. Create the empty public repository.
+  5. Deploy on Streamlit Community Cloud.
+  6. Approve the live verification (about 3 calls).
+

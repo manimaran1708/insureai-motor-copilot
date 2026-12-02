@@ -1,0 +1,42 @@
+{
+ "_note": "Archived development results from evaluation/results/history/20261128T124208Z_p25-step0-baseline-kb-dev-D (prompt v2, built-in synthetic knowledge base). Shown in the app as \"Archived development result - not generated live\". Excerpts verified identical to the current chunk text. Do not edit by hand.",
+ "source_archive": "evaluation/results/history/20261128T124208Z_p25-step0-baseline-kb-dev-D",
+ "examples": [
+  {
+   "id": "KB-003",
+   "question": "What is the total deductible for each own-damage claim?",
+   "state": "ANSWERED",
+   "answer": "The total deductible for each own‑damage claim is INR 3,500 (INR 1,000 compulsory + INR 2,500 voluntary) [1][2].",
+   "accepted": [
+    1,
+    2
+   ],
+   "elapsed_s": 1.163,
+   "sources": [
+    {
+     "n": 1,
+     "title": "Motor Policy Wording",
+     "file": "motor_policy_wording.pdf",
+     "page": 2,
+     "excerpt": "Definitions (part 2) Partial loss and total loss Partial loss: damage that can be economically repaired. Total loss: the vehicle is stolen and not recovered, or the estimated cost of repair exceeds 75% of the IDV (a constructive total loss). Deductibles Compulsory deductible: the fixed part of each own-damage claim borne by the insured (INR 1,000 per claim for MTR-DEMO-001). Voluntary deductible: an additional amount the insured agreed to bear (INR 2,500 per claim for MTR-DEMO-001), applied in addition to the compulsory deductible. Depreciation The reduction applied to the cost of replacement parts in a partial-loss claim, unless the Zero Depreciation add-on applies. Consumables Items such as engine oil, coolant, brake fluid, nuts, bolts and clips that are used up during a repair. Network garage A repairer approved by the insurer for cashless repairs."
+    },
+    {
+     "n": 2,
+     "title": "Motor Policy Schedule",
+     "file": "motor_policy_schedule.pdf",
+     "page": 2,
+     "excerpt": "Sum insured and deductibles Insured declared value Insured declared value (IDV) of the vehicle: INR 600,000. The IDV is the maximum amount payable for a total loss or theft of the vehicle. Accessories Electrical and non-electrical accessories: none declared. No separate accessory sum insured applies. Deductibles Compulsory own-damage deductible: INR 1,000 per claim. Voluntary deductible: INR 2,500 per claim, in addition to the compulsory deductible. Total deductible for each own-damage claim: INR 3,500 (INR 1,000 compulsory plus INR 2,500 voluntary). No Claim Bonus No Claim Bonus (NCB) applied at inception: 20%."
+    }
+   ]
+  },
+  {
+   "id": "KB-041",
+   "question": "What is the annual premium for MTR-DEMO-001?",
+   "state": "FALLBACK",
+   "answer": "I could not establish an answer from the retrieved policy excerpts.",
+   "accepted": [],
+   "elapsed_s": 2.474,
+   "sources": []
+  }
+ ]
+}

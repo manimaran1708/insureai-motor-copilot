@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 # Local prototype review screenshots and test-run output (kept out of Git)
 prototype/review/
+# Browser smoke-test output (screenshots are copied deliberately into docs/images/)
+tests/browser/output/
