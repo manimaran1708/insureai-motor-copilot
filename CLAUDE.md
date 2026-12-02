@@ -14,7 +14,7 @@
 - Keep `data/synthetic_motor_policy.pdf` unchanged. Use synthetic documents only.
 - Semantic review findings stay OPEN until a human decides (`evaluation/review/semantic_findings.json`).
 - Start Streamlit with `--server.address localhost` and stop background servers after testing.
-- Do not commit or push without approval. No GitHub repository or remote exists; do not create one.
+- Do not commit or push without approval. Publishing is allowed only from this sanitized public repository (remote `github.com/manimaran1708/insureai-motor-copilot`), only with the owner's explicit approval for each push, and only when every commit uses the GitHub noreply identity. Never publish from the private development repository, and never push tags or branches other than `main` without approval.
 - Every live Groq evaluation needs explicit approval with a call and token estimate. Stop and report on persistent API errors, rate limits or unexpected cost.
 - Before a live comparison, freeze semantic acceptance criteria in a file and record its SHA-256; never edit it afterwards. Handle unforeseen situations with a dated protocol amendment file, not by changing criteria.
 - AI-assisted semantic verdicts are not human approval; say so in every report.
